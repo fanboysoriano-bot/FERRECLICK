@@ -162,17 +162,22 @@
     let listaProductos = [];
 
     async function obtenerProductosDeLaBD() {
-        try {
-            const respuesta = await fetch('http://localhost:3000/productos');
-            const dbProductos = await respuesta.json();
-            
-            console.log("¡Productos cargados desde MySQL con SKU!", dbProductos);
-            renderizarProductosDirecto(dbProductos);
+    try {
+        // Si estás en local, busca en localhost:3000, si estás en Azure, usa la ruta relativa
+        const urlAPI = window.location.hostname === 'localhost' 
+            ? 'http://localhost:3000/productos' 
+            : '/productos';
 
-        } catch (error) {
-            console.error("Error al conectar con el Backend de Node:", error);
-        }
+        const respuesta = await fetch(urlAPI);
+        const dbProductos = await respuesta.json();
+        
+        console.log("¡Productos cargados exitosamente!", dbProductos);
+        renderizarProductosDirecto(dbProductos);
+
+    } catch (error) {
+        console.error("Error al conectar con el Backend:", error);
     }
+}
 
     function renderizarProductosDirecto(lista) {
         const contenedor = document.getElementById('gridPrincipal'); 
