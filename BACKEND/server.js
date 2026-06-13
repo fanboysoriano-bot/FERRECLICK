@@ -14,22 +14,24 @@ app.use(express.urlencoded({ extended: true })); // Necesario para formularios
 // Servir archivos estáticos
 // Cambia esto en tu server.js:
 // Esto servirá tu index.html correctamente desde cualquier carpeta
-app.use(express.static(path.join(__dirname, '../FRONTEND')));
+app.use(express.static(frontendDir));
 
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
+    res.sendFile(path.join(frontendDir, 'index.html'));
 });
 
+// Ruta comodín corregida
+app.get(/.*/, (req, res, next) => {
+    // Si la ruta empieza con nuestras APIs, ignoramos y dejamos que Express maneje la API
+    if (req.path.startsWith('/productos') || req.path.startsWith('/registro') || req.path.startsWith('/usuarios')) {
+        return next();
+    }
+    // Si no, devolvemos el index.html
+    res.sendFile(path.join(frontendDir, 'index.html'));
+});
 // AÑADE ESTO: Para que todas las rutas que no sean /productos o /registro 
 // sigan mostrando tu index.html (esto arregla el error de "no encontrado")
 // Usamos una expresión regular que Express sí entiende
-app.get(/.*/, (req, res, next) => {
-    if (req.path.startsWith('/productos') || req.path.startsWith('/registro') || req.path.startsWith('/usuarios')) {
-        return next(); // Deja pasar las rutas de la API
-    }
-    res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
-});
-
 // 1. Obtener todos los productos
 app.get('/productos', (req, res) => {
     const query = 'SELECT id_producto AS id, nombre AS nom, precio, imagen_url AS img, sku, categoria, stock, descripcion FROM productos';
@@ -103,7 +105,7 @@ app.get('/usuarios', (req, res) => {
     });
 });
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 8080;
 
 app.listen(PORT, () => {
     console.log(`🚀 Servidor corriendo en puerto ${PORT}`);
