@@ -22,7 +22,11 @@ app.get('/', (req, res) => {
 
 // AÑADE ESTO: Para que todas las rutas que no sean /productos o /registro 
 // sigan mostrando tu index.html (esto arregla el error de "no encontrado")
-app.get('*', (req, res) => {
+// Usamos una expresión regular que Express sí entiende
+app.get(/.*/, (req, res, next) => {
+    if (req.path.startsWith('/productos') || req.path.startsWith('/registro') || req.path.startsWith('/usuarios')) {
+        return next(); // Deja pasar las rutas de la API
+    }
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });
 
