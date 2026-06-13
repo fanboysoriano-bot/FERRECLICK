@@ -1,10 +1,12 @@
 const mysql = require('mysql2');
 
+// Este código detecta si está en Azure o en tu compu
 const connection = mysql.createConnection({
-    host: 'localhost',
-    user: 'root', 
-    password: 'Fanboy271002$', // ⚠️ AQUÍ pon la clave de tu MySQL
-    database: 'ferreclick_db'
+    host: process.env.DB_HOST || 'localhost',
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || 'Fanboy271002$',
+    database: process.env.DB_NAME || 'ferreclick_db',
+    port: process.env.DB_PORT || 3306
 });
 
 connection.connect(err => {
@@ -12,7 +14,7 @@ connection.connect(err => {
         console.error('❌ Error de conexión:', err.message);
         return;
     }
-    console.log('✅ ¡Conectado a la base de datos de FerreClick!');
+    console.log('✅ ¡Conectado exitosamente!');
 });
 
 module.exports = connection;
