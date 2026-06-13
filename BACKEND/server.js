@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs'); // ¡Corregido aquí para compatibilidad con Azure Windows!
 const db = require('./db'); 
 
 const app = express();
@@ -67,7 +67,7 @@ app.post('/registro', async (req, res) => {
     const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
 
     try {
-        const passwordHash = await bcrypt.hash(password, 10);
+        const passwordHash = await bcrypt.hash(password, 10); // El método funciona exactamente igual
         const sql = 'INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)';
         
         db.query(sql, [nombre, apellido_paterno, apellido_materno, email, telefono, passwordHash], (err, result) => {
@@ -91,7 +91,8 @@ app.get('/usuarios', (req, res) => {
     });
 });
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+
 app.listen(PORT, () => {
-    console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
+    console.log(`🚀 Servidor corriendo en puerto ${PORT}`);
 });
