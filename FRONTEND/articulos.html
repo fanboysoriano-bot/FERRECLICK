@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FerreClick - Catálogo de Artículos</title>
+
+    <link rel="stylesheet" href="css/estilos.css">
+
+    <style>
+        /* Mantenemos tu CSS original para que se vea idéntico */
+        *{ margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
+        body{ background:#f5f5f5; }
+        header{ background:#1f1f1f; color:white; padding:15px 30px; display:flex; align-items:center; justify-content:space-between; }
+        .left-header{ display:flex; align-items:center; gap:15px; }
+        .menu-icon{ font-size:22px; cursor:pointer; }
+        .logo{ font-size:22px; font-weight:bold; }
+        .search-container{ flex:1; display:flex; justify-content:center; }
+        .search-container input{ width:400px; padding:10px; border-radius:5px 0 0 5px; border:none; outline:none; }
+        .search-container button{ padding:10px 20px; background:#f3b333; border:none; cursor:pointer; font-weight:bold; border-radius:0 5px 5px 0; }
+        .user-actions{ display:flex; align-items: center; gap:15px; }
+        .user-actions button{ background:#f3b333; border:none; padding:8px 15px; cursor:pointer; font-weight:bold; border-radius:5px; }
+        
+        /* Sidebar y Overlay */
+        .sidebar{ position:fixed; left:-300px; top:0; width:300px; height:100%; background:white; box-shadow:2px 0 10px rgba(0,0,0,0.2); padding:20px; transition:0.3s; z-index:1000; }
+        .sidebar.active{ left:0; }
+        .sidebar ul { list-style: none; margin-top: 20px; }
+        .sidebar ul li { padding: 12px; border-bottom: 1px solid #eee; cursor: pointer; transition: 0.2s; }
+        .sidebar ul li:hover { background: #f3b333; font-weight: bold; }
+        .overlay{ position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:none; z-index:999; }
+        .overlay.active{ display:block; }
+
+        /* Contenedor de productos */
+        .container{ padding:30px; }
+        .catalogo{ display:grid; grid-template-columns: repeat(auto-fit,minmax(250px,1fr)); gap:20px; }
+        .card{ background:white; padding:20px; border-radius:8px; box-shadow:0 4px 8px rgba(0,0,0,0.1); text-align:center; }
+        .card img{ width:150px; height:150px; object-fit:contain; margin-bottom:10px; }
+        .card button{ background:#f3b333; border:none; padding:10px; width:100%; cursor:pointer; font-weight:bold; border-radius:5px; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="cerrarMenu()"></div>
+
+    <div class="sidebar" id="sidebar">
+    <h3>Categorías</h3>
+    <ul>
+        <li onclick="filtrarPorCategoria('Máquinas y Accesorios')">Máquinas y Accesorios</li>
+        <li onclick="filtrarPorCategoria('Herramientas Manuales')">Herramientas Manuales</li>
+        <li onclick="filtrarPorCategoria('Generadores, Motores y Bombas')">Generadores, Motores y Bombas</li>
+        <li onclick="filtrarPorCategoria('Productos para Plomería')">Productos para Plomería</li>
+        <li onclick="filtrarPorCategoria('Productos Eléctricos')">Productos Eléctricos</li>
+        <li onclick="filtrarPorCategoria('Pintura y Adhesivos')">Pintura y Adhesivos</li>
+        <li onclick="filtrarPorCategoria('Cerrajería')">Cerrajería</li>
+        <li onclick="filtrarPorCategoria('Artículos de Limpieza')">Artículos de Limpieza</li>
+        <li onclick="filtrarPorCategoria('Otros')">Otros</li>
+    </ul>
+</div>
+
+    <header>
+        <div class="left-header">
+            <div class="menu-icon" onclick="abrirMenu()">☰</div>
+            <div class="logo" onclick="window.location.href='index.html'" style="cursor:pointer">FERRECLICK</div>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="busqueda" placeholder="Buscar producto...">
+            <button onclick="buscarProducto()">Buscar</button>
+        </div>
+
+        <div class="user-actions" id="userActions">
+            <button onclick="window.location.href='index.html'">Volver al Inicio</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2 id="tituloCategoria">Catálogo Completo</h2>
+        <br>
+        <div id="contenedorProductos" class="catalogo">
+            <p>Conectando con la base de datos de FerreClick...</p>
+        </div>
+    </div>
+
+    <script>
+    // 1. Funciones para que el menú se abra y cierre (Igual que en tu index)
+    function abrirMenu() {
+        document.getElementById('sidebar').classList.add('active');
+        document.getElementById('overlay').classList.add('active');
+    }
+    function cerrarMenu() {
+        document.getElementById('sidebar').classList.remove('active');
+        document.getElementById('overlay').classList.remove('active');
+    }
+
+    // 2. Función que trae los datos de MySQL
+    async function filtrarPorCategoria(categoria) {
+        cerrarMenu(); // Cerramos el menú al elegir
+        const contenedor = document.getElementById('contenedorProductos');
+        contenedor.innerHTML = '<p>Buscando en el inventario...</p>';
+
+        try {
+            // Llamamos a tu servidor de Node (asegúrate que esté en el puerto 3000)
+            const respuesta = await fetch(`http://localhost:3000/productos/${encodeURIComponent(categoria)}`);
+            const datos = await respuesta.json();
+
+            contenedor.innerHTML = ''; // Limpiamos el mensaje de carga
+
+            if (datos.length === 0) {
+                contenedor.innerHTML = `<p>No hay artículos registrados en "${categoria}".</p>`;
+                return;
+            }
+
+            // Dibujamos cada producto que trajo la base de datos
+            datos.forEach(prod => {
+                contenedor.innerHTML += `
+                    <div class="card">
+                        <img src="${prod.imagen_url || 'https://via.placeholder.com/150'}" alt="${prod.nombre}">
+                        <h3>${prod.nombre}</h3>
+                        <p>$${prod.precio}</p>
+                        <button>Ver Detalles</button>
+                    </div>
+                `;
+            });
+        } catch (error) {
+            console.error("Error:", error);
+            contenedor.innerHTML = '<p>Error: ¿El servidor está encendido?</p>';
+        }
+    }
+</script>
+</body>
+</html>

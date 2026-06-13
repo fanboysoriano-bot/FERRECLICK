@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>FerreClick - Detalle de Producto</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+    <style>
+        .detail-container { max-width: 1000px; margin: 40px auto; display: flex; gap: 50px; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .product-image-box { flex: 1; border: 1px solid #eee; display: flex; align-items: center; justify-content: center; min-height: 400px; background: #fafafa; border-radius: 8px; }
+        .product-image-box img { max-width: 100%; max-height: 380px; object-fit: contain; }
+        .product-info { flex: 1; }
+        .sku { background: #333; color: #f4b400; padding: 4px 8px; font-size: 12px; font-weight: bold; border-radius: 3px; }
+        .btn-main { background: #f4b400; border: none; padding: 15px; width: 100%; font-weight: bold; cursor: pointer; border-radius: 5px; margin-top: 20px; transition: background 0.2s; }
+        .btn-main:hover { background: #e0a300; }
+        .back-link { display: inline-block; margin: 20px; text-decoration: none; color: #1f1f1f; font-size: 14px; font-weight: bold; }
+    </style>
+</head>
+<body style="background:#f5f5f5; font-family: sans-serif;">
+
+    <header style="background:#1f1f1f; color:white; padding:15px 30px; display:flex; align-items:center; justify-content:space-between;">
+        <div class="logo" style="color:#f4b400; font-weight:bold; font-size:22px;">FERRECLICK</div>
+        <div style="flex:1; margin:0 40px;"><input type="text" placeholder="Buscar..." style="width:100%; padding:8px; border-radius:4px; border:none;"></div>
+        <div style="background:#f4b400; width:35px; height:35px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:black; font-weight:bold;">M</div>
+    </header>
+
+    <a href="../index.html" class="back-link">← Volver al catálogo</a>
+
+    <div class="detail-container" id="vistaDetalle">
+        <div class="product-image-box" id="contenedorImagenDetalle">
+            <img id="detImg" src="" alt="Cargando...">
+        </div>
+        <div class="product-info">
+            <span class="sku" id="detSku">SKU: FERRE-01</span>
+            <h1 id="detNombre" style="margin:15px 0;">Cargando Producto...</h1>
+            <p style="color:#666; font-size:14px;">Categoría: Herramientas | Marca: Profesional</p>
+            <p style="color:#28a745; font-weight:bold; margin:10px 0;">✓ Disponible en Sucursal</p>
+            
+            <h2 id="detPrecio" style="font-size:32px; margin:20px 0;">$0.00</h2>
+            
+            <p id="detDesc" style="color:#444; line-height:1.6;">Garantía de rendimiento excepcional. Diseñado para tareas de alta exigencia tanto en el taller como en el hogar.</p>
+            
+            <div style="margin-top:20px;">
+                <label>Cantidad: </label>
+                <input type="number" value="1" min="1" style="width:50px; padding:5px;">
+                <span style="color:#999; font-size:12px; margin-left:10px;">(Unidades disponibles en inventario)</span>
+            </div>
+
+            <button class="btn-main" id="btnAnadir">AÑADIR AL CARRITO</button>
+            <p style="font-size:12px; margin-top:15px; color:#666;">🛡️ Garantía de 1 año directamente con FerreClick</p>
+        </div>
+    </div>
+
+<script>
+    console.log("Iniciando carga de producto...");
+
+    window.addEventListener('load', async () => {
+        const prodData = localStorage.getItem('productoSeleccionado');
+        if (!prodData) {
+            console.error("No hay producto en localStorage");
+            return;
+        }
+
+        const p = JSON.parse(prodData);
+        try {
+            const response = await fetch(`http://localhost:3000/productos/${p.id}`);
+            const prod = await response.json();
+            
+            console.log("Datos del servidor:", prod);
+
+            // 1. Actualizar textos
+            document.getElementById('detNombre').innerText = prod.nom;
+            document.getElementById('detPrecio').innerText = `$${Number(prod.precio).toLocaleString('es-MX')}`;
+            document.getElementById('detSku').innerText = `SKU: ${prod.sku}`;
+            document.getElementById('detDesc').innerText = prod.descripcion || "";
+            
+            // 2. Lógica de Imagen Principal
+            const imgPrincipal = document.getElementById('detImg');
+            // Usamos '/' + prod.img porque en tu BD la ruta ya está completa como 'productos/taladro1.jpg'
+            imgPrincipal.src = '/' + prod.img.trim();
+
+            // 3. Crear/Preparar contenedor de miniaturas
+            let divMiniaturas = document.getElementById('galeriaMiniaturas');
+            // Si no existe en el HTML, lo creamos
+            if (!divMiniaturas) {
+                const container = document.getElementById('contenedorImagenDetalle');
+                divMiniaturas = document.createElement('div');
+                divMiniaturas.id = 'galeriaMiniaturas';
+                divMiniaturas.style.display = 'flex';
+                divMiniaturas.style.gap = '10px';
+                divMiniaturas.style.marginTop = '15px';
+                divMiniaturas.style.justifyContent = 'center';
+                container.appendChild(divMiniaturas);
+            }
+            divMiniaturas.innerHTML = ''; // Limpiamos para evitar duplicados
+
+            // 4. Crear miniaturas (usando 'prod.img' y la galería)
+            // Asegúrate de que prod.galeria sea un array de rutas
+            const todasLasFotos = [prod.img, ...(prod.galeria || [])];
+
+            todasLasFotos.forEach(url => {
+                const imgMini = document.createElement('img');
+                // Ruta corregida sin el .split('/').pop()
+                imgMini.src = '/' + url.trim(); 
+                imgMini.style.width = "60px";
+                imgMini.style.height = "60px";
+                imgMini.style.border = "2px solid blue"; 
+                imgMini.style.cursor = "pointer";
+                
+                imgMini.onclick = () => {
+                    imgPrincipal.src = imgMini.src;
+                };
+                
+                divMiniaturas.appendChild(imgMini);
+            });
+
+        } catch (error) {
+            console.error("Error crítico en la carga:", error);
+        }
+    });
+</script>
+</body>
+</html>

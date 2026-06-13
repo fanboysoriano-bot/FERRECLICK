@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>FerreClick - Login</title>
+
+<link rel="stylesheet" href="../css/estilos.css">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f5f6f8;
+}
+
+.header {
+    background-color: #1f1f1f;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 0 8px rgba(0,0,0,0.08);
+    padding: 30px;
+    margin: 60px auto;
+    max-width: 400px;
+}
+
+.btn-primary {
+    background-color: #f4b400;
+    border: none;
+    padding: 12px;
+    width: 100%;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px;
+}
+
+/* BOTON VOLVER */
+.titulo-login{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.btn-volver{
+    background-color:#f4b400;
+    border:none;
+    width:35px;
+    height:35px;
+    border-radius:6px;
+    font-weight:bold;
+    cursor:pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+    <div class="logo">FERRECLICK</div>
+</div>
+
+<div class="card">
+
+<div class="titulo-login">
+<button type="button" class="btn-volver" id="btnVolver">&#60;</button>
+<h2>Iniciar Sesión</h2>
+</div>
+
+<h2 style="text-align:center; font-size: 16px; font-weight: normal;">
+Ingresa tus credenciales para acceder al sistema
+</h2>
+
+<form id="formLogin">
+
+<div class="form-group">
+<label>Correo Electrónico</label>
+<input type="email" id="loginCorreo" placeholder="usuario@correo.com">
+</div>
+
+<div class="form-group">
+<label>Contraseña</label>
+<div class="password-container">
+<input type="password" id="loginPassword" placeholder="Ingrese Contraseña">
+<button type="button" id="verPasswordLogin">Ver</button>
+</div>
+
+</div>
+
+<button class="btn-primary" type="submit">
+INICIAR SESIÓN
+</button>
+
+<div style="text-align: center; margin-top: 15px;">
+<a href="#" style="color: #666; font-size: 12px; text-decoration: none;">
+¿Olvidaste tu contraseña?
+</a>
+</div>
+
+</form>
+
+</div>
+
+<script src="../js/login.js"></script>
+
+</body>
+</html>

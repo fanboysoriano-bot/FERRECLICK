@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>FerreClick - Validando Pago</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f5f6f8;
+}
+
+/* 🔝 Barra superior */
+.header {
+    background-color: #1f1f1f;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.search-bar input {
+    padding: 8px;
+    width: 300px;
+    border-radius: 5px;
+    border: none;
+}
+
+.search-bar button {
+    padding: 8px 15px;
+    background-color: #f4b400;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* 📦 Tarjetas */
+.card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 0 8px rgba(0,0,0,0.08);
+    padding: 40px;
+    margin: 60px auto;
+    max-width: 500px;
+    text-align: center;
+}
+
+/* 🔄 Animación de validación */
+.loader {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #f4b400;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 🟡 Botón principal (Estado de carga) */
+.btn-loading {
+    background-color: #eee;
+    color: #888;
+    border: none;
+    padding: 15px;
+    border-radius: 6px;
+    cursor: not-allowed;
+    font-weight: bold;
+    width: 100%;
+    text-transform: uppercase;
+    transition: background-color 0.3s ease;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">FERRECLICK</div>
+    <div class="search-bar">
+        <input type="text" placeholder="Verificando transacción..." readonly>
+        <button disabled>...</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="loader"></div>
+    
+    <h2 style="margin-top:0; color: #1f1f1f;">VALIDANDO PAGO...</h2>
+    <p style="color: #666; font-size: 15px;">Estamos verificando los datos con tu institución bancaria. Por favor, no cierres esta ventana.</p>
+
+    <div style="margin: 25px 0; text-align: left; background: #fafafa; padding: 15px; border-radius: 5px; border: 1px solid #eee;">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px;">
+            <span>Referencia:</span>
+            <b id="ref-pago">#FER-000000</b>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px;">
+            <span>Monto a validar:</span>
+            <b id="monto-dinamico" style="color: #1f1f1f;">$0.00</b>
+        </div>
+    </div>
+
+    <div style="display: block; border: 2px solid #f4b400; padding: 10px; background: #fffdf5; border-radius: 5px; font-size: 12px; font-weight: bold; color: #856404;">
+        🔒 Conexión segura encriptada punto a punto.
+    </div>
+
+    <div style="margin-top: 25px;">
+        <button id="btn-status" class="btn-loading">PROCESANDO VERIFICACIÓN</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Recuperar datos reales (Usuario y Carrito)
+    // Buscamos la dirección real del usuario, si no existe usamos la del IPN
+    let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+    let usuario = JSON.parse(localStorage.getItem('usuario')) || { 
+        nombre: "Usuario de Prueba", 
+        correo: "cliente@ferreclick.com",
+        direccion: "Av. Instituto Politécnico Nacional, CDMX" 
+    };
+    let metodoEnvio = localStorage.getItem('metodo_envio');
+    
+    // 2. Cálculos matemáticos reales
+    let subtotal = carrito.reduce((acc, p) => acc + (p.precio * p.cantidad), 0);
+    let costoEnvio = (metodoEnvio === 'gratis' ? 0 : 150);
+    let impuestos = subtotal * 0.16;
+    let total = subtotal + impuestos + costoEnvio;
+
+    // 3. Generar número de orden ÚNICO (Formato ORD-2026)
+    const numAleatorio = Math.floor(1000 + Math.random() * 9000);
+    const numeroOrden = `ORD-2026-${numAleatorio}`;
+
+    // Actualizamos la interfaz visual de esta página
+    const montoElement = document.getElementById('monto-dinamico');
+    const refElement = document.getElementById('ref-pago');
+    
+    if(montoElement) montoElement.innerText = `$${total.toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
+    if(refElement) refElement.innerText = numeroOrden;
+
+    // --- PUNTO CLAVE: GUARDAR UN SOLO OBJETO COHERENTE ---
+    const compraReal = {
+        orden: numeroOrden,
+        cliente: usuario.nombre,
+        email: usuario.correo,
+        direccion: usuario.direccion || "Av. Instituto Politécnico Nacional, CDMX",
+        articulos: carrito,
+        envio: costoEnvio,
+        total: total,
+        fecha: new Date().toLocaleDateString()
+    };
+
+    // Guardamos con la llave que lee pedidos.js
+    localStorage.setItem('ultima_compra_ferreclick', JSON.stringify(compraReal));
+
+    // 4. Simulación de validación bancaria y redirección
+    setTimeout(() => {
+        const btn = document.getElementById('btn-status');
+        if(btn) {
+            btn.innerText = "¡PAGO AUTORIZADO!";
+            btn.style.backgroundColor = "#28a745";
+            btn.style.color = "white";
+        }
+        
+        setTimeout(() => {
+            window.location.href = 'orden_finalizada.html';
+        }, 1500);
+    }, 3500);
+});
+</script>
+</body>
+</html>

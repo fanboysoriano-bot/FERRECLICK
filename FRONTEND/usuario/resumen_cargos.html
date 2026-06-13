@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>FerreClick - RF-16</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f5f6f8;
+}
+
+/* 🔝 Barra superior */
+.header {
+    background-color: #1f1f1f;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.search-bar input {
+    padding: 8px;
+    width: 300px;
+    border-radius: 5px;
+    border: none;
+}
+
+.search-bar button {
+    padding: 8px 15px;
+    background-color: #f4b400;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* 📦 Tarjetas */
+.card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 0 8px rgba(0,0,0,0.08);
+    padding: 30px;
+    margin: 40px auto;
+    max-width: 500px;
+}
+
+/* 📉 Estilos de Cálculo */
+.calculation-table {
+    width: 100%;
+    margin-top: 20px;
+    border-top: 2px solid #eee;
+    padding-top: 15px;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 15px;
+    color: #444;
+}
+
+.row.total {
+    border-top: 2px solid #f4b400;
+    margin-top: 10px;
+    padding-top: 15px;
+    font-size: 22px;
+    font-weight: 900;
+    color: #1f1f1f;
+}
+
+.tax-info {
+    font-size: 12px;
+    color: #888;
+    font-style: italic;
+}
+
+/* 🟡 Botón principal */
+.btn-primary {
+    background-color: #f4b400;
+    border: none;
+    padding: 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    width: 100%;
+    margin-top: 25px;
+    text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">FERRECLICK</div>
+    <div class="search-bar">
+        <input type="text" placeholder="Buscar herramienta o marca...">
+        <button>Buscar</button>
+    </div>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0; border-bottom: 3px solid #f4b400; padding-bottom: 10px;">RESUMEN DE CARGOS</h2>
+    <p style="font-size: 13px; color: #666;">Cálculo automático de su orden:</p>
+
+<div id="lista-productos" style="font-size: 14px; margin-bottom: 20px;">
+    <p style="color: #888; font-style: italic;">No hay productos seleccionados en la orden.</p>
+</div>
+
+<div class="calculation-table" id="tabla-calculos" style="display: none;">
+    <div class="row" style="display: flex; justify-content: space-between;">
+        <span>Subtotal</span>
+        <span id="calculo-subtotal">$0.00</span>
+    </div>
+    
+    <div class="row" style="display: flex; justify-content: space-between; margin-top: 5px;">
+        <span>Impuestos (IVA 16%)</span>
+        <span id="calculo-iva">$0.00</span>
+    </div> 
+
+    <div class="row" style="display: flex; justify-content: space-between; margin-top: 5px; font-weight: bold;">
+        <span>Total</span>
+        <span id="calculo-total">$0.00</span>
+    </div> 
+</div>
+
+        <div class="row">
+            <span>Costo de Envío</span>
+            <span style="color: #28a745;">$150.00</span>
+        </div>
+
+        <div class="row total">
+            <span>TOTAL</span>
+            <span>$4,336.44</span>
+        </div>
+        
+        <div style="text-align: right;" class="tax-info">
+            Todos los precios incluyen impuestos de ley.
+        </div>
+    </div>
+
+    <button class="btn-primary" onclick="window.location.href='direccion_entrega.html'">
+    Confirmar y Pagar
+</button>
+</div>
+
+<script src="../js/ventas.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        renderizarResumenCargos();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Carrito - FerreClick</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f5f6f8; margin: 0; }
+        .header { background-color: #1f1f1f; color: white; padding: 20px; text-align: center; font-weight: bold; font-size: 24px; }
+        .container { max-width: 800px; margin: 30px auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .item-carrito { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eee; padding: 15px 0; }
+        .item-carrito img { width: 80px; height: 80px; object-fit: contain; }
+        .info-prod { flex: 1; margin-left: 20px; }
+        .total-seccion { text-align: right; margin-top: 20px; font-size: 20px; font-weight: bold; }
+        .btn-comprar { background-color: #f4b400; border: none; padding: 15px 30px; border-radius: 5px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 20px; }
+        .btn-vaciar { background-color: #ff4444; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="header">FERRECLICK - MI CARRITO</div>
+
+<div class="container">
+    <div id="lista-carrito">
+        </div>
+
+    <div class="total-seccion">
+        Total a pagar: <span id="gran-total">$0.00</span>
+    </div>
+
+   <button class="btn-comprar" onclick="window.location.href='resumen_cargos.html'">
+    FINALIZAR COMPRA
+</button>
+    
+    <button class="btn-comprar" onclick="window.location.href='editar_carrito.html'" style="background:#1f1f1f; color:#f4b400; margin-top:10px;">
+        EDITAR CARRITO
+    </button>
+
+    <br><br>
+    <a href="../articulos.html">← Seguir comprando</a>
+</div>
+
+<script src="../js/ventas.js"></script>
+</body>
+</html>

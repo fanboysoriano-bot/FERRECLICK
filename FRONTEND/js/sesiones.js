@@ -1,0 +1,333 @@
+// ======================================================
+// 1. GESTIÓN DE MODALES Y NAVEGACIÓN (GLOBALES)
+// ======================================================
+
+function abrirModalLogin() {
+    const modal = document.getElementById('modalLogin');
+    if (modal) modal.style.display = 'flex';
+    else window.location.href = window.location.pathname.includes('/usuario/') ? 'pre_login.html' : 'usuario/pre_login.html';
+}
+
+function cerrarModalLogin() {
+    const modal = document.getElementById('modalLogin');
+    if (modal) modal.style.display = 'none';
+}
+
+function abrirModalRegistro() {
+    const modal = document.getElementById('modalRol');
+    if (modal) modal.style.display = 'flex';
+    else window.location.href = window.location.pathname.includes('/usuario/') ? 'pre_login.html' : 'usuario/pre_login.html';
+}
+
+function cerrarModalRegistro() {
+    const modal = document.getElementById('modalRol');
+    if (modal) modal.style.display = 'none';
+}
+
+function togglePanel() {
+    const panel = document.getElementById("panelUsuario");
+    if (panel) panel.style.display = (panel.style.display === "none" || panel.style.display === "") ? "block" : "none";
+}
+
+function cerrarSesion() {
+    const modal = document.getElementById('modalRF04');
+    if (modal) modal.style.display = 'flex';
+    else ejecutarSalidaDefinitiva();
+}
+
+function ejecutarSalidaDefinitiva() {
+    localStorage.clear();
+    const path = window.location.pathname.includes('/usuario/') ? '../index.html' : 'index.html';
+    window.location.href = path;
+}
+
+function cerrarConfirmacionSalida() {
+    const modal = document.getElementById('modalRF04');
+    if (modal) modal.style.display = 'none';
+}
+
+// ======================================================
+// 2. LÓGICA DE INICIO, RENDERIZADO Y EVENTOS (UNIFICADO)
+// ======================================================
+document.addEventListener("DOMContentLoaded", () => {
+    // --- RENDERIZADO DE INTERFAZ ---
+    const contenedor = document.getElementById("userActions");
+    const usuarioRaw = localStorage.getItem("usuario");
+    const tipoSesion = localStorage.getItem("tipoSesion");
+
+    if (contenedor) {
+        if (usuarioRaw) {
+            const user = JSON.parse(usuarioRaw);
+            const inicial = (user.nombre || "U").charAt(0).toUpperCase();
+            
+            const htmlCarrito = (tipoSesion === 'admin') ? '' : `
+                <button onclick="window.location.href='usuario/carrito.html'" 
+                        style="background:#f3b333; border:none; padding:10px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:5px; font-weight:bold;">
+                    <span style="font-size:18px;">🛒</span>
+                    <span id="cartCount" style="background:black; color:white; padding:2px 6px; border-radius:50%; font-size:12px;">0</span>
+                </button>`;
+
+            // AQUÍ ESTÁ EL BOTÓN DE PEDIDOS
+            const botonPedidos = (tipoSesion === 'cliente') ? `
+                <button onclick="window.location.href='usuario/pedidos.html'" 
+                        style="width:100%; background:white; border:2px solid #f3b333; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; margin-bottom:10px; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    📦 MIS PEDIDOS
+                </button>` : '';
+
+            contenedor.innerHTML = `
+                <div style="display:flex; align-items:center; gap:15px; position:relative;">
+                    ${htmlCarrito}
+                    <div id="circuloPerfil" onclick="togglePanel()" 
+                         style="background:#f3b333; color:black; width:42px; height:42px; border-radius:50%; 
+                         display:flex; align-items:center; justify-content:center; cursor:pointer; font-weight:bold; border:2px solid #000;">
+                        ${inicial}
+                    </div>
+                    <div id="panelUsuario" style="display:none; position:absolute; right:0; top:55px; background:white; padding:20px; 
+                         border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.2); z-index:2000; min-width:220px; border:1px solid #eee;">
+                        <p style="margin-bottom:5px; color:#333; font-size:14px;">Usuario Activo:</p>
+                        <p style="margin-bottom:15px; color:#000; font-weight:bold; font-size:16px;">${user.nombre}</p>
+                        <hr style="margin-bottom:15px; opacity:0.2;">
+                        ${botonPedidos}
+                        <button onclick="cerrarSesion()" style="width:100%; background:#f3b333; border:none; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold;">CERRAR SESIÓN</button>
+                    </div>
+                </div>`;
+        } else {
+            contenedor.innerHTML = `
+                <button class="btn-login" onclick="abrirModalLogin()">Iniciar Sesión</button>
+                <button class="btn-register" onclick="abrirModalRegistro()">Registrarse</button>
+            `;
+        }
+    }
+
+    // --- EVENTOS DE CIERRE (RF-04) ---
+    const btnConfirmar = document.getElementById("btnConfirmarSalida");
+    if (btnConfirmar) {
+        btnConfirmar.addEventListener("click", ejecutarSalidaDefinitiva);
+    }
+});
+
+// ======================================================
+// 3. LÓGICA DE REGISTRO Y LOGIN
+// ======================================================
+
+// Formulario Registro Cliente
+const formRegistro = document.getElementById("formRegistro");
+if (formRegistro) {
+    formRegistro.addEventListener("submit", function(e) {
+        e.preventDefault();
+        const nombre = document.getElementById("nombre").value.trim();
+        const correo = document.getElementById("correo").value.trim();
+        const telefono = document.getElementById("telefono").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmar = document.getElementById("confirmar").value;
+
+        if (!nombre || !correo || !telefono || !password || !confirmar) {
+            alert("⚠️ Error: Todos los campos son obligatorios."); return;
+        }
+        if (telefono.length !== 10) {
+            alert("⚠️ El teléfono debe ser de 10 dígitos."); return;
+        }
+        if (password !== confirmar) {
+            alert("⚠️ Las contraseñas no coinciden."); return;
+        }
+
+        const nuevoUsuario = { nombre, correo, telefono };
+        localStorage.setItem("usuario", JSON.stringify(nuevoUsuario));
+        localStorage.setItem("tipoSesion", "cliente");
+
+        alert("✅ Registro exitoso. ¡Bienvenido a FerreClick!");
+        window.location.href = "../index.html"; 
+    });
+}
+
+// Login Administrador
+window.ejecutarLoginAdmin = function() {
+    const adminData = {
+        correo: document.getElementById("logCorreo").value.trim(),
+        sysID: document.getElementById("logSystemID").value.trim(),
+        fisID: document.getElementById("logFisicoID").value.trim(),
+        pass: document.getElementById("logPass").value
+    };
+
+    if (adminData.sysID === "G001" && adminData.pass === "admin123") {
+        localStorage.setItem("usuario", JSON.stringify({ nombre: "Administrador General", correo: adminData.correo }));
+        localStorage.setItem("tipoSesion", "admin");
+        alert("Acceso administrativo concedido.");
+        window.location.href = "../index.html";
+    } else {
+        alert("Credenciales incorrectas.");
+    }
+};
+
+// Lógica de ver contraseña (Global)
+document.addEventListener("click", (e) => {
+    if (e.target && (e.target.id === "btnVerPass" || e.target.id === "btnVerRegAdmin" || e.target.id === "btnVerLogAdmin")) {
+        const input = document.getElementById("logPass") || document.getElementById("password") || document.getElementById("regPass");
+        if (input) {
+            const esPassword = input.type === "password";
+            input.type = esPassword ? "text" : "password";
+            e.target.textContent = esPassword ? "Ocultar" : "Ver";
+            e.target.style.background = esPassword ? "#ccc" : "#f3b333";
+        }
+    }
+});
+    // ======================================================
+    // 4. LÓGICA DE LOGIN ADMINISTRADOR (4 VALIDACIONES)
+    // ======================================================
+    window.ejecutarLoginAdmin = function() {
+        const adminData = {
+            correo: document.getElementById("logCorreo").value.trim(),
+            sysID: document.getElementById("logSystemID").value.trim(),
+            fisID: document.getElementById("logFisicoID").value.trim(),
+            pass: document.getElementById("logPass").value
+        };
+
+        // Validación de campos vacíos
+        if (!adminData.correo || !adminData.sysID || !adminData.fisID || !adminData.pass) {
+            alert("Error: Todos los campos administrativos son obligatorios.");
+            return;
+        }
+
+        // Simulación de validación de credenciales (Aquí iría tu fetch a DB)
+        if (adminData.sysID === "G001" && adminData.pass === "admin123") {
+            localStorage.setItem("usuario", JSON.stringify({ nombre: "Administrador General", correo: adminData.correo }));
+            localStorage.setItem("tipoSesion", "admin");
+            alert("Acceso administrativo concedido.");
+            window.location.href = "../index.html";
+        } else {
+            alert("Credenciales administrativas incorrectas. Verifique ID de Sistema e ID Físico.");
+        }
+    };
+
+    // ======================================================
+    // 5. LÓGICA BOTÓN VER CONTRASEÑA
+    // ======================================================
+    const btnVer = document.getElementById("btnVerPass");
+    if (btnVer) {
+        btnVer.addEventListener("click", function() {
+            const input = document.getElementById("logPass") || document.getElementById("password") || document.getElementById("logPassAdmin");
+            if (input) {
+                const esPassword = input.type === "password";
+                input.type = esPassword ? "text" : "password";
+                this.textContent = esPassword ? "Ocultar" : "Ver";
+                this.style.background = esPassword ? "#ccc" : "#f3b333";
+            }
+        });
+    }
+
+document.addEventListener("DOMContentLoaded", () => {
+    const formAdmin = document.getElementById("formRegistroAdmin");
+
+    if (formAdmin) {
+        formAdmin.addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const correo = document.getElementById("regCorreo").value.trim();
+            const pass = document.getElementById("regPass").value;
+            const nombre = document.getElementById("regNombre").value.trim();
+            const fisID = document.getElementById("regFisID").value.trim();
+
+            // 1. LISTA DE CREDENCIALES OFICIALES
+            const credenciales = {
+                "ferreclick@empresa.com": "FC_Master2026!",
+                "sucursal.ferreclick@empresa.com": "FC_Sucursal2026*",
+                "gerente.ferreclick@empresa.com": "FC_Gerencia2026#"
+            };
+
+            // 2. VALIDACIÓN DE SEGURIDAD
+            if (!credenciales[correo]) {
+                alert("⚠️ El correo ingresado no es una cuenta oficial autorizada.");
+                return;
+            }
+
+            if (pass !== credenciales[correo]) {
+                alert("⚠️ La contraseña no corresponde al correo oficial asignado.");
+                return;
+            }
+
+            // 3. GENERACIÓN DE ID DE SISTEMA (Solo si pasó las validaciones)
+            const sysID = "G" + Math.floor(100 + Math.random() * 900);
+
+            const adminData = {
+                nombre: nombre,
+                correo: correo,
+                fisID: fisID,
+                sysID: sysID,
+                pass: pass,
+                tipoSesion: "admin"
+            };
+
+            // 4. PERSISTENCIA
+            localStorage.setItem("usuario", JSON.stringify(adminData));
+            localStorage.setItem("tipoSesion", "admin");
+
+            alert(`✅ REGISTRO EXITOSO\n\nBienvenido: ${nombre}\nID DE SISTEMA GENERADO: ${sysID}\n\nUse este ID para sus próximos inicios de sesión.`);
+            window.location.href = "../index.html";
+        });
+    }
+});
+
+// --- LÓGICA PARA VISUALIZAR CONTRASEÑA EN REGISTRO ADMIN ---
+const btnVerAdmin = document.getElementById("btnVerRegAdmin");
+if (btnVerAdmin) {
+    btnVerAdmin.addEventListener("click", function() {
+        const inputPass = document.getElementById("regPass");
+        if (inputPass) {
+            const esPassword = inputPass.type === "password";
+            // Cambiamos el tipo de input
+            inputPass.type = esPassword ? "text" : "password";
+            // Cambiamos el texto del botón
+            this.textContent = esPassword ? "Ocultar" : "Ver";
+            // Opcional: Cambiamos el color para dar feedback visual
+            this.style.background = esPassword ? "#ccc" : "#f4b400";
+        }
+    });
+}
+
+// --- LÓGICA PARA VER CONTRASEÑA EN EL LOGIN ---
+const btnVerLogin = document.getElementById("btnVerLogAdmin");
+if (btnVerLogin) {
+    btnVerLogin.addEventListener("click", function() {
+        const inputPass = document.getElementById("logPass");
+        if (inputPass) {
+            const esPassword = inputPass.type === "password";
+            inputPass.type = esPassword ? "text" : "password";
+            this.textContent = esPassword ? "Ocultar" : "Ver";
+            this.style.background = esPassword ? "#ccc" : "#f4b400";
+        }
+    });
+}
+// --- RF-04: GESTIÓN DE CIERRE SEGURO ---
+
+function abrirConfirmacionSalida() {
+    const modal = document.getElementById('modalRF04');
+    if (modal) {
+        modal.style.display = 'flex'; // Muestra el modal centrado
+    }
+}
+
+function cerrarConfirmacionSalida() {
+    const modal = document.getElementById('modalRF04');
+    if (modal) {
+        modal.style.display = 'none'; // Oculta el modal
+    }
+}
+
+function ejecutarCierreSesion() {
+    // Borramos los datos del LocalStorage
+    localStorage.removeItem("usuario");
+    localStorage.removeItem("tipoSesion");
+    
+    // Redirección limpia al index
+    const esRutaUsuario = window.location.pathname.includes('/usuario/');
+    window.location.href = esRutaUsuario ? '../index.html' : 'index.html';
+}
+
+// Vinculamos el botón de "SÍ, CERRAR SESIÓN" cuando cargue el DOM
+document.addEventListener("DOMContentLoaded", () => {
+    const btnConfirmar = document.getElementById("btnConfirmarSalida");
+    if (btnConfirmar) {
+        btnConfirmar.addEventListener("click", ejecutarCierreSesion);
+    }
+});
+

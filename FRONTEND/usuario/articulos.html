@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>FerreClick - Catálogo de Productos</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background-color: #f5f6f8; }
+        .header { background-color: #1f1f1f; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 22px; font-weight: bold; cursor: pointer; }
+        
+        /* Barra de búsqueda con seguridad */
+        .search-container { display: flex; gap: 10px; }
+        .search-container input { padding: 10px; width: 300px; border-radius: 5px; border: none; outline: none; }
+        .search-container button { padding: 10px 20px; background: #f4b400; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
+
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .grid-productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 25px; }
+        
+        /* Tarjeta de Producto */
+        .producto-card { background: white; border-radius: 10px; padding: 20px; text-align: center; border: 1px solid #ddd; transition: 0.3s; }
+        .producto-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .producto-img { font-size: 50px; margin-bottom: 15px; }
+        .producto-nombre { font-weight: bold; height: 45px; margin-bottom: 10px; color: #1f1f1f; }
+        .producto-precio { font-size: 20px; color: #d32f2f; font-weight: bold; margin-bottom: 15px; }
+        .btn-ver { background: #f4b400; color: #1f1f1f; border: none; width: 100%; padding: 10px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+
+        .no-results { text-align: center; font-size: 20px; color: #666; grid-column: 1 / -1; padding: 50px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo" onclick="window.location.href='index.html'">FERRECLICK</div>
+    <div class="search-container">
+        <input type="text" id="inputBusqueda" placeholder="Buscar herramientas..." maxlength="30">
+        <button onclick="ejecutarBusqueda()">BUSCAR</button>
+    </div>
+</div>
+
+<div class="container">
+    <h2 id="tituloCatalogo">🔥 LOS MÁS VENDIDOS 🔥</h2>
+    <div class="grid-productos" id="contenedorProductos">
+        </div>
+</div>
+
+<script src="js/catalogo.js"></script>
+</body>
+</html>

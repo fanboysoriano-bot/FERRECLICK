@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>FerreClick - Detalle de Producto</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background-color: #f5f6f8; }
+        .header { background-color: #1f1f1f; color: white; padding: 15px 30px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 22px; font-weight: bold; }
+        .card { background: white; border-radius: 10px; box-shadow: 0 0 8px rgba(0,0,0,0.08); padding: 30px; margin: 20px auto; max-width: 900px; display: flex; gap: 40px; }
+        .btn-primary { background-color: #f4b400; border: none; padding: 15px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; text-transform: uppercase; font-size: 16px; }
+        .product-image-large { flex: 1; background-color: #f9f9f9; border: 1px solid #eee; border-radius: 10px; display: flex; align-items: center; justify-content: center; min-height: 400px; }
+        .product-image-large img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+        .product-info-column { flex: 1; }
+        .sku-label { background: #1f1f1f; color: #f4b400; padding: 4px 10px; font-size: 12px; border-radius: 4px; font-family: monospace; }
+        .price-large { font-size: 32px; font-weight: 900; color: #1f1f1f; margin: 20px 0; }
+        .description { font-size: 15px; color: #555; line-height: 1.6; margin-bottom: 25px; }
+        .qty-selector { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .qty-selector input { width: 60px; padding: 8px; text-align: center; border: 1px solid #ccc; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">FERRECLICK</div>
+</div>
+
+<div style="max-width: 900px; margin: 20px auto; padding: 0 20px;">
+    <a href="../articulos.html" style="color: #666; font-size: 13px; text-decoration: none;">← Volver al catálogo</a>
+</div>
+
+<div class="card">
+    <div class="product-image-large" id="det-imagen">
+        </div>
+
+    <div class="product-info-column">
+        <span class="sku-label" id="det-sku">SKU: ---</span>
+        <h1 id="det-nombre" style="margin: 10px 0 5px 0;">Cargando...</h1>
+        <p id="det-cat" style="color: #888; font-size: 14px; margin: 0;">Categoría: ---</p>
+        
+        <div style="color: #28a745; font-size: 14px; font-weight: bold; margin: 10px 0;">✓ Disponible en Sucursal</div>
+        
+        <div class="price-large" id="det-precio">$0.00</div>
+        
+        <div class="description" id="det-desc">
+            <b>Descripción:</b><br>
+            <span>---</span>
+        </div>
+
+        <div class="qty-selector">
+            <label style="font-size: 14px; font-weight: bold;">Cantidad:</label>
+            <input type="number" value="1" min="1" id="det-cant">
+            <span style="font-size: 12px; color: #888;" id="det-stock">(--- unidades disponibles)</span>
+        </div>
+
+        <button class="btn-primary" id="btn-carrito">Añadir al Carrito</button>
+    </div>
+</div>
+
+<script src="../js/detalle_producto.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Leer la misma fuente de verdad
+    const datos = JSON.parse(localStorage.getItem('ultima_compra_ferreclick'));
+
+    if (datos) {
+        // 1. Poner el número de orden real en el título y buscador
+        document.getElementById('displayOrden').innerText = datos.orden;
+        document.getElementById('inputRastreo').placeholder = "Rastreando " + datos.orden;
+
+        // 2. Si el estado es "ENTREGADO", actualizar el texto inferior
+        // Por ahora lo dejamos en "EN CAMINO" como tu diseño, pero con datos reales
+        document.getElementById('msgActualizacion').innerHTML = 
+            `<b>Hoy:</b> El paquete va hacia <b>${datos.direccion}</b>`;
+    }
+});
+</script>
+
+</body>
+</html>

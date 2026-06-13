@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>FerreClick - Pedido Confirmado</title>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: Arial, sans-serif; 
+            background-color: #f5f6f8; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+        }
+        .card { 
+            background: white; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            padding: 40px; 
+            text-align: center; 
+            max-width: 450px; 
+            width: 90%; 
+        }
+        
+        .success-icon { 
+            font-size: 80px; 
+            color: #28a745; 
+            margin-bottom: 10px; 
+        }
+        
+        h1 { 
+            color: #1f1f1f; 
+            margin: 10px 0; 
+            font-size: 28px; 
+        }
+        
+        .msg { 
+            color: #666; 
+            font-size: 15px; 
+            line-height: 1.4; 
+            margin-bottom: 20px; 
+        }
+        
+        /* Caja Amarilla de la Orden */
+        .order-box { 
+            background: #fffdf5; 
+            border: 2px dashed #f4b400; 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin: 20px 0; 
+        }
+        
+        .order-label { 
+            font-weight: bold; 
+            font-size: 18px; 
+            color: #1f1f1f; 
+            text-transform: uppercase;
+        }
+        
+        .btn-home { 
+            background-color: #1f1f1f; 
+            color: white; 
+            border: none; 
+            padding: 15px 40px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            text-decoration: none; 
+            display: inline-block; 
+            margin-top: 10px; 
+            transition: 0.3s;
+        }
+        
+        .btn-home:hover { 
+            background-color: #333; 
+        }
+        
+        .footer-info { 
+            margin-top: 30px; 
+            font-size: 12px; 
+            color: #aaa; 
+            border-top: 1px solid #eee; 
+            padding-top: 15px; 
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="success-icon">✔</div>
+    <h1>¡Gracias por tu compra!</h1>
+    <p class="msg">Tu pedido ha sido recibido con éxito y está siendo procesado por nuestro equipo.</p>
+    
+    <div class="order-box">
+        <span class="order-label" id="display-orden">ORDEN: #FC-0000</span>
+    </div>
+    
+    <p style="font-size: 14px; color: #444;">
+        Monto total pagado(INCLUYE ENVIO): <strong id="display-total">$0.00</strong>
+    </p>
+    
+    <p style="font-size: 12px; color: #888; margin-bottom: 25px;">
+        Hemos enviado un correo de confirmación con los detalles de tu entrega.
+    </p>
+    
+    <a href="../index.html" class="btn-home" onclick="limpiarSistema()">VOLVER AL INICIO</a>
+    
+    <div class="footer-info">
+        FerreClick - Tu tienda de herramientas de confianza.<br>
+        <span id="fecha-ticket"></span>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1. Recuperar los datos exactos que guardó la pantalla de validación
+        const ordenGuardada = localStorage.getItem('ultima_orden');
+        const totalGuardado = localStorage.getItem('ultimo_total');
+        
+        // 2. Mostrarlos en la interfaz
+        if (ordenGuardada) {
+            // Reemplazamos el prefijo #FER por #FC si prefieres el formato de la imagen
+            const formatoFC = ordenGuardada.replace('#FER-', '#FC-');
+            document.getElementById('display-orden').innerText = "ORDEN: " + formatoFC;
+        }
+        
+        if (totalGuardado) {
+            // Si el total ya viene con $, lo ponemos directo, si no, le agregamos el símbolo
+            document.getElementById('display-total').innerText = totalGuardado.includes('$') ? 
+                totalGuardado : `$${parseFloat(totalGuardado).toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
+        }
+
+        // 3. Poner la fecha y hora actual del sistema
+        const ahora = new Date();
+        document.getElementById('fecha-ticket').innerText = ahora.toLocaleDateString() + " " + ahora.toLocaleTimeString();
+    });
+
+    function limpiarSistema() {
+        // Al terminar, limpiamos el carrito para una nueva compra
+        localStorage.removeItem('carrito');
+        localStorage.removeItem('metodo_envio');
+        // Opcional: limpiar los datos de la orden actual
+        localStorage.removeItem('ultima_orden');
+        localStorage.removeItem('ultimo_total');
+        localStorage.removeItem('monto_a_validar');
+    }
+</script>
+
+</body>
+</html>

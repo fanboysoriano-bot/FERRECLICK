@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>FerreClick - Nueva Dirección</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background-color: #f5f6f8; }
+        .header { background-color: #1f1f1f; color: white; padding: 15px 30px; font-weight: bold; font-size: 22px; }
+        .card { background: white; border-radius: 10px; box-shadow: 0 0 8px rgba(0,0,0,0.08); padding: 30px; margin: 20px auto; max-width: 600px; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 14px; font-weight: bold; color: #333; margin-bottom: 8px; }
+        .form-group input, .form-group select { 
+            width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; 
+        }
+        .form-row { display: flex; gap: 15px; margin-bottom: 20px; }
+        .form-row .form-group { flex: 1; margin-bottom: 0; }
+        
+        .btn-save { 
+            background-color: #f4b400; border: none; padding: 15px; border-radius: 6px; 
+            cursor: pointer; font-weight: bold; width: 100%; text-transform: uppercase; margin-top: 10px;
+        }
+        .btn-cancel {
+            background: none; border: none; color: #666; font-weight: bold; cursor: pointer;
+            width: 100%; margin-top: 15px; display: block; text-align: center; text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">FERRECLICK</div>
+
+<div class="card">
+    <h2 style="margin-top:0; border-bottom: 3px solid #f4b400; padding-bottom: 10px;">AGREGAR DIRECCIÓN</h2>
+    
+    <form id="form-direccion">
+        <div class="form-group">
+            <label>Dirección o lugar de entrega</label>
+            <input type="text" id="calle" placeholder="Ej: Avenida los leones 4563" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Estado</label>
+                <select id="estado" required>
+                    <option value="">Selecciona un estado</option>
+                    <option value="CDMX">Ciudad de México</option>
+                    <option value="EdoMex">Estado de México</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Municipio o alcaldía</label>
+                <input type="text" id="municipio" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Código Postal</label>
+                <input type="text" id="cp" placeholder="Ej: 09440" required>
+            </div>
+            <div class="form-group">
+                <label>Número interior (opcional)</label>
+                <input type="text" id="interior" placeholder="Ej: 201">
+            </div>
+        </div>
+
+        <<h3 style="border-top: 1px solid #eee; pt: 15px; font-size: 16px; margin-top: 30px;">Datos de contacto</h3>
+
+<h3 style="border-top: 1px solid #eee; padding-top: 15px; font-size: 16px; margin-top: 30px;">Datos de contacto</h3>
+        
+        <div class="form-group">
+            <label>Nombre y apellido</label>
+            <input type="text" id="nombre_recibe" required>
+        </div>
+
+        <div class="form-group">
+            <label>Teléfono</label>
+            <input type="tel" id="telefono" placeholder="+52 55 6670 5704" required>
+        </div>
+
+        <button type="submit" class="btn-save">Guardar Dirección</button>
+        <a href="direccion_entrega.html" class="btn-cancel">Cancelar</a>
+    </form>
+</div>
+
+<script src="../js/ventas.js"></script>
+<script>
+    document.getElementById('form-direccion').addEventListener('submit', (e) => {
+        e.preventDefault();
+        guardarNuevaDireccion();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FerreClick - Selección de Perfil</title>
+    <style>
+        /* Reseteo básico */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        /* FONDO: Aquí está el truco de la transparencia */
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* El color rgba(0,0,0,0.5) oscurece el fondo para que resalte el modal */
+            background: rgba(0, 0, 0, 0.5); 
+        }
+
+        /* CONTENEDOR BLANCO (MODAL) */
+        .modal {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        h1 { font-size: 28px; margin-bottom: 10px; color: #000; font-weight: bold; }
+        p { color: #666; margin-bottom: 30px; font-size: 16px; }
+
+        /* GRID DE OPCIONES */
+        .opciones {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* TARJETAS DE PERFIL */
+        .card {
+            flex: 1;
+            padding: 30px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Estilo para "Soy Cliente" (Amarillo FerreClick) */
+        .card.cliente:hover {
+            border-color: #f3b333;
+            background-color: #fffdf5;
+        }
+
+        /* Estilo para "Soy Administrador" (Negro/Gris) */
+        .card.admin:hover {
+            border-color: #1f1f1f;
+            background-color: #f9f9f9;
+        }
+
+        .card img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+        }
+
+        .card h3 {
+            font-size: 18px;
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* BOTÓN CANCELAR */
+        .btn-cancelar {
+            color: #888;
+            text-decoration: underline;
+            font-size: 14px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-cancelar:hover { color: #555; }
+    </style>
+</head>
+<body>
+
+    <div class="modal">
+        <h1>¿Quién inicia sesión?</h1>
+        <p>Selecciona tu perfil para continuar</p>
+
+        <div class="opciones">
+            <div class="card cliente" onclick="window.location.href='login.html'">
+                <span style="font-size: 50px;">👤</span>
+                <h3>Soy Cliente</h3>
+            </div>
+
+            <div class="card admin" onclick="window.location.href='login_admin.html'">
+                <span style="font-size: 50px;">🛠️</span>
+                <h3>Soy Administrador</h3>
+            </div>
+        </div>
+
+        <button class="btn-cancelar" onclick="window.location.href='../index.html'">Cancelar</button>
+    </div>
+
+</body>
+</html>

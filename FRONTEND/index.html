@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FerreClick - Catálogo Completo</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <style>
+        /* --- ESTILOS BASE --- */
+        *{
+            margin:0; padding:0; box-sizing:border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        body{ background:#f5f5f5; }
+
+        header{
+            background:#1f1f1f; color:white;
+            padding:15px 30px; display:flex;
+            align-items:center; justify-content:space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .left-header{ display:flex; align-items:center; gap:15px; }
+        .menu-icon{ font-size:22px; cursor:pointer; }
+        .logo{ font-size:22px; font-weight:bold; color: #f4b400; }
+
+        /* --- BUSCADOR UNIFICADO --- */
+        .search-container{ flex:1; display:flex; justify-content:center; }
+        .search-container input{
+            width:100%; max-width:450px; padding:10px;
+            border-radius:5px 0 0 5px; border:none; outline:none;
+        }
+        .search-container button{
+            padding:10px 20px; background:#f4b400;
+            border:none; cursor:pointer; font-weight:bold;
+            border-radius:0 5px 5px 0; transition: 0.3s;
+        }
+        .search-container button:hover{ background: #e2a600; }
+
+        .user-actions{ display:flex; align-items: center; gap:15px; }
+        .user-actions button{
+            background:#f4b400; border:none; padding:8px 15px;
+            cursor:pointer; font-weight:bold; border-radius:5px;
+        }
+
+        /* --- SIDEBAR Y OVERLAY --- */
+        .sidebar{
+            position:fixed; left:-300px; top:0; width:300px; height:100%;
+            background:white; box-shadow:2px 0 10px rgba(0,0,0,0.2);
+            padding:20px; transition:0.3s; z-index:1000;
+        }
+        .sidebar.active{ left:0; }
+        .overlay{
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.5); display:none; z-index:999;
+        }
+        .overlay.active{ display:block; }
+
+        /* --- GRID DE PRODUCTOS --- */
+        .main-container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .titulo-seccion { text-transform: uppercase; margin-bottom: 30px; text-align: center; color: #1f1f1f; }
+        
+        .product-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); 
+            gap: 25px; /* Espacio entre artículos */
+        }
+        
+        .item-card { 
+            background: white; border-radius: 10px; padding: 20px; 
+            text-align: center; border: 1px solid #eee; transition: 0.3s;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .item-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .item-img { width: 100%; height: 160px; object-fit: contain; margin-bottom: 15px; }
+        .item-name { font-weight: bold; font-size: 14px; height: 40px; margin-bottom: 10px; overflow: hidden; color: #333; }
+        .item-price { font-size: 22px; font-weight: bold; color: #1f1f1f; margin-bottom: 15px; }
+        .btn-add { 
+            background: #f4b400; color: #1f1f1f; border: none; 
+            width: 100%; padding: 12px; border-radius: 5px; 
+            font-weight: bold; cursor: pointer; text-transform: uppercase;
+        }
+
+        .empty-msg { grid-column: 1 / -1; text-align: center; padding: 60px; background: #fff; border-radius: 10px; }
+
+        /* --- MODALES Y OTROS --- */
+        @keyframes slideDown { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .card-cerrar-sesion { background: white; padding: 35px; border-radius: 15px; animation: slideDown 0.3s ease-out; }
+    </style>
+</head>
+
+<body>
+
+    <div class="overlay" id="overlay" onclick="cerrarMenu()"></div>
+    <div class="sidebar" id="sidebar">
+        <h3 style="margin-bottom: 15px; border-bottom: 2px solid #f4b400;">Categorías</h3>
+        <ul style="list-style: none; line-height: 2.5;">
+            <li>Máquinas y Accesorios</li>
+            <li>Herramientas Manuales</li>
+            <li>Generadores, Motores y Bombas</li>
+            <li>Plomería</li>
+            <li>Eléctricos</li>
+            <li>Pintura y Adhesivos</li>
+        </ul>
+    </div>
+
+    <header>
+        <div class="left-header">
+            <div class="menu-icon" onclick="abrirMenu()">☰</div>
+            <div class="logo">FERRECLICK</div>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="mainSearch" placeholder="¿Qué herramienta buscas hoy?" maxlength="40">
+            <button onclick="buscarAhora()">BUSCAR</button>
+        </div>
+
+        <div class="user-actions" id="userActions">
+            <button onclick="window.location.href='usuario/pre_login.html'">Iniciar Sesión</button>
+            <button onclick="abrirModalRegistro()">Registrarse</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <h2 id="sectionTitle" class="titulo-seccion">🔥 LOS MÁS VENDIDOS DEL MES 🔥</h2>
+        <div class="product-grid" id="gridPrincipal">
+            </div>
+    </div>
+
+    <div id="modalRol" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:2000; justify-content:center; align-items:center;">
+        <div style="background:white; padding:30px; border-radius:10px; text-align:center; width:90%; max-width:450px;">
+            <h2>¿Quién se registra?</h2>
+            <div style="display:flex; gap:20px; margin:20px 0;">
+                <div onclick="window.location.href='usuario/registro.html'" style="flex:1; border:2px solid #f4b400; padding:20px; cursor:pointer; border-radius:8px;">
+                    <span style="font-size:40px;">👤</span><h3>Cliente</h3>
+                </div>
+                <div onclick="window.location.href='usuario/registro_admin.html'" style="flex:1; border:2px solid #1f1f1f; padding:20px; cursor:pointer; border-radius:8px;">
+                    <span style="font-size:40px;">🛠️</span><h3>Admin</h3>
+                </div>
+            </div>
+            <button onclick="cerrarModalRegistro()" style="cursor:pointer; color:gray; background:none; border:none; text-decoration:underline;">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="modalRF04" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(2px);">
+        <div class="card-cerrar-sesion" style="max-width: 400px; text-align: center; padding: 25px;">
+            <h2 style="border-bottom: 3px solid #f4b400; display: inline-block;">CERRAR SESIÓN</h2>
+            <p style="margin: 20px 0;">¿Estás seguro de que deseas salir?</p>
+            <button onclick="ejecutarSalidaDefinitiva()" style="background:#f4b400; border:none; padding:12px; width:100%; font-weight:bold; margin-bottom:10px; cursor:pointer; border-radius:5px;">SÍ, SALIR</button>
+            <button onclick="cerrarConfirmacionSalida()" style="background:#eee; border:none; padding:12px; width:100%; cursor:pointer; border-radius:5px;">CANCELAR</button>
+        </div>
+   </div>
+
+   <script src="js/utilidades.js"></script>
+    <script src="js/navegacion.js"></script>
+    <script src="js/interfaz.js"></script>
+    <script src="js/sesiones.js"></script>
+    <script src="js/app.js"></script>
+
+<script>
+    // Variable global para almacenar los productos de forma segura
+    let listaProductos = [];
+
+    async function obtenerProductosDeLaBD() {
+        try {
+            const respuesta = await fetch('http://localhost:3000/productos');
+            const dbProductos = await respuesta.json();
+            
+            console.log("¡Productos cargados desde MySQL con SKU!", dbProductos);
+            renderizarProductosDirecto(dbProductos);
+
+        } catch (error) {
+            console.error("Error al conectar con el Backend de Node:", error);
+        }
+    }
+
+    function renderizarProductosDirecto(lista) {
+        const contenedor = document.getElementById('gridPrincipal'); 
+        if (!contenedor) return;
+        
+        contenedor.innerHTML = "";
+
+        if (lista.length === 0) {
+            contenedor.innerHTML = `<div class="empty-msg"><p>❌ No hay productos en la base de datos.</p></div>`;
+            return;
+        }
+
+        lista.forEach(p => {
+            const nombreProducto = p.nom || "Producto sin nombre";
+            const precioProducto = p.precio || 0;
+            const formatoImagen = p.img || '🛠️';
+
+            contenedor.innerHTML += `
+                <div class="item-card">
+                    <div class="item-img" style="font-size: 60px; display:flex; justify-content:center; align-items:center; min-height: 160px; overflow: hidden;">
+                        ${(formatoImagen.startsWith('http') || formatoImagen.includes('.') || formatoImagen.startsWith('data:'))
+                            ? `<img src="${formatoImagen}" alt="${nombreProducto}" class="item-img" style="max-height: 100%; object-fit: contain; font-size: 14px; text-align: center; width: 90%;">` 
+                            : formatoImagen}
+                    </div>
+                    <div class="item-name">${nombreProducto}</div>
+                    <div class="item-price">$${Number(precioProducto).toLocaleString()}</div>
+                    <button class="btn-add" onclick="verDetalleProducto(${JSON.stringify(p).replace(/"/g, '&quot;')})">Ver Detalle</button>
+                </div>
+            `;
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", obtenerProductosDeLaBD);
+
+    function verDetalleProducto(p) {
+    // Imprimimos 'p' en la consola para confirmar qué tiene realmente
+    console.log("Objeto recibido del catálogo:", p);
+
+    const productoParaEnviar = {
+        id: p.id,
+        nom: p.nom,
+        precio: p.precio,
+        img: p.img,
+        sku: p.sku,
+        // Aquí es donde extraemos la descripción que ahora sí envía el servidor
+        descripcion: p.descripcion 
+    };
+    
+    localStorage.setItem('productoSeleccionado', JSON.stringify(productoParaEnviar));
+    window.location.href = 'usuario/detalles_producto.html';
+}
+  
+</script>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - FerreClick</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+</head>
+
+<body>
+
+<div id="seccionRegistro">
+    <div class="card">
+        <div class="container">
+            <button class="btn-volver" onclick="volverInicio()">←</button>
+            <h2>Registro Cliente</h2>
+
+            <form id="formRegistro">
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" id="nombre">
+                </div>
+
+                <div class="form-group">
+                    <label>Apellidos</label>
+                    <div class="multi">
+                        <input type="text" id="apellidoPaterno" placeholder="Apellido Paterno">
+                        <input type="text" id="apellidoMaterno" placeholder="Apellido Materno">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Correo</label>
+                    <input type="email" id="correo" placeholder="ejemplo@correo.com"> 
+                </div>
+
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="text" id="telefono" placeholder="55 1234 5678">
+                    <small style="color: #777; display: block; margin-top: 5px;">Debe tener exactamente 10 dígitos</small>
+                    <small id="errorTelefono" style="color:red; display:none;">Teléfono inválido</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <div class="password-container">
+                        <input type="password" id="password">
+                        <button type="button" class="btn-show" id="mostrarPassword" onclick="togglePassword('password','mostrarPassword')">
+                            Ver
+                        </button>
+                    </div>
+                    <small style="color: #777; display: block; margin-top: 5px;">Mínimo 6 caracteres, una mayúscula, una minúscula, un numero, un carácter especial</small>
+                    <small id="errorPassword" style="color:red; display:none;">Contraseña inválida</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirmar Contraseña</label>
+                    <div class="password-container">
+                        <input type="password" id="confirmar">
+                        <button type="button" class="btn-show" id="mostrarConfirmar" onclick="togglePassword('confirmar','mostrarConfirmar')">
+                            Ver
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    Finalizar Registro
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+<input type="text" id="nombre" name="nombre">
+<input type="text" id="apellidoPaterno" name="apellido_paterno">
+<input type="text" id="apellidoMaterno" name="apellido_materno">
+<input type="email" id="correo" name="email">
+<input type="text" id="telefono" name="telefono">
+<input type="password" id="password" name="password">
+<script src="../js/app.js"></script>
+<script src="../js/navegacion.js"></script>
+<script src="../js/sesiones.js"></script>
+<script src="../js/utilidades.js"></script>
+
+</body>
+</html>
