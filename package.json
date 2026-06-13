@@ -2,10 +2,11 @@
   "name": "ferreclick-v1.1-.2",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "main": "BACKEND/server.js",
+"scripts": {
+  "start": "node BACKEND/server.js",
+  "test": "echo \"Tests omitidos\""
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
