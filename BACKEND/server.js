@@ -12,9 +12,17 @@ app.use(express.json()); // Necesario para recibir JSON del frontend
 app.use(express.urlencoded({ extended: true })); // Necesario para formularios
 
 // Servir archivos estáticos
+// Cambia esto en tu server.js:
+// Esto servirá tu index.html correctamente desde cualquier carpeta
 app.use(express.static(path.join(__dirname, '../FRONTEND')));
 
 app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
+});
+
+// AÑADE ESTO: Para que todas las rutas que no sean /productos o /registro 
+// sigan mostrando tu index.html (esto arregla el error de "no encontrado")
+app.get('*', (req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });
 
