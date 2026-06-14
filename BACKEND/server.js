@@ -4,7 +4,7 @@ const path = require('path');
 const mysql = require('mysql2');
 
 const app = express();
-const port = process.env.PORT || 3000; // OBLIGATORIO: Usar el puerto de Azure
+const port = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
@@ -12,30 +12,48 @@ app.use(express.json());
 // Servir archivos estáticos
 app.use(express.static(path.join(__dirname, 'FRONTEND')));
 
-// Conexión a BD - A PRUEBA DE FALLOS
+// Conexión a la base de datos
 const db = mysql.createConnection({
     host: 'bv0bgx9jc7gccq5zvcq9-mysql.services.clever-cloud.com',
     user: 'uac6u3e0ls5llqsg',
-    password: 'vU0caGrDdvGaRalB16Lq', 
-    database: 'bv0bgx9jc7gccq5zvcq9'
+    password: 'vU0caGrDdvGaRalB16Lq',
+    database: 'bv0bgx9jc7gccq5zvcq9',
+    port: 3306
 });
 
-db.connect(err => {
-    if (err) console.error("Error BD:", err);
-    else console.log("BD conectada");
+// Conectar a la BD
+db.connect((err) => {
+    if (err) {
+        console.error('Error al conectar a la BD:', err);
+    } else {
+        console.log('BD conectada correctamente');
+    }
 });
 
-// Ruta de prueba para verificar que el servidor vive
+// Ruta para obtener productos
 app.get('/productos', (req, res) => {
     db.query('SELECT * FROM productos', (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
+        if (err) {
+            console.error('Error en consulta productos:', err);
+            return res.status(500).json({
+                error: err.message
+            });
+        }
+
         res.json(results);
     });
 });
 
-// Fallback para SPA
-app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, 'FRONTEND/index.html'));
+// Ruta de prueba
+app.get('/ping', (req, res) => {
+    res.json({
+        mensaje: 'Servidor funcionando'
+    });
+});
+
+// Fallback para SPA (IMPORTANTE)
+app.use((req, res) => {
+    res.sendFile(path.join(__dirname, 'FRONTEND', 'index.html'));
 });
 
 app.listen(port, () => {
