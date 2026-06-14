@@ -1,37 +1,24 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const bcrypt = require('bcryptjs'); // ¡Corregido aquí para compatibilidad con Azure Windows!
+const bcrypt = require('bcryptjs');
 const db = require('./db'); 
 
 const app = express();
 
-// --- CONFIGURACIÓN DE MIDDLEWARE (FUNDAMENTAL PARA LOS POST) ---
-app.use(cors());
-app.use(express.json()); // Necesario para recibir JSON del frontend
-app.use(express.urlencoded({ extended: true })); // Necesario para formularios
+// --- DEFINICIÓN DE RUTA ESTATICA ---
+// Esto define la carpeta donde está tu FRONTEND correctamente
+const frontendDir = path.join(__dirname, '../FRONTEND');
 
-// Servir archivos estáticos
-// Cambia esto en tu server.js:
-// Esto servirá tu index.html correctamente desde cualquier carpeta
+// --- MIDDLEWARES ---
+app.use(cors());
+app.use(express.json()); 
+app.use(express.urlencoded({ extended: true })); 
+
+// --- SERVIR FRONTEND ---
 app.use(express.static(frontendDir));
 
-app.get('/', (req, res) => {
-    res.sendFile(path.join(frontendDir, 'index.html'));
-});
-
-// Ruta comodín corregida
-app.get(/.*/, (req, res, next) => {
-    // Si la ruta empieza con nuestras APIs, ignoramos y dejamos que Express maneje la API
-    if (req.path.startsWith('/productos') || req.path.startsWith('/registro') || req.path.startsWith('/usuarios')) {
-        return next();
-    }
-    // Si no, devolvemos el index.html
-    res.sendFile(path.join(frontendDir, 'index.html'));
-});
-// AÑADE ESTO: Para que todas las rutas que no sean /productos o /registro 
-// sigan mostrando tu index.html (esto arregla el error de "no encontrado")
-// Usamos una expresión regular que Express sí entiende
+// --- RUTAS DE API ---
 // 1. Obtener todos los productos
 app.get('/productos', (req, res) => {
     const query = 'SELECT id_producto AS id, nombre AS nom, precio, imagen_url AS img, sku, categoria, stock, descripcion FROM productos';
@@ -75,18 +62,13 @@ app.get('/productos/:id', (req, res) => {
 
 // 4. Ruta de REGISTRO
 app.post('/registro', async (req, res) => {
-    // Agregamos log para depuración
-    console.log("Solicitud de registro recibida:", req.body);
-    
     const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
-
     try {
-        const passwordHash = await bcrypt.hash(password, 10); // El método funciona exactamente igual
+        const passwordHash = await bcrypt.hash(password, 10);
         const sql = 'INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)';
         
         db.query(sql, [nombre, apellido_paterno, apellido_materno, email, telefono, passwordHash], (err, result) => {
             if (err) {
-                console.error("Error en DB:", err);
                 if (err.code === 'ER_DUP_ENTRY') return res.status(400).json({ error: "El correo ya está registrado." });
                 return res.status(500).json({ error: "Error en el servidor." });
             }
@@ -105,8 +87,13 @@ app.get('/usuarios', (req, res) => {
     });
 });
 
-const PORT = process.env.PORT || 8080;
+// --- RUTA SPA (COMODÍN) ---
+// Debe ir al FINAL para no interferir con las rutas de API
+app.get('*', (req, res) => {
+    res.sendFile(path.join(frontendDir, 'index.html'));
+});
 
+const PORT = process.env.PORT || 8080;
 app.listen(PORT, () => {
     console.log(`🚀 Servidor corriendo en puerto ${PORT}`);
 });
