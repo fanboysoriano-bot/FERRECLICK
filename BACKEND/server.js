@@ -31,13 +31,16 @@ app.get('/productos', (req, res) => {
     
     db.query(query, (err, results) => {
         if (err) {
-            console.error("DETALLE DEL ERROR DE BD:", err); // <-- Esto aparecerá en el Log Stream de Azure
-            return res.status(500).json({ error: err.message, stack: err.stack });
+            console.error("❌ ERROR EN CONSULTA SQL:", err); // Esto aparecerá en el Log Stream de Azure
+            return res.status(500).json({ 
+                error: "Error en la base de datos", 
+                detalle: err.message,
+                query: query
+            });
         }
         res.json(results);
     });
 });
-
 // 2. Productos por categoría
 app.get('/productos/categoria/:categoria', (req, res) => {
     const query = `
