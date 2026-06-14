@@ -81,52 +81,54 @@
         </div>
     </div>
 
-    <script>
-    // 1. Funciones para que el menú se abra y cierre (Igual que en tu index)
+<script>
     function abrirMenu() {
         document.getElementById('sidebar').classList.add('active');
         document.getElementById('overlay').classList.add('active');
     }
+
     function cerrarMenu() {
         document.getElementById('sidebar').classList.remove('active');
         document.getElementById('overlay').classList.remove('active');
     }
 
-    // 2. Función que trae los datos de MySQL
-   async function filtrarPorCategoria(categoria) {
-    cerrarMenu();
-    const contenedor = document.getElementById('contenedorProductos');
-    const titulo = document.getElementById('tituloCategoria');
-    
-    titulo.innerText = categoria; // Cambia el título dinámicamente
-    contenedor.innerHTML = '<p>Cargando productos...</p>';
+    async function filtrarPorCategoria(categoria) {
+        console.log("Intentando filtrar por:", categoria);
+        cerrarMenu();
+        
+        const contenedor = document.getElementById('contenedorProductos');
+        const titulo = document.getElementById('tituloCategoria');
+        
+        titulo.innerText = categoria;
+        contenedor.innerHTML = '<p>Cargando productos...</p>';
 
-    try {
-        // La URL debe apuntar a tu backend donde está la lógica de filtrado
-        const respuesta = await fetch(`/productos/categoria/${encodeURIComponent(categoria)}`);
-        const datos = await respuesta.json();
+        try {
+            const respuesta = await fetch(`/productos/categoria/${encodeURIComponent(categoria)}`);
+            const datos = await respuesta.json();
 
-        contenedor.innerHTML = ''; 
+            contenedor.innerHTML = '';
 
-        if (datos.length === 0) {
-            contenedor.innerHTML = `<p>No hay productos en esta categoría.</p>`;
-            return;
+            if (datos.length === 0) {
+                contenedor.innerHTML = `<p>No hay artículos registrados en "${categoria}".</p>`;
+                return;
+            }
+
+            datos.forEach(prod => {
+                contenedor.innerHTML += `
+                    <div class="card">
+                        <img src="${prod.imagen_url || 'https://via.placeholder.com/150'}" alt="${prod.nombre}">
+                        <h3>${prod.nombre}</h3>
+                        <p>$${prod.precio}</p>
+                        <button>Ver Detalles</button>
+                    </div>
+                `;
+            });
+        } catch (error) {
+            console.error("Error:", error);
+            contenedor.innerHTML = '<p>Error al conectar con el servidor.</p>';
         }
-
-        datos.forEach(prod => {
-            contenedor.innerHTML += `
-                <div class="card">
-                    <img src="${prod.imagen_url}" alt="${prod.nombre}" onerror="this.src='default.jpg'">
-                    <h3>${prod.nombre}</h3>
-                    <p>$${Number(prod.precio).toLocaleString()}</p>
-                    <button onclick="verDetalle(${prod.id_producto})">Ver Detalles</button>
-                </div>
-            `;
-        });
-    } catch (error) {
-        contenedor.innerHTML = '<p>Error al conectar con la base de datos.</p>';
     }
-}
+</script>
 
 </script>
 </body>
