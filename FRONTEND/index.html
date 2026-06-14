@@ -194,25 +194,26 @@
         contenedor.innerHTML = "";
 
         if (lista.length === 0) {
-            contenedor.innerHTML = `<div class="empty-msg"><p>❌ No hay productos en la base de datos.</p></div>`;
+            contenedor.innerHTML = `<div class="empty-msg"><p>❌ No hay productos.</p></div>`;
             return;
         }
 
         lista.forEach(p => {
-            const nombreProducto = p.nom || "Producto sin nombre";
+            // AQUÍ ESTÁ EL CAMBIO: usamos 'p.nombre' y 'p.precio'
+            const nombreProducto = p.nombre || "Producto sin nombre";
             const precioProducto = p.precio || 0;
-            const formatoImagen = p.img || '🛠️';
+            const formatoImagen = p.img || '🛠️'; // Ajusta esto si tu columna se llama diferente
 
             contenedor.innerHTML += `
                 <div class="item-card">
                     <div class="item-img" style="font-size: 60px; display:flex; justify-content:center; align-items:center; min-height: 160px; overflow: hidden;">
-                        ${(formatoImagen.startsWith('http') || formatoImagen.includes('.') || formatoImagen.startsWith('data:'))
-                            ? `<img src="${formatoImagen}" alt="${nombreProducto}" class="item-img" style="max-height: 100%; object-fit: contain; font-size: 14px; text-align: center; width: 90%;">` 
+                        ${(formatoImagen.startsWith('http') || formatoImagen.includes('.'))
+                            ? `<img src="${formatoImagen}" alt="${nombreProducto}" style="max-height: 100%; object-fit: contain;">` 
                             : formatoImagen}
                     </div>
                     <div class="item-name">${nombreProducto}</div>
                     <div class="item-price">$${Number(precioProducto).toLocaleString()}</div>
-                    <button class="btn-add" onclick="verDetalleProducto(${JSON.stringify(p).replace(/"/g, '&quot;')})">Ver Detalle</button>
+                    <button class="btn-add">Ver Detalle</button>
                 </div>
             `;
         });
