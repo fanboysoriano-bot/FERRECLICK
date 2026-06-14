@@ -197,6 +197,24 @@
             contenedor.innerHTML = `<div class="empty-msg"><p>❌ No hay productos.</p></div>`;
             return;
         }
+        // Ajuste en tu función renderizarProductosDirecto:
+let rutaFinal = p.imagen_url;
+
+// Si NO empieza con "productos/", se lo agregamos automáticamente
+if (!rutaFinal.startsWith('http') && !rutaFinal.startsWith('productos/')) {
+    rutaFinal = 'productos/' + rutaFinal;
+}
+
+contenedor.innerHTML += `
+    <div class="item-card">
+        <img src="${rutaFinal}" 
+             class="item-img" 
+             onerror="this.src='https://via.placeholder.com/150'; console.log('Error en ruta: ${rutaFinal}');">
+        <div class="item-name">${p.nombre}</div>
+        <div class="item-price">$${Number(p.precio).toLocaleString()}</div>
+        <button class="btn-add">Ver Detalle</button>
+    </div>
+`;
 
         lista.forEach(p => {
             // AQUÍ ESTÁ EL CAMBIO: usamos 'p.nombre' y 'p.precio'
