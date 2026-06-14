@@ -9,64 +9,44 @@ const port = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-// Archivos estáticos
+// Servir archivos estáticos
 app.use(express.static(path.join(__dirname, '../FRONTEND')));
 
-// Conexión MySQL
+// Conexión a la base de datos
 const db = mysql.createConnection({
     host: 'bv0bgx9jc7gccq5zvcq9-mysql.services.clever-cloud.com',
     user: 'uac6u3e0ls5llqsg',
     password: 'vU0caGrDdvGaRalB16Lq',
     database: 'bv0bgx9jc7gccq5zvcq9',
-    port: 3306,
-    ssl: {
-        rejectUnauthorized: false
-    }
+    port: 3306
 });
 
-// Conectar BD
+// Conectar a la BD
 db.connect((err) => {
     if (err) {
-        console.error('❌ Error al conectar a la BD:', err);
+        console.error('Error al conectar a la BD:', err);
     } else {
-        console.log('✅ BD conectada correctamente');
+        console.log('BD conectada correctamente');
     }
 });
 
 // Ruta de prueba
-app.get('/test', (req, res) => {
+app.get('/ping', (req, res) => {
     res.json({
         ok: true,
         mensaje: 'Servidor funcionando'
     });
 });
 
-// Ping
-app.get('/ping', (req, res) => {
-    res.json({
-        ok: true,
-        mensaje: 'Ping OK'
-    });
-});
-
-// Productos
+// Ruta para obtener productos
 app.get('/productos', (req, res) => {
-
-    console.log('📦 Entró a /productos');
-
-    db.query('SELECT * FROM productos', (err, results) => {
-
-        if (err) {
-            console.error('❌ ERROR SQL:', err);
-            return res.status(500).json({
-                error: err.message
-            });
+    res.json([
+        {
+            id: 1,
+            nombre: "Martillo de prueba",
+            precio: 100
         }
-
-        console.log(`✅ Productos encontrados: ${results.length}`);
-
-        res.json(results);
-    });
+    ]);
 });
 
 // Fallback SPA
@@ -75,5 +55,5 @@ app.use((req, res) => {
 });
 
 app.listen(port, () => {
-    console.log(`🚀 Servidor corriendo en puerto ${port}`);
+    console.log(`Servidor corriendo en puerto ${port}`);
 });
