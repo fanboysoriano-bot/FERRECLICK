@@ -27,14 +27,13 @@ app.use(express.static(frontendDir));
 
 // 1. Obtener productos
 app.get('/productos', (req, res) => {
-    const query = `
-        SELECT id_producto AS id, nombre AS nom, precio, imagen_url AS img,
-               sku, categoria, stock, descripcion
-        FROM productos
-    `;
-
+    const query = 'SELECT id_producto AS id, nombre AS nom, precio, imagen_url AS img, sku, categoria, stock, descripcion FROM productos';
+    
     db.query(query, (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
+        if (err) {
+            console.error("DETALLE DEL ERROR DE BD:", err); // <-- Esto aparecerá en el Log Stream de Azure
+            return res.status(500).json({ error: err.message, stack: err.stack });
+        }
         res.json(results);
     });
 });
