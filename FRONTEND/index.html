@@ -202,15 +202,19 @@
             // AQUÍ ESTÁ EL CAMBIO: usamos 'p.nombre' y 'p.precio'
             const nombreProducto = p.nombre || "Producto sin nombre";
             const precioProducto = p.precio || 0;
-            const formatoImagen = p.img || '🛠️'; // Ajusta esto si tu columna se llama diferente
+            // --- ESTO ES LO QUE DEBES PONER ---
+// 1. Construimos el nombre de la carpeta (ej: "Rotomartillo" -> "rotomartillo")
+const nombreCarpeta = nombreProducto.toLowerCase().replace(/ /g, '_');
+const rutaImagen = `productos/${nombreCarpeta}/${nombreCarpeta}.jpg`;
 
-            contenedor.innerHTML += `
-                <div class="item-card">
-                    <div class="item-img" style="font-size: 60px; display:flex; justify-content:center; align-items:center; min-height: 160px; overflow: hidden;">
-                        ${(formatoImagen.startsWith('http') || formatoImagen.includes('.'))
-                            ? `<img src="${formatoImagen}" alt="${nombreProducto}" style="max-height: 100%; object-fit: contain;">` 
-                            : formatoImagen}
-                    </div>
+contenedor.innerHTML += `
+    <div class="item-card">
+        <div class="item-img" style="display:flex; justify-content:center; align-items:center; min-height: 160px; overflow: hidden;">
+            <img src="${rutaImagen}" 
+                 alt="${nombreProducto}" 
+                 style="max-height: 100%; object-fit: contain;" 
+                 onerror="this.src='https://via.placeholder.com/150'; console.log('No encontré: ${rutaImagen}');">
+        </div>
                     <div class="item-name">${nombreProducto}</div>
                     <div class="item-price">$${Number(precioProducto).toLocaleString()}</div>
                     <button class="btn-add">Ver Detalle</button>
