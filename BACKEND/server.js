@@ -120,9 +120,23 @@ app.get('/usuarios', (req, res) => {
 // =========================
 // SPA FALLBACK (IMPORTANTE)
 // =========================
-app.get('*', (req, res) => {
+// ... (resto de tus rutas arriba)
+
+// =========================
+// SPA FALLBACK (CORREGIDO)
+// =========================
+app.use((req, res, next) => {
+    const apiRoutes = ['/productos', '/registro', '/usuarios'];
+    if (apiRoutes.some(route => req.path.startsWith(route))) {
+        return next();
+    }
     res.sendFile(path.join(frontendDir, 'index.html'));
 });
+
+// =========================
+// START SERVER
+// =========================
+// ... (tu función startServer)
 // =========================
 // SPA FALLBACK (CORREGIDO)
 // =========================
