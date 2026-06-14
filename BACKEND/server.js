@@ -36,20 +36,31 @@ app.get('/productos', (req, res) => {
     `;
     
     db.query(query, (err, results) => {
-        if (err) return res.status(500).json({ error: "Error BD", detalle: err.message });
+        if (err) {
+            // AQUÍ ESTÁ LA CLAVE: Enviamos el error al navegador
+            console.error("❌ ERROR EN BD:", err);
+            return res.status(500).json({ error: "Error en base de datos", detalle: err.message });
+        }
         res.json(results);
     });
 });
 
 // 2. Productos por categoría
 app.get('/productos/categoria/:categoria', (req, res) => {
+    // Consulta SQL limpia, sin 'sku' (ya que confirmamos que no existe)
     const query = `
         SELECT id_producto AS id, nombre AS nom, precio, imagen_url AS img, 
                categoria, stock, descripcion
-        FROM productos WHERE categoria = ?
+        FROM productos 
+        WHERE categoria = ?
     `;
+
     db.query(query, [req.params.categoria], (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
+        // Solo un bloque de error, bien estructurado
+        if (err) {
+            console.error("❌ ERROR EN BD:", err);
+            return res.status(500).json({ error: "Error en base de datos", detalle: err.message });
+        }
         res.json(results);
     });
 });
