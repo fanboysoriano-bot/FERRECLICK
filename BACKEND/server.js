@@ -10,7 +10,7 @@ app.use(cors());
 app.use(express.json());
 
 // Servir archivos estáticos
-app.use(express.static(path.join(__dirname, '../FRONTEND')));
+app.use(express.static(path.join(__dirname, 'FRONTEND')));
 
 // Conexión a BD - A PRUEBA DE FALLOS
 const db = mysql.createConnection({
@@ -35,7 +35,7 @@ app.get('/productos', (req, res) => {
 
 // Fallback para SPA
 app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
+    res.sendFile(path.join(__dirname, 'FRONTEND/index.html'));
 });
 
 app.listen(port, () => {
