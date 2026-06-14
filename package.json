@@ -1,11 +1,11 @@
 {
   "name": "ferreclick-v1.1-.2",
   "version": "1.0.0",
-  "description": "",
-  "main": "server.js",
-"scripts": {
-  "start": "node server.js"
-},
+  "description": "Sistema FerreClick",
+  "main": "BACKEND/server.js",
+  "scripts": {
+    "start": "node BACKEND/server.js"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",

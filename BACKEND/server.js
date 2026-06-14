@@ -10,7 +10,7 @@ app.use(cors());
 app.use(express.json());
 
 // Servir archivos estáticos
-app.use(express.static(path.join(__dirname, 'FRONTEND')));
+app.use(express.static(path.join(__dirname, '../FRONTEND')));
 
 // Conexión a la base de datos
 const db = mysql.createConnection({
@@ -30,6 +30,14 @@ db.connect((err) => {
     }
 });
 
+// Ruta de prueba
+app.get('/ping', (req, res) => {
+    res.json({
+        ok: true,
+        mensaje: 'Servidor funcionando'
+    });
+});
+
 // Ruta para obtener productos
 app.get('/productos', (req, res) => {
     db.query('SELECT * FROM productos', (err, results) => {
@@ -44,16 +52,9 @@ app.get('/productos', (req, res) => {
     });
 });
 
-// Ruta de prueba
-app.get('/ping', (req, res) => {
-    res.json({
-        mensaje: 'Servidor funcionando'
-    });
-});
-
-// Fallback para SPA (IMPORTANTE)
+// Fallback SPA
 app.use((req, res) => {
-    res.sendFile(path.join(__dirname, 'FRONTEND', 'index.html'));
+    res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });
 
 app.listen(port, () => {
