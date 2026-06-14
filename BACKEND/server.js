@@ -16,7 +16,7 @@ app.use(express.static(path.join(__dirname, '../FRONTEND')));
 const db = mysql.createConnection({
     host: 'bv0bgx9jc7gccq5zvcq9-mysql.services.clever-cloud.com',
     user: 'uac6u3e0ls5llqsg',
-    password: 'TU_PASSWORD',
+    password: 'vU0caGrDdvGaRalB16Lq',
     database: 'bv0bgx9jc7gccq5zvcq9',
     port: 3306,
     ssl: {
