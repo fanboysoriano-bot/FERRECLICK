@@ -105,10 +105,12 @@ app.get('/usuarios', (req, res) => {
     });
 });
 
+
+// SPA FALLBACK (CORREGIDO)
 // =========================
-// SPA FALLBACK
-// =========================
-app.get('*', (req, res) => {
+// Usamos una expresión regular para que Express no intente 
+// convertir el asterisco en un parámetro de nombre.
+app.get(/^\/(?!productos|registro|usuarios).*/, (req, res) => {
     res.sendFile(path.join(frontendDir, 'index.html'));
 });
 
