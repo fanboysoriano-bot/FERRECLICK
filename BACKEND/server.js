@@ -13,15 +13,20 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '../FRONTEND')));
 
 // Conexión a la base de datos
-const db = mysql.createConnection({
+// Cambia esto:
+// const db = mysql.createConnection({...});
+
+// Por esto:
+const db = mysql.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     port: process.env.DB_PORT,
-    ssl: {
-        rejectUnauthorized: false // Esto permite la conexión SSL sin verificar certificados
-    }
+    ssl: { rejectUnauthorized: false },
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
 });
 
 // Conectar a la BD
@@ -43,13 +48,14 @@ app.get('/ping', (req, res) => {
 
 // Ruta para obtener productos
 app.get('/productos', (req, res) => {
-    res.json([
-        {
-            id: 1,
-            nombre: "Martillo de prueba",
-            precio: 100
+    // Usamos pool.query en lugar de db.query
+    db.query('SELECT * FROM productos', (err, results) => {
+        if (err) {
+            console.error('Error al consultar:', err);
+            return res.status(500).json({ error: 'Error en la base de datos' });
         }
-    ]);
+        res.json(results);
+    });
 });
 
 // Fallback SPA
