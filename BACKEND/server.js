@@ -14,11 +14,14 @@ app.use(express.static(path.join(__dirname, '../FRONTEND')));
 
 // Conexión a la base de datos
 const db = mysql.createConnection({
-    host: 'bv0bgx9jc7gccq5zvcq9-mysql.services.clever-cloud.com',
-    user: 'uac6u3e0ls5llqsg',
-    password: 'vU0caGrDdvGaRalB16Lq',
-    database: 'bv0bgx9jc7gccq5zvcq9',
-    port: 3306
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    port: process.env.DB_PORT,
+    ssl: {
+        rejectUnauthorized: false // Esto permite la conexión SSL sin verificar certificados
+    }
 });
 
 // Conectar a la BD
