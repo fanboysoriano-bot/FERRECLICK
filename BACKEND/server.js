@@ -123,7 +123,17 @@ app.get('/usuarios', (req, res) => {
 app.get('*', (req, res) => {
     res.sendFile(path.join(frontendDir, 'index.html'));
 });
-
+// =========================
+// SPA FALLBACK (CORREGIDO)
+// =========================
+app.use((req, res, next) => {
+    // Si la ruta empieza por /, pero no es una ruta de API, sirve el index.html
+    const apiRoutes = ['/productos', '/registro', '/usuarios'];
+    if (apiRoutes.some(route => req.path.startsWith(route))) {
+        return next();
+    }
+    res.sendFile(path.join(frontendDir, 'index.html'));
+});
 // =========================
 // START SERVER
 // =========================
