@@ -89,7 +89,7 @@ app.get('/usuarios', (req, res) => {
 
 // --- RUTA SPA (COMODÍN) ---
 // Debe ir al FINAL para no interferir con las rutas de API
-app.get('*', (req, res) => {
+app.get('/*', (req, res) => {
     res.sendFile(path.join(frontendDir, 'index.html'));
 });
 
