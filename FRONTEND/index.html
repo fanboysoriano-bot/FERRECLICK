@@ -246,22 +246,23 @@
         console.log("Filtrando por:", categoria);
         const grid = document.getElementById('gridPrincipal');
         const titulo = document.getElementById('sectionTitle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
         
-        // Cerrar menú visualmente
-        document.getElementById('sidebar').classList.remove('active');
-        document.getElementById('overlay').classList.remove('active');
+        // Cierre seguro: solo intenta quitar la clase si el elemento existe
+        if (sidebar) sidebar.classList.remove('active');
+        if (overlay) overlay.classList.remove('active');
         
-        titulo.innerText = categoria;
-        grid.innerHTML = '<p>Cargando...</p>';
+        if (titulo) titulo.innerText = categoria;
+        if (grid) grid.innerHTML = '<p>Cargando...</p>';
 
         try {
             const res = await fetch(`/productos/categoria/${encodeURIComponent(categoria)}`);
             const datos = await res.json();
-            
-            // Reutilizamos tu función de renderizado que ya tienes en index.html
             renderizarProductosDirecto(datos); 
         } catch (err) {
-            grid.innerHTML = '<p>Error al conectar con la base de datos.</p>';
+            console.error(err);
+            if (grid) grid.innerHTML = '<p>Error al conectar con la base de datos.</p>';
         }
     }
 </script>
