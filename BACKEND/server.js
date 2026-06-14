@@ -7,17 +7,12 @@ const mysql = require('mysql2');
 const app = express();
 const frontendDir = path.join(__dirname, '../FRONTEND');
 
-// =========================
-// MIDDLEWARES
-// =========================
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(frontendDir));
 
-// =========================
-// CONEXIÓN ÚNICA A BD
-// =========================
+// Conexión única a base de datos
 const db = mysql.createConnection({
     host: 'bv0bgx9jc7gccq5zvcq9-mysql.services.clever-cloud.com',
     user: 'uac6u3e0ls5llqsg',
@@ -26,10 +21,10 @@ const db = mysql.createConnection({
 });
 
 // =========================
-// API ROUTES (CORREGIDAS)
+// RUTAS API (SIN SKU)
 // =========================
 
-// 1. Obtener productos (Consulta sin 'sku' inexistente)
+// 1. Obtener todos los productos
 app.get('/productos', (req, res) => {
     const query = `
         SELECT p.id_producto AS id, p.nombre AS nom, p.descripcion, 
@@ -41,15 +36,25 @@ app.get('/productos', (req, res) => {
     `;
     
     db.query(query, (err, results) => {
-        if (err) {
-            console.error("❌ ERROR SQL:", err);
-            return res.status(500).json({ error: "Error en base de datos", detalle: err.message });
-        }
+        if (err) return res.status(500).json({ error: "Error BD", detalle: err.message });
         res.json(results);
     });
 });
 
-// 2. Producto por ID (Sin 'sku')
+// 2. Productos por categoría
+app.get('/productos/categoria/:categoria', (req, res) => {
+    const query = `
+        SELECT id_producto AS id, nombre AS nom, precio, imagen_url AS img, 
+               categoria, stock, descripcion
+        FROM productos WHERE categoria = ?
+    `;
+    db.query(query, [req.params.categoria], (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+// 3. Producto por ID
 app.get('/productos/:id', (req, res) => {
     const query = `
         SELECT p.id_producto AS id, p.nombre AS nom, p.descripcion, 
@@ -60,18 +65,16 @@ app.get('/productos/:id', (req, res) => {
         WHERE p.id_producto = ?
         GROUP BY p.id_producto
     `;
-
     db.query(query, [req.params.id], (err, result) => {
         if (err) return res.status(500).send(err);
         if (result.length === 0) return res.status(404).json({ message: "No encontrado" });
-
         const producto = result[0];
         producto.galeria = producto.galeria ? producto.galeria.split(',') : [];
         res.json(producto);
     });
 });
 
-// 3. Registro usuario (Mantenemos igual)
+// 4. Registro y Usuarios
 app.post('/registro', async (req, res) => {
     const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
     try {
@@ -84,16 +87,21 @@ app.post('/registro', async (req, res) => {
     } catch (error) { res.status(500).json({ error: "Error interno" }); }
 });
 
+app.get('/usuarios', (req, res) => {
+    db.query('SELECT * FROM usuarios', (err, results) => {
+        if (err) return res.status(500).send(err);
+        res.json(results);
+    });
+});
+
 // =========================
-// SPA FALLBACK (Único)
+// SPA FALLBACK
 // =========================
 app.get('*', (req, res) => {
     res.sendFile(path.join(frontendDir, 'index.html'));
 });
 
-// =========================
-// START SERVER
-// =========================
+// Iniciar servidor
 app.listen(process.env.PORT || 3000, () => {
-    console.log(`🚀 Servidor en puerto ${process.env.PORT || 3000}`);
+    console.log(`🚀 Servidor iniciado en puerto ${process.env.PORT || 3000}`);
 });
