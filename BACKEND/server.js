@@ -40,14 +40,18 @@ app.get('/ping', (req, res) => {
 
 // Ruta para obtener productos
 app.get('/productos', (req, res) => {
-    res.json([
-        {
-            id: 1,
-            nombre: "Martillo de prueba",
-            precio: 100
+    console.log("Entró a /productos");
+
+    db.query('SELECT * FROM productos', (err, results) => {
+        if (err) {
+            console.error("ERROR SQL:", err);
+            return res.status(500).json(err);
         }
-    ]);
-});
+
+        console.log("Productos encontrados:", results.length);
+        res.json(results);
+    });
+});;
 
 // Fallback SPA
 app.use((req, res) => {
