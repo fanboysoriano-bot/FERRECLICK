@@ -1,14 +1,10 @@
 {
   "name": "ferreclick-v1.1-.2",
   "version": "1.0.0",
-  "description": "Sistema FerreClick",
   "main": "BACKEND/server.js",
   "scripts": {
     "start": "node BACKEND/server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "type": "commonjs",
   "dependencies": {
     "bcryptjs": "^3.0.3",
