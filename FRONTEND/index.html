@@ -162,26 +162,29 @@
     let listaProductos = [];
 
     async function obtenerProductosDeLaBD() {
+    console.log("Intentando conectar con el backend...");
     try {
-        // Cambiamos a la URL completa de tu backend en Azure
-        const urlAPI = 'https://ferreclick-system-cvbsc3ejcnbxa8d9.eastus-01.azurewebsites.net/productos';
+        // Usamos una ruta relativa absoluta. 
+        // Si tu backend está en /BACKEND/server.js, quizás necesites /BACKEND/productos
+        const urlAPI = '/productos'; 
 
         const respuesta = await fetch(urlAPI);
-        
-        // Verificamos si la respuesta es correcta
-        if (!respuesta.ok) throw new Error(`HTTP error! status: ${respuesta.status}`);
-        
+        console.log("Estado de respuesta:", respuesta.status);
+
+        if (!respuesta.ok) {
+            const textoError = await respuesta.text();
+            console.error("Error del servidor:", textoError);
+            throw new Error(`Error ${respuesta.status}: ${textoError}`);
+        }
+
         const dbProductos = await respuesta.json();
-        
-        console.log("¡Productos cargados exitosamente!", dbProductos);
+        console.log("Productos recibidos:", dbProductos);
         renderizarProductosDirecto(dbProductos);
 
     } catch (error) {
-        console.error("Error al conectar con el Backend:", error);
-        const contenedor = document.getElementById('gridPrincipal');
-        if (contenedor) {
-            contenedor.innerHTML = `<p>Error de conexión. Revisa la consola (F12).</p>`;
-        }
+        console.error("Fallo crítico en el fetch:", error);
+        document.getElementById('gridPrincipal').innerHTML = 
+            `<p style="color:red;">Error de carga: ${error.message}</p>`;
     }
 }
     function renderizarProductosDirecto(lista) {
