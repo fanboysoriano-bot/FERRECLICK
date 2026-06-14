@@ -93,6 +93,21 @@ app.get('/*', (req, res) => {
     res.sendFile(path.join(frontendDir, 'index.html'));
 });
 
+// --- MIDDLEWARE PARA GESTIONAR RUTAS DESCONOCIDAS ---
+app.use((req, res, next) => {
+    // Si la ruta empieza con /productos, /registro, o /usuarios, no hagas nada (pasa a las rutas)
+    if (req.path.startsWith('/productos') || req.path.startsWith('/registro') || req.path.startsWith('/usuarios')) {
+        return next();
+    }
+    // Si no es ninguna de las anteriores, intenta servir el index.html
+    const indexPath = path.join(frontendDir, 'index.html');
+    res.sendFile(indexPath);
+});
+
+// --- TUS RUTAS DE API (sin cambios) ---
+app.get('/productos', (req, res) => { ... });
+// ... (el resto de tus rutas aquí)
+
 const PORT = process.env.PORT || 8080;
 app.listen(PORT, () => {
     console.log(`🚀 Servidor corriendo en puerto ${PORT}`);
