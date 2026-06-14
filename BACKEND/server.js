@@ -127,8 +127,21 @@ app.get('*', (req, res) => {
 // =========================
 // START SERVER
 // =========================
-const PORT = process.env.PORT || 3000;
+const startServer = () => {
+    console.log("Intentando conectar a la base de datos...");
+    
+    // Probamos la conexión antes de arrancar
+    db.query('SELECT 1', (err) => {
+        if (err) {
+            console.error("❌ Fallo crítico al conectar BD:", err);
+            process.exit(1); // Esto fuerza a Azure a reiniciar el proceso
+        }
+        
+        console.log("✅ Conexión a BD verificada. Iniciando servidor...");
+        app.listen(process.env.PORT || 3000, () => {
+            console.log(`🚀 Servidor en puerto ${process.env.PORT || 3000}`);
+        });
+    });
+};
 
-app.listen(PORT, () => {
-    console.log(`🚀 Servidor corriendo en puerto ${PORT}`);
-});
+startServer();
