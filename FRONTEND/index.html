@@ -163,12 +163,14 @@
 
     async function obtenerProductosDeLaBD() {
     try {
-        // Si estás en local, busca en localhost:3000, si estás en Azure, usa la ruta relativa
-        const urlAPI = window.location.hostname === 'localhost' 
-            ? 'http://localhost:3000/productos' 
-            : '/productos';
+        // Cambiamos a la URL completa de tu backend en Azure
+        const urlAPI = 'https://ferreclick-system-cvbsc3ejcnbxa8d9.eastus-01.azurewebsites.net/productos';
 
         const respuesta = await fetch(urlAPI);
+        
+        // Verificamos si la respuesta es correcta
+        if (!respuesta.ok) throw new Error(`HTTP error! status: ${respuesta.status}`);
+        
         const dbProductos = await respuesta.json();
         
         console.log("¡Productos cargados exitosamente!", dbProductos);
@@ -176,9 +178,12 @@
 
     } catch (error) {
         console.error("Error al conectar con el Backend:", error);
+        const contenedor = document.getElementById('gridPrincipal');
+        if (contenedor) {
+            contenedor.innerHTML = `<p>Error de conexión. Revisa la consola (F12).</p>`;
+        }
     }
 }
-
     function renderizarProductosDirecto(lista) {
         const contenedor = document.getElementById('gridPrincipal'); 
         if (!contenedor) return;
