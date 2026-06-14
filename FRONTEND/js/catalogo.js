@@ -1,57 +1,55 @@
-// 1. BASE DE DATOS TEMPORAL (Se queda por si la búsqueda la requiere)
-const productos = [
-    { id: 1, nombre: "Taladro Percutor DeWalt 20V", precio: 3299, cat: "Electricas", img: "⚡" },
-    { id: 2, nombre: "Martillo BOMVINK Profesional", precio: 250, cat: "Mano", img: "🔨" }
-    // ... puedes dejar los demás si quieres, no estorban
-];
+// Variable global para guardar los productos de la BD
+let productosBaseDatos = [];
 
-// ⚠️ COMENTAMOS ESTO para que MySQL tome el control al arrancar
-// document.addEventListener('DOMContentLoaded', () => {
-//     mostrarProductos(productos);
-// });
+// 1. Cargar productos desde el servidor al iniciar
+document.addEventListener('DOMContentLoaded', async () => {
+    await cargarProductos();
+});
 
-function ejecutarBusqueda() {
-    const input = document.getElementById('mainSearch'); // Sincronizado con el id de tu index.html
-    let busqueda = input.value;
-
-    const busquedaLimpia = busqueda.replace(/[^a-zA-Z0-9 ]/g, "");
-    
-    if (busqueda !== busquedaLimpia) {
-        alert("Caracteres no permitidos eliminados por seguridad.");
+async function cargarProductos() {
+    try {
+        const respuesta = await fetch('/productos'); // Llama a tu servidor Azure
+        if (!respuesta.ok) throw new Error('Error al conectar con el servidor');
+        
+        productosBaseDatos = await respuesta.json(); // Guardamos los datos reales aquí
+        mostrarProductos(productosBaseDatos);
+    } catch (err) {
+        console.error("Fallo al cargar productos desde la BD:", err);
+        document.getElementById('gridPrincipal').innerHTML = "<p>Error al cargar productos. Intente más tarde.</p>";
     }
+}
 
-    // Aquí busca sobre el array local; más adelante podrás hacer un fetch de búsqueda si quieres
-    const resultados = productos.filter(p => 
-        p.nombre.toLowerCase().includes(busquedaLimpia.toLowerCase())
+// 2. Búsqueda ajustada para usar la variable global
+function ejecutarBusqueda() {
+    const input = document.getElementById('mainSearch');
+    let busqueda = input.value.toLowerCase();
+
+    // Filtramos sobre la variable que trajo los datos de la BD
+    const resultados = productosBaseDatos.filter(p => 
+        (p.nombre ? p.nombre.toLowerCase().includes(busqueda) : false) || 
+        (p.nom ? p.nom.toLowerCase().includes(busqueda) : false)
     );
 
     mostrarProductos(resultados);
     
     document.getElementById('sectionTitle').innerText = 
-        busquedaLimpia ? `Resultados para: "${busquedaLimpia}"` : "🔥 LOS MÁS VENDIDOS DEL MES 🔥";
+        busqueda ? `Resultados para: "${busqueda}"` : "🔥 NUESTRO CATÁLOGO COMPLETO 🔥";
 }
 
+// 3. Función de visualización (Sin cambios, es compatible)
 function mostrarProductos(lista) {
-    // Apuntamos al contenedor real de tu index.html
     const contenedor = document.getElementById('gridPrincipal'); 
     
-    if (!contenedor) {
-        console.warn("No se encontró el contenedor #gridPrincipal en el HTML");
-        return;
-    }
+    if (!contenedor) return;
     
     contenedor.innerHTML = "";
 
     if (lista.length === 0) {
-        contenedor.innerHTML = `
-            <div class="empty-msg">
-                <p>❌ No hay resultados disponibles.</p>
-            </div>`;
+        contenedor.innerHTML = `<div class="empty-msg"><p>❌ No hay resultados.</p></div>`;
         return;
     }
 
     lista.forEach(p => {
-        // 🔍 ASIGNACIÓN EXACTA BASADA EN TU CONSOLA MYSQL:
         const nombreProducto = p.nom || p.nombre || "Producto sin nombre";
         const precioProducto = p.precio || 0;
         const formatoImagen = p.img || '🛠️';
@@ -60,7 +58,7 @@ function mostrarProductos(lista) {
             <div class="item-card">
                 <div class="item-img" style="font-size: 60px; display:flex; justify-content:center; align-items:center; min-height: 160px;">
                     ${(formatoImagen.startsWith('http') || formatoImagen.includes('.') || formatoImagen.startsWith('data:'))
-                        ? `<img src="${formatoImagen}" alt="${nombreProducto}" class="item-img" style="max-height: 100%; object-fit: contain;">` 
+                        ? `<img src="${formatoImagen}" alt="${nombreProducto}" style="max-height: 100%; object-fit: contain;">` 
                         : formatoImagen}
                 </div>
                 <div class="item-name">${nombreProducto}</div>

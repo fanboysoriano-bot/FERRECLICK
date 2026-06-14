@@ -23,12 +23,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
             try {
                 // Envío al servidor usando la URL completa
-                const response = await fetch('http://localhost:3000/registro', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(datosUsuario)
-                });
+                // CAMBIA ESTO:
+// const response = await fetch('http://localhost:3000/registro', { ... });
 
+// POR ESTO:
+const response = await fetch('/registro', { 
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(datosUsuario)
+});
                 const result = await response.json();
                 
                 if (response.ok) {

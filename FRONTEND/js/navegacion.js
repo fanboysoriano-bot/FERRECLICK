@@ -53,13 +53,17 @@ document.querySelectorAll('.categorias li').forEach(elemento => {
     });
 });
 
+// CORRECCIÓN: Elimina el http://localhost:3000
+
 async function filtrarPorCategoria(cat) {
     try {
-        const res = await fetch(`http://localhost:3000/productos/${encodeURIComponent(cat)}`);
+        // Usa solo la ruta que empieza con /
+        const res = await fetch(`/productos/categoria/${encodeURIComponent(cat)}`);
         const datos = await res.json();
         
         console.log("Productos encontrados:", datos);
-        // Aquí llamarás a la función que limpia tu catálogo y pone los nuevos productos
+        // Aquí llamas a tu función de renderizado
+        mostrarProductos(datos); 
     } catch (error) {
         console.error("Error al conectar con el servidor", error);
     }

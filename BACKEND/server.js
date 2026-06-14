@@ -47,17 +47,15 @@ app.get('/ping', (req, res) => {
 });
 
 // Ruta para obtener productos
-app.get('/productos', (req, res) => {
-    // Usamos pool.query en lugar de db.query
-    db.query('SELECT * FROM productos', (err, results) => {
-        if (err) {
-            console.error('Error al consultar:', err);
-            return res.status(500).json({ error: 'Error en la base de datos' });
-        }
+// Nueva ruta para filtrar por categoría
+app.get('/productos/categoria/:cat', (req, res) => {
+    const categoria = req.params.cat;
+    // IMPORTANTE: Asegúrate de que el nombre de la columna en la BD sea 'categoria'
+    db.query('SELECT * FROM productos WHERE categoria = ?', [categoria], (err, results) => {
+        if (err) return res.status(500).json({ error: 'Error en BD' });
         res.json(results);
     });
 });
-
 // Fallback SPA
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
