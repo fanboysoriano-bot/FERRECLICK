@@ -204,21 +204,26 @@
     }
    
     lista.forEach(p => {
-        // p.imagen_url es lo que viene de tu BD (ej: "productos/1/foto1.jpg")
-        const rutaImagen = p.imagen_url; 
-        const nombreProducto = p.nombre || "Producto sin nombre";
-        const precioProducto = p.precio || 0;
-console.log("Datos del producto:", p);
-        contenedor.innerHTML += `
+    // ESTO ES PARA DEPURAR: Veremos en F12 cómo se llaman tus campos
+    console.log("Campos disponibles en producto:", Object.keys(p)); 
+
+    const rutaImagen = p.imagen_url; 
+    const nombreProducto = p.nombre || "Producto sin nombre";
+    const precioProducto = p.precio || 0;
+
+    // IMPORTANTE: Aquí vamos a imprimir el objeto completo para ver qué ID tiene
+    console.log("Objeto producto completo:", p);
+
+    contenedor.innerHTML += `
     <div class="item-card">
         <div class="item-img" style="display:flex; justify-content:center; align-items:center; min-height: 160px; overflow: hidden;">
             <img src="${rutaImagen}" alt="${nombreProducto}" style="max-height: 100%; object-fit: contain;">
         </div>
         <div class="item-name">${nombreProducto}</div>
         <div class="item-price">$${Number(precioProducto).toLocaleString()}</div>
-       <button class="btn-add" onclick="verDetalleProducto('${p.id || p.ID || p.id_producto || p.CODIGO}')">Ver Detalle</button>
-`;
-    });
+        <button class="btn-add" onclick="verDetalleProducto('${p.id || p.ID || p.id_producto || p.cod_producto}')">Ver Detalle</button>
+    </div> `;
+});
 }
 
     document.addEventListener("DOMContentLoaded", obtenerProductosDeLaBD);
