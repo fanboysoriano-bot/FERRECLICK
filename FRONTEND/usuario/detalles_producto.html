@@ -87,6 +87,23 @@
             });
         }
     });
+    // Agrega esto dentro del <script> de detalles_producto.html
+document.getElementById('btnAnadir').addEventListener('click', () => {
+    const producto = {
+        id: localStorage.getItem('productoSeleccionadoID'),
+        nombre: document.getElementById('detNombre').innerText,
+        precio: precioBase, 
+        cantidad: parseInt(document.getElementById('cantidadInput').value),
+        imagen: document.getElementById('detImg').src, // Cambiamos 'img' por 'imagen'
+        sku: document.getElementById('detSku').innerText.replace('SKU: ', '') // Extraemos el SKU
+    };
+
+    let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+    carrito.push(producto);
+    localStorage.setItem('carrito', JSON.stringify(carrito));
+    
+    alert("¡Producto añadido al carrito!");
+});
 </script>
 </body>
 </html>
