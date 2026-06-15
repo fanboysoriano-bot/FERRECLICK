@@ -53,13 +53,15 @@
 <script>
     console.log("Iniciando carga de producto...");
 
-    window.addEventListener('load', async () => {
+   window.addEventListener('load', async () => {
     const id = localStorage.getItem('productoSeleccionadoID');
+    console.log("ID recuperado de localStorage:", id); // MIRA ESTO EN LA CONSOLA
     
-    if (!id) {
-        console.error("No hay ID de producto seleccionado");
+    if (!id || id === 'undefined') {
+        console.error("El ID no existe o es undefined");
         return;
     }
+    // ... resto del código
 
     try {
         // Pedimos los datos al servidor usando el ID
