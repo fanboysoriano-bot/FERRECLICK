@@ -212,7 +212,7 @@
     const precioProducto = p.precio || 0;
 
     // IMPORTANTE: Aquí vamos a imprimir el objeto completo para ver qué ID tiene
-    console.log("PRODUCTO:", p);
+    console.log("Objeto producto completo:", p);
 
     contenedor.innerHTML += `
     <div class="item-card">
@@ -221,7 +221,8 @@
         </div>
         <div class="item-name">${nombreProducto}</div>
         <div class="item-price">$${Number(precioProducto).toLocaleString()}</div>
-        <button class="btn-add" onclick="verDetalleProducto('${p.id || p.ID || p.id_producto || p.cod_producto}')">Ver Detalle</button>
+        // Asegúrate de usar p.id_producto exactamente como se llama en tu BD
+<button class="btn-add" onclick="verDetalleProducto('${p.id_producto}')">Ver Detalle</button>
     </div> `;
 });
 }
