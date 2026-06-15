@@ -51,38 +51,36 @@
     </div>
 
 <script>
-    console.log("Iniciando carga de producto...");
+    // 1. Declaramos la variable globalmente aquí
+    let precioBase = 0; 
 
-   window.addEventListener('load', async () => {
-    const id = localStorage.getItem('productoSeleccionadoID');
-    console.log("ID recuperado de localStorage:", id); // MIRA ESTO EN LA CONSOLA
-    
-    if (!id || id === 'undefined') {
-        console.error("El ID no existe o es undefined");
-        return;
-    }
-    // ... resto del código
+    window.addEventListener('load', async () => {
+        const id = localStorage.getItem('productoSeleccionadoID');
+        if (!id || id === 'undefined') return;
 
-    try {
-        // Pedimos los datos al servidor usando el ID
-        const response = await fetch(`/productos/${id}`);
-        const prod = await response.json();
-        
-        // Rellenamos la página
-        document.getElementById('detNombre').innerText = prod.nombre || prod.nom;
-        document.getElementById('detPrecio').innerText = `$${Number(prod.precio).toLocaleString()}`;
-        document.getElementById('detDesc').innerText = prod.descripcion || "Sin descripción.";
-        document.getElementById('detImg').src = '/' + (prod.imagen_url || prod.img);
-        document.getElementById('detSku').innerText = `SKU: ${prod.sku || 'N/A'}`;
-        
-    } catch (error) {
-        console.error("Error al cargar los detalles:", error);
-    }
-});
-document.addEventListener('DOMContentLoaded', () => {
+        try {
+            const response = await fetch(`/productos/${id}`);
+            const prod = await response.json();
+            
+            // 2. Asignamos el valor a la variable global
+            precioBase = Number(prod.precio);
+            
+            document.getElementById('detNombre').innerText = prod.nombre || prod.nom;
+            document.getElementById('detPrecio').innerText = `$${precioBase.toLocaleString()}`;
+            document.getElementById('detDesc').innerText = prod.descripcion || "Sin descripción.";
+            document.getElementById('detImg').src = '/' + (prod.imagen_url || prod.img);
+            document.getElementById('detSku').innerText = `SKU: ${prod.sku || 'N/A'}`;
+            
+        } catch (error) {
+            console.error("Error al cargar los detalles:", error);
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
         const inputCantidad = document.getElementById('cantidadInput');
         if(inputCantidad) {
             inputCantidad.addEventListener('input', function() {
+                // Ahora puede acceder a precioBase sin problemas
                 const cantidad = parseInt(this.value) || 1;
                 const total = precioBase * cantidad;
                 document.getElementById('detPrecio').innerText = `$${total.toLocaleString()}`;
