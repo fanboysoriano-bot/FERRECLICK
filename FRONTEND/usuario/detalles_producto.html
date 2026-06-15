@@ -79,11 +79,16 @@
         console.error("Error al cargar los detalles:", error);
     }
 });
-function actualizarPrecio() {
-        const cantidad = document.getElementById('cantidadInput').value;
-        const total = precioBase * cantidad;
-        document.getElementById('detPrecio').innerText = `$${total.toLocaleString()}`;
-    }
+document.addEventListener('DOMContentLoaded', () => {
+        const inputCantidad = document.getElementById('cantidadInput');
+        if(inputCantidad) {
+            inputCantidad.addEventListener('input', function() {
+                const cantidad = parseInt(this.value) || 1;
+                const total = precioBase * cantidad;
+                document.getElementById('detPrecio').innerText = `$${total.toLocaleString()}`;
+            });
+        }
+    });
 </script>
 </body>
 </html>
