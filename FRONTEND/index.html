@@ -216,19 +216,22 @@ console.log("Datos del producto:", p);
         </div>
         <div class="item-name">${nombreProducto}</div>
         <div class="item-price">$${Number(precioProducto).toLocaleString()}</div>
-       <button class="btn-add" onclick="verDetalleProducto('${p.id || p.ID || p.id_producto}')">Ver Detalle</button>
-    </div>
+       <button class="btn-add" onclick="verDetalleProducto('${p.id || p.ID || p.id_producto || p.CODIGO}')">Ver Detalle</button>
 `;
     });
 }
 
     document.addEventListener("DOMContentLoaded", obtenerProductosDeLaBD);
 
-    function verDetalleProducto(idProducto) {
-    // Guardamos solo el ID para que la otra página sepa qué buscar
-    localStorage.setItem('productoSeleccionadoID', idProducto);
+    function verDetalleProducto(idRecibido) {
+    console.log("ID capturado en el botón:", idRecibido); // <--- MIRA ESTO EN LA CONSOLA F12
     
-    // Redirigimos a la página de detalles
+    if (idRecibido === "undefined" || !idRecibido) {
+        alert("Error: No se pudo obtener el ID del producto. Revisa la consola.");
+        return;
+    }
+
+    localStorage.setItem('productoSeleccionadoID', idRecibido);
     window.location.href = 'usuario/detalles_producto.html';
 }
   
