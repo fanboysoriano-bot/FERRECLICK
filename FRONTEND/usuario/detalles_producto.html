@@ -54,69 +54,29 @@
     console.log("Iniciando carga de producto...");
 
     window.addEventListener('load', async () => {
-        const prodData = localStorage.getItem('productoSeleccionado');
-        if (!prodData) {
-            console.error("No hay producto en localStorage");
-            return;
-        }
+    const id = localStorage.getItem('productoSeleccionadoID');
+    
+    if (!id) {
+        console.error("No hay ID de producto seleccionado");
+        return;
+    }
 
-        const p = JSON.parse(prodData);
-        try {
-            const response = await fetch(`http://localhost:3000/productos/${p.id}`);
-            const prod = await response.json();
-            
-            console.log("Datos del servidor:", prod);
-
-            // 1. Actualizar textos
-            document.getElementById('detNombre').innerText = prod.nom;
-            document.getElementById('detPrecio').innerText = `$${Number(prod.precio).toLocaleString('es-MX')}`;
-            document.getElementById('detSku').innerText = `SKU: ${prod.sku}`;
-            document.getElementById('detDesc').innerText = prod.descripcion || "";
-            
-            // 2. Lógica de Imagen Principal
-            const imgPrincipal = document.getElementById('detImg');
-            // Usamos '/' + prod.img porque en tu BD la ruta ya está completa como 'productos/taladro1.jpg'
-            imgPrincipal.src = '/' + prod.img.trim();
-
-            // 3. Crear/Preparar contenedor de miniaturas
-            let divMiniaturas = document.getElementById('galeriaMiniaturas');
-            // Si no existe en el HTML, lo creamos
-            if (!divMiniaturas) {
-                const container = document.getElementById('contenedorImagenDetalle');
-                divMiniaturas = document.createElement('div');
-                divMiniaturas.id = 'galeriaMiniaturas';
-                divMiniaturas.style.display = 'flex';
-                divMiniaturas.style.gap = '10px';
-                divMiniaturas.style.marginTop = '15px';
-                divMiniaturas.style.justifyContent = 'center';
-                container.appendChild(divMiniaturas);
-            }
-            divMiniaturas.innerHTML = ''; // Limpiamos para evitar duplicados
-
-            // 4. Crear miniaturas (usando 'prod.img' y la galería)
-            // Asegúrate de que prod.galeria sea un array de rutas
-            const todasLasFotos = [prod.img, ...(prod.galeria || [])];
-
-            todasLasFotos.forEach(url => {
-                const imgMini = document.createElement('img');
-                // Ruta corregida sin el .split('/').pop()
-                imgMini.src = '/' + url.trim(); 
-                imgMini.style.width = "60px";
-                imgMini.style.height = "60px";
-                imgMini.style.border = "2px solid blue"; 
-                imgMini.style.cursor = "pointer";
-                
-                imgMini.onclick = () => {
-                    imgPrincipal.src = imgMini.src;
-                };
-                
-                divMiniaturas.appendChild(imgMini);
-            });
-
-        } catch (error) {
-            console.error("Error crítico en la carga:", error);
-        }
-    });
+    try {
+        // Pedimos los datos al servidor usando el ID
+        const response = await fetch(`/productos/${id}`);
+        const prod = await response.json();
+        
+        // Rellenamos la página
+        document.getElementById('detNombre').innerText = prod.nombre || prod.nom;
+        document.getElementById('detPrecio').innerText = `$${Number(prod.precio).toLocaleString()}`;
+        document.getElementById('detDesc').innerText = prod.descripcion || "Sin descripción.";
+        document.getElementById('detImg').src = '/' + (prod.imagen_url || prod.img);
+        document.getElementById('detSku').innerText = `SKU: ${prod.sku || 'N/A'}`;
+        
+    } catch (error) {
+        console.error("Error al cargar los detalles:", error);
+    }
+});
 </script>
 </body>
 </html>

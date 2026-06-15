@@ -210,38 +210,25 @@
         const precioProducto = p.precio || 0;
 
         contenedor.innerHTML += `
-            <div class="item-card">
-                <div class="item-img" style="display:flex; justify-content:center; align-items:center; min-height: 160px; overflow: hidden;">
-                    <img src="${rutaImagen}" 
-                         alt="${nombreProducto}" 
-                         style="max-height: 100%; object-fit: contain;" 
-                         onerror="this.src='https://via.placeholder.com/150'; console.log('Error al cargar: ${rutaImagen}');">
-                </div>
-                <div class="item-name">${nombreProducto}</div>
-                <div class="item-price">$${Number(precioProducto).toLocaleString()}</div>
-                <button class="btn-add" onclick='verDetalleProducto(${JSON.stringify(p)})'>Ver Detalle</button>
-            </div>
-        `;
+    <div class="item-card">
+        <div class="item-img" style="display:flex; justify-content:center; align-items:center; min-height: 160px; overflow: hidden;">
+            <img src="${rutaImagen}" alt="${nombreProducto}" style="max-height: 100%; object-fit: contain;">
+        </div>
+        <div class="item-name">${nombreProducto}</div>
+        <div class="item-price">$${Number(precioProducto).toLocaleString()}</div>
+        <button class="btn-add" onclick="verDetalleProducto('${p.id}')">Ver Detalle</button>
+    </div>
+`;
     });
 }
 
     document.addEventListener("DOMContentLoaded", obtenerProductosDeLaBD);
 
-    function verDetalleProducto(p) {
-    // Imprimimos 'p' en la consola para confirmar qué tiene realmente
-    console.log("Objeto recibido del catálogo:", p);
-
-    const productoParaEnviar = {
-        id: p.id,
-        nom: p.nom,
-        precio: p.precio,
-        img: p.img,
-        sku: p.sku,
-        // Aquí es donde extraemos la descripción que ahora sí envía el servidor
-        descripcion: p.descripcion 
-    };
+    function verDetalleProducto(idProducto) {
+    // Guardamos solo el ID para que la otra página sepa qué buscar
+    localStorage.setItem('productoSeleccionadoID', idProducto);
     
-    localStorage.setItem('productoSeleccionado', JSON.stringify(productoParaEnviar));
+    // Redirigimos a la página de detalles
     window.location.href = 'usuario/detalles_producto.html';
 }
   
