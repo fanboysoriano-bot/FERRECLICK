@@ -47,19 +47,26 @@ app.get('/productos/categoria/:cat', (req, res) => {
 // Ruta para obtener un producto específico por ID
 app.get('/productos/:id', (req, res) => {
     const id = req.params.id;
-    // IMPORTANTE: Asegúrate de que el nombre de la columna sea 'id' en tu tabla
+    // Esto aparecerá en los logs de Azure que acabas de ver
+    console.log("--- INTENTO DE CARGA DE PRODUCTO ---");
+    console.log("ID recibido en el servidor:", id); 
+
+    // Si el ID es la palabra "undefined", el error está en el botón del index.html
+    if (id === 'undefined') {
+        return res.status(400).json({ error: 'El ID recibido es inválido (undefined)' });
+    }
+
     db.query('SELECT * FROM productos WHERE id = ?', [id], (err, results) => {
         if (err) {
+            console.error("Error SQL:", err);
             return res.status(500).json({ error: 'Error en la base de datos' });
         }
         if (results.length === 0) {
             return res.status(404).json({ error: 'Producto no encontrado' });
         }
-        // Devuelve el primer resultado (el producto)
         res.json(results[0]);
     });
 });
-
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });
