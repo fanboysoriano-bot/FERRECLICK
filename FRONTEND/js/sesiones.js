@@ -114,41 +114,32 @@ document.addEventListener("DOMContentLoaded", () => {
 // Formulario Registro Cliente (CORREGIDO)
 const formRegistro = document.getElementById("formRegistro");
 if (formRegistro) {
-    formRegistro.addEventListener("submit", async function(e) { // 1. Añadimos async
+    formRegistro.addEventListener("submit", async (e) => {
         e.preventDefault();
         
-        // ... (tus validaciones previas de nombre, correo, etc. déjalas igual) ...
-
-        const datosRegistro = { 
+        const datos = {
             nombre: document.getElementById("nombre").value.trim(),
-            email: document.getElementById("correo").value.trim(), // Asegúrate que el ID sea correcto
+            apellido_paterno: document.getElementById("apellido_paterno").value.trim(),
+            apellido_materno: document.getElementById("apellido_materno").value.trim(),
+            email: document.getElementById("correo").value.trim(),
             telefono: document.getElementById("telefono").value.trim(),
             password: document.getElementById("password").value
         };
 
-        try {
-            // 2. ENVIAMOS AL SERVIDOR (Aquí es donde la magia ocurre)
-            const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/registro', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(datosRegistro)
-            });
+        const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/registro', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datos)
+        });
 
-            if (response.ok) {
-                alert("✅ ¡Registro exitoso en FerreClick!");
-                // 3. SOLO SI EL SERVIDOR RESPONDIÓ OK, guardamos en local
-                localStorage.setItem("usuario", JSON.stringify({ nombre: datosRegistro.nombre }));
-                window.location.href = "../index.html"; 
-            } else {
-                alert("❌ Error al registrar en la base de datos.");
-            }
-        } catch (err) {
-            console.error("Error de red:", err);
-            alert("No se pudo conectar con el servidor.");
+        if (response.ok) {
+            alert("¡Registro exitoso!");
+            window.location.href = "../index.html";
+        } else {
+            alert("Error al registrar. Revisa los datos.");
         }
     });
 }
-
 // Login Administrador
 window.ejecutarLoginAdmin = function() {
     const adminData = {

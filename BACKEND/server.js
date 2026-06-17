@@ -74,25 +74,22 @@ app.get('/productos/:id', (req, res) => {
 
 // Ruta para registrar usuario
 app.post('/registro', (req, res) => {
-    console.log("LOG DE DIAGNÓSTICO: Recibiendo petición de registro...");
-    console.log("Datos recibidos:", JSON.stringify(req.body)); // Esto aparecerá en Azure Log Stream
-    
+    // Asegúrate de que el frontend está enviando exactamente estos nombres
     const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
     
-    // Verificación de que llegan los datos
-    if (!nombre || !email) {
-        console.log("ERROR: Datos vacíos");
-        return res.status(400).json({ error: "Faltan datos requeridos" });
+    // Validación de seguridad para campos obligatorios
+    if (!nombre || !apellido_paterno || !email || !password) {
+        return res.status(400).json({ error: "Faltan datos obligatorios (Nombre, Apellido Paterno, Email o Password)" });
     }
 
     const query = `INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)`;
-
-    db.query(query, [nombre, apellido_paterno, apellido_materno, email, telefono, password], (err, result) => {
+    
+    // NOTA: apellido_materno puede ser null, los demás NO
+    db.query(query, [nombre, apellido_paterno, apellido_materno || null, email, telefono || null, password], (err, result) => {
         if (err) {
-            console.error("ERROR SQL:", err); // Este error aparecerá en el Log Stream de Azure
-            return res.status(500).json({ error: err.message });
+            console.error("ERROR SQL:", err);
+            return res.status(500).json({ error: "Error en base de datos: " + err.message });
         }
-        console.log("¡ÉXITO! Registro insertado con ID:", result.insertId);
         res.status(201).json({ mensaje: 'Registro exitoso' });
     });
 });
