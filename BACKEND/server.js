@@ -59,6 +59,47 @@ app.get('/productos/:id', (req, res) => {
         res.json(results[0]);
     });
 });
+
+// Ruta para registrar usuario
+app.post('/registro', (req, res) => {
+    const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
+
+    const query = `INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) 
+                   VALUES (?, ?, ?, ?, ?, ?)`;
+
+    db.query(query, [nombre, apellido_paterno, apellido_materno, email, telefono, password], (err, result) => {
+        if (err) {
+            console.error("Error al registrar usuario:", err);
+            return res.status(500).json({ error: 'Error al guardar en la base de datos' });
+        }
+        res.status(201).json({ mensaje: 'Usuario registrado con éxito' });
+    });
+});
+app.post('/login', (req, res) => {
+    const { email, password } = req.body;
+
+    // Buscamos al usuario por correo
+    const query = 'SELECT * FROM usuarios WHERE email = ? AND password = ?';
+
+    db.query(query, [email, password], (err, results) => {
+        if (err) {
+            console.error("Error al loguear:", err);
+            return res.status(500).json({ error: 'Error en el servidor' });
+        }
+
+        if (results.length > 0) {
+            // Login exitoso
+            const usuario = results[0];
+            res.status(200).json({ 
+                mensaje: 'Login exitoso', 
+                nombre: usuario.nombre 
+            });
+        } else {
+            // Credenciales incorrectas
+            res.status(401).json({ error: 'Correo o contraseña incorrectos' });
+        }
+    });
+});
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });

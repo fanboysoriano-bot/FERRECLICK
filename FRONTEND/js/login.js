@@ -28,49 +28,54 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // BOTÓN VOLVER (Corregido: Solo redirige, NO crea sesión)
+    // BOTÓN VOLVER
     if(btnVolver){
         btnVolver.addEventListener("click", () => {
-            // Aseguramos que la sesión esté limpia si decide volver sin loguearse
             localStorage.removeItem("tipo"); 
             window.location.href = "../index.html";
         });
     }
 
-    // SUBMIT DEL FORMULARIO
+    // SUBMIT DEL FORMULARIO (LOGICA REAL CON SERVIDOR)
     if(form){
-        form.addEventListener("submit", function(e){
+        form.addEventListener("submit", async function(e){
             e.preventDefault();
 
             const correoInput = document.getElementById("loginCorreo").value.trim();
             const passwordInput = document.getElementById("loginPassword").value;
             
-            const usuarioGuardado = localStorage.getItem("usuario");
-            const datos = JSON.parse(usuarioGuardado);
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: correoInput, password: passwordInput })
+                });
 
-            // 🔐 VALIDAR CREDENCIALES
-            if(correoInput === datos.correo && passwordInput === datos.password){
-                localStorage.removeItem("intentosFerreClick");
-                localStorage.removeItem("bloqueoHasta");
-                
-                // --- 🔑 ÚNICO LUGAR DONDE SE CREA LA SESIÓN ---
-                // Si el usuario no llega aquí, el index lo rebotará
-                localStorage.setItem("tipo", "cliente"); 
-                localStorage.setItem("usuarioActivo", datos.nombre);
+                const result = await response.json();
 
-                alert("Bienvenido a FerreClick");
-                window.location.href = "../index.html";
-            } else {
-                // Si falla, borramos cualquier rastro de sesión vieja por seguridad
-                localStorage.removeItem("tipo");
-                manejarIntentoFallido();
+                if (response.ok) {
+                    localStorage.removeItem("intentosFerreClick");
+                    localStorage.removeItem("bloqueoHasta");
+                    
+                    localStorage.setItem("tipo", "cliente"); 
+                    localStorage.setItem("usuarioActivo", result.nombre);
+
+                    alert("Bienvenido a FerreClick");
+                    window.location.href = "../index.html";
+                } else {
+                    // Si el servidor responde error (401), manejamos el intento
+                    alert(result.error);
+                    manejarIntentoFallido();
+                }
+            } catch (err) {
+                console.error("Error de conexión:", err);
+                alert("No se pudo conectar con el servidor.");
             }
         });
     }
 });
 
-// --- FUNCIONES DE SEGURIDAD ---
-
+// --- FUNCIONES DE SEGURIDAD (SIN CAMBIOS) ---
 function manejarIntentoFallido() {
     let intentos = parseInt(localStorage.getItem("intentosFerreClick") || 0);
     intentos++;
@@ -80,9 +85,6 @@ function manejarIntentoFallido() {
         const tiempoDesbloqueo = Date.now() + (15 * 60 * 1000); 
         localStorage.setItem("bloqueoHasta", tiempoDesbloqueo);
         bloquearInterfaz();
-        if (typeof mostrarPantallaBloqueo === "function") {
-            mostrarPantallaBloqueo();
-        }
     } else {
         alert(`Datos incorrectos. Intento ${intentos} de 5.`);
     }
