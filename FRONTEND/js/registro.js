@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formRegistro.addEventListener("submit", async (e) => {
             e.preventDefault();
 
-            // Captura de datos
+            // 1. Captura de datos
             const datosUsuario = {
                 nombre: document.getElementById("nombre").value.trim(),
                 apellido_paterno: document.getElementById("apellidoPaterno").value.trim(),
@@ -16,22 +16,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 confirmar: document.getElementById("confirmar").value
             };
 
+            // 2. Validación de contraseñas
             if (datosUsuario.password !== datosUsuario.confirmar) {
                 alert("Las contraseñas no coinciden.");
                 return;
             }
 
+            // 3. Envío al servidor
             try {
-                // Envío al servidor usando la URL completa
-                // CAMBIA ESTO:
-// const response = await fetch('http://localhost:3000/registro', { ... });
+                const response = await fetch('/registro', { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datosUsuario)
+                });
 
-// POR ESTO:
-const response = await fetch('/registro', { 
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(datosUsuario)
-});
                 const result = await response.json();
                 
                 if (response.ok) {

@@ -21,7 +21,15 @@ const db = mysql.createPool({
     connectionLimit: 10,
     queueLimit: 0
 });
-
+// Prueba de conexión al arrancar
+db.getConnection((err, connection) => {
+    if (err) {
+        console.error("❌ ERROR AL CONECTAR A LA BD:", err);
+    } else {
+        console.log("✅ CONEXIÓN A LA BD EXITOSA");
+        connection.release();
+    }
+});
 // Ruta de prueba
 app.get('/ping', (req, res) => {
     res.json({ ok: true, mensaje: 'Servidor funcionando' });
