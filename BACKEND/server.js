@@ -74,14 +74,16 @@ app.get('/productos/:id', (req, res) => {
 
 // Ruta para registrar usuario
 app.post('/registro', (req, res) => {
-    // Asegúrate de que el frontend está enviando exactamente estos nombres
+    console.log("🔥 Datos recibidos del front:", req.body); // Esto SÍ aparecerá en el log
+    
     const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
     
-    // Validación de seguridad para campos obligatorios
+    // Validación más clara
     if (!nombre || !apellido_paterno || !email || !password) {
-        return res.status(400).json({ error: "Faltan datos obligatorios (Nombre, Apellido Paterno, Email o Password)" });
+        console.log("❌ Faltan datos obligatorios:", { nombre, apellido_paterno, email, password });
+        return res.status(400).json({ error: "Faltan datos obligatorios" });
     }
-
+    // ... resto del código ...
     const query = `INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)`;
     
     // NOTA: apellido_materno puede ser null, los demás NO
