@@ -23,8 +23,9 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             // 3. Envío al servidor
+            // 3. Envío al servidor
             try {
-                const response = await fetch('/registro', { 
+                const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/registro', { 
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(datosUsuario)
