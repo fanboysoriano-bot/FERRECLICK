@@ -1,19 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
     
-    // ==========================================
-    // 🛠️ INYECCIÓN DE USUARIO DE PRUEBA
-    // ==========================================
-    const usuarioExistente = localStorage.getItem("usuario");
-    if (!usuarioExistente) {
-        const usuarioPrueba = {
-            nombre: "Usuario de Prueba",
-            correo: "test@ferreclick.com",
-            password: "123"
-        };
-        localStorage.setItem("usuario", JSON.stringify(usuarioPrueba));
-        console.log("✅ Usuario de prueba listo: test@ferreclick.com / 123");
-    }
-
     // --- 🛡️ VERIFICACIÓN DE BLOQUEO AL CARGAR ---
     const bloqueoHasta = localStorage.getItem("bloqueoHasta");
     if (bloqueoHasta && Date.now() < bloqueoHasta) {
