@@ -5,9 +5,13 @@ const mysql = require('mysql2');
 
 const app = express();
 
-app.use(cors());
 app.use(express.json());
-
+app.use((req, res, next) => {
+    res.header("Access-Control-Allow-Origin", "*");
+    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
+    next();
+});
+app.use(cors());
 app.use(express.static(path.join(__dirname, '../FRONTEND')));
 
 const db = mysql.createPool({
@@ -70,17 +74,26 @@ app.get('/productos/:id', (req, res) => {
 
 // Ruta para registrar usuario
 app.post('/registro', (req, res) => {
+    console.log("LOG DE DIAGNÓSTICO: Recibiendo petición de registro...");
+    console.log("Datos recibidos:", JSON.stringify(req.body)); // Esto aparecerá en Azure Log Stream
+    
     const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
+    
+    // Verificación de que llegan los datos
+    if (!nombre || !email) {
+        console.log("ERROR: Datos vacíos");
+        return res.status(400).json({ error: "Faltan datos requeridos" });
+    }
 
-    const query = `INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) 
-                   VALUES (?, ?, ?, ?, ?, ?)`;
+    const query = `INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)`;
 
     db.query(query, [nombre, apellido_paterno, apellido_materno, email, telefono, password], (err, result) => {
         if (err) {
-            console.error("Error al registrar usuario:", err);
-            return res.status(500).json({ error: 'Error al guardar en la base de datos' });
+            console.error("ERROR SQL:", err); // Este error aparecerá en el Log Stream de Azure
+            return res.status(500).json({ error: err.message });
         }
-        res.status(201).json({ mensaje: 'Usuario registrado con éxito' });
+        console.log("¡ÉXITO! Registro insertado con ID:", result.insertId);
+        res.status(201).json({ mensaje: 'Registro exitoso' });
     });
 });
 app.post('/login', (req, res) => {
