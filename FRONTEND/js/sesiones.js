@@ -375,7 +375,23 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
+//ver contrasena 
+document.addEventListener("DOMContentLoaded", () => {
+    const btnVer = document.getElementById("btnVerRegAdmin");
+    const inputPass = document.getElementById("regPass");
 
+    if (btnVer) {
+        btnVer.addEventListener("click", function() {
+            if (inputPass.type === "password") {
+                inputPass.type = "text";
+                this.textContent = "OCULTAR";
+            } else {
+                inputPass.type = "password";
+                this.textContent = "VER";
+            }
+        });
+    }
+});
 // --- LÓGICA PARA VER CONTRASEÑA EN EL LOGIN ---
 const btnVerLogin = document.getElementById("btnVerLogAdmin");
 if (btnVerLogin) {
