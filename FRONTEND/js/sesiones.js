@@ -267,30 +267,47 @@ document.addEventListener("click", (e) => {
     // ======================================================
     // 4. LÓGICA DE LOGIN ADMINISTRADOR (4 VALIDACIONES)
     // ======================================================
-    window.ejecutarLoginAdmin = function() {
-        const adminData = {
-            correo: document.getElementById("logCorreo").value.trim(),
-            sysID: document.getElementById("logSystemID").value.trim(),
-            fisID: document.getElementById("logFisicoID").value.trim(),
-            pass: document.getElementById("logPass").value
-        };
-
-        // Validación de campos vacíos
-        if (!adminData.correo || !adminData.sysID || !adminData.fisID || !adminData.pass) {
-            alert("Error: Todos los campos administrativos son obligatorios.");
-            return;
-        }
-
-        // Simulación de validación de credenciales (Aquí iría tu fetch a DB)
-        if (adminData.sysID === "G001" && adminData.pass === "admin123") {
-            localStorage.setItem("usuario", JSON.stringify({ nombre: "Administrador General", correo: adminData.correo }));
-            localStorage.setItem("tipoSesion", "admin");
-            alert("Acceso administrativo concedido.");
-            window.location.href = "../index.html";
-        } else {
-            alert("Credenciales administrativas incorrectas. Verifique ID de Sistema e ID Físico.");
-        }
+    // Esta función ahora será para REGISTRAR al admin
+window.registrarAdmin = async function() {
+    const adminData = {
+        nombre: document.getElementById("nombre").value.trim(),
+        puesto: document.getElementById("selectPuesto").value, // El select que tienes en tu imagen
+        correo: document.getElementById("logCorreo").value.trim(),
+        pass: document.getElementById("logPass").value
     };
+
+    // Validación básica
+    if (!adminData.nombre || !adminData.correo || !adminData.pass) {
+        Swal.fire("Error", "Todos los campos son obligatorios.", "error");
+        return;
+    }
+
+    try {
+        const response = await fetch('https://tu-servidor.azurewebsites.net/registro-admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(adminData)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            // AQUÍ RECIBES EL ID QUE GENERÓ EL SERVIDOR
+            Swal.fire({
+                title: '¡Registro Exitoso!',
+                html: `Tu puesto es <b>${adminData.puesto}</b>.<br>Tu nuevo ID de sistema es: <b>${result.sysID}</b>.<br>Guárdalo bien.`,
+                icon: 'success',
+                confirmButtonColor: '#f3b333'
+            }).then(() => {
+                window.location.href = "../login_admin.html"; // O a donde tú quieras enviarlo
+            });
+        } else {
+            Swal.fire("Error", result.error || "No se pudo registrar.", "error");
+        }
+    } catch (error) {
+        console.error("Error:", error);
+    }
+};
 
     // ======================================================
     // 5. LÓGICA BOTÓN VER CONTRASEÑA

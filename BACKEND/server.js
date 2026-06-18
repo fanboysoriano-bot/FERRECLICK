@@ -108,6 +108,36 @@ app.post('/registro', (req, res) => {
         });
     });
 });
+
+app.post('/registro-admin', async (req, res) => {
+    const { puesto, ...otrosDatos } = req.body; // 'puesto' vendría del select del HTML
+
+    // 1. Determinar prefijo
+    let prefijo = '';
+    if (puesto === 'Dueño') prefijo = 'D';
+    else if (puesto === 'Encargado') prefijo = 'E';
+    else if (puesto === 'Gerente') prefijo = 'G';
+
+    // 2. Generar ID único (Ejemplo: G123)
+    let generado = false;
+    let nuevoID = '';
+    
+    while (!generado) {
+        const aleatorio = Math.floor(Math.random() * 900) + 100; // Número entre 100 y 999
+        nuevoID = `${prefijo}${aleatorio}`;
+        
+        // 3. Verificar en BD que el ID no exista ya (Evita duplicados)
+        const existe = await db.query("SELECT id FROM administradores WHERE sysID = ?", [nuevoID]);
+        if (existe.length === 0) generado = true;
+    }
+
+    // 4. Guardar en BD con el nuevoID generado
+    await db.query("INSERT INTO administradores (sysID, ...) VALUES (?, ...)", [nuevoID, ...]);
+    
+    res.json({ success: true, sysID: nuevoID });
+});
+
+
 app.post('/login', (req, res) => {
     const { email, password } = req.body;
 
