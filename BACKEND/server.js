@@ -139,10 +139,12 @@ app.use((req, res) => {
 });
 // Ruta para registrar administrador con ID jerárquico
 // --- RUTA DE REGISTRO DE ADMINISTRADORES ---
+// --- RUTA DE REGISTRO DE ADMINISTRADORES ---
 app.post('/api/registrar-admin', async (req, res) => {
-    const { nombre, correo, pass, puesto, fisID } = req.body;
+    // Eliminamos fisID de la destructuración porque no existe en la tabla
+    const { nombre, correo, pass, puesto } = req.body;
 
-    // 1. Validar contra credenciales maestras (la tabla que creamos)
+    // 1. Validar contra credenciales maestras
     const [maestros] = await db.promise().query(
         "SELECT * FROM credenciales_maestras WHERE correo = ? AND password = ?", 
         [correo, pass]
@@ -152,15 +154,20 @@ app.post('/api/registrar-admin', async (req, res) => {
         return res.status(401).json({ error: "Credenciales maestras incorrectas." });
     }
 
-    // 2. Generar el sysID jerárquico (prefijo basado en puesto)
+    // 2. Generar el sysID jerárquico
     const prefijos = { 'propietario': 'D', 'encargado': 'E', 'gerente': 'G' };
     const sysID = (prefijos[puesto] || 'A') + Math.floor(100 + Math.random() * 900);
 
-    // 3. Insertar en la BD
-    const sql = "INSERT INTO usuarios_admin (sysID, nombre, correo, password, rol, id_fisico) VALUES (?, ?, ?, ?, ?, ?)";
-    await db.promise().query(sql, [sysID, nombre, correo, pass, maestros[0].rol, fisID]);
-
-    res.json({ success: true, idAsignado: sysID });
+    // 3. Insertar solo en las columnas existentes: sysID, nombre, correo, password, rol
+    const sql = "INSERT INTO usuarios_admin (sysID, nombre, correo, password, rol) VALUES (?, ?, ?, ?, ?)";
+    
+    try {
+        await db.promise().query(sql, [sysID, nombre, correo, pass, maestros[0].rol]);
+        res.json({ success: true, idAsignado: sysID });
+    } catch (error) {
+        console.error("Error al insertar:", error);
+        res.status(500).json({ error: "Error interno al guardar en base de datos." });
+    }
 });
 
 const port = process.env.PORT || 8080;
