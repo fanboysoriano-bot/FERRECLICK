@@ -116,40 +116,59 @@ if (formRegistro) {
     formRegistro.addEventListener("submit", async (e) => {
         e.preventDefault();
         
-        // CORREGIMOS LOS IDs PARA QUE COINCIDAN CON TU HTML
         const datos = {
             nombre: document.getElementById("nombre").value.trim(),
-            apellido_paterno: document.getElementById("apellidoPaterno").value.trim(), // Cambio clave aquí
-            apellido_materno: document.getElementById("apellidoMaterno").value.trim(), // Cambio clave aquí
+            apellido_paterno: document.getElementById("apellidoPaterno").value.trim(),
+            apellido_materno: document.getElementById("apellidoMaterno").value.trim(),
             email: document.getElementById("correo").value.trim(),
             telefono: document.getElementById("telefono").value.trim(),
             password: document.getElementById("password").value
         };
 
-        // Verificación visual en consola para depurar
         console.log("Enviando datos al servidor:", datos);
-        console.log("Datos a enviar:", JSON.stringify(datos, null, 2));
-        // ... dentro de tu fetch de registro
-const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/registro', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(datos)
-});
 
-const result = await response.json(); // Obtenemos la respuesta del servidor
+        try {
+            const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/registro', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datos)
+            });
 
-if (response.ok) {
-    localStorage.setItem("usuario", JSON.stringify({ nombre: datos.nombre }));
-    localStorage.setItem("tipoSesion", "cliente");
-    alert("¡Registro exitoso!");
-    window.location.href = "../index.html";
-} else {
-    // AQUÍ MOSTRAMOS EL MENSAJE QUE ENVÍA EL SERVIDOR
-    alert(result.error || "Error desconocido al registrar.");
-}
-        
-    });
-}
+            const result = await response.json();
+
+            if (response.ok) {
+                localStorage.setItem("usuario", JSON.stringify({ nombre: datos.nombre }));
+                localStorage.setItem("tipoSesion", "cliente");
+
+                Swal.fire({
+                    title: '¡Registro Exitoso!',
+                    text: 'Bienvenido a FerreClick',
+                    icon: 'success',
+                    confirmButtonColor: '#f3b333',
+                    confirmButtonText: 'Ir al inicio'
+                }).then(() => {
+                    window.location.href = "../index.html";
+                });
+            } else {
+                Swal.fire({
+                    title: 'Error',
+                    text: result.error || "Ocurrió un problema al registrar.",
+                    icon: 'error',
+                    confirmButtonColor: '#000000',
+                    confirmButtonText: 'Entendido'
+                });
+            }
+        } catch (error) {
+            console.error("Error en la conexión:", error);
+            Swal.fire({
+                title: 'Error de Red',
+                text: 'No se pudo conectar con el servidor.',
+                icon: 'error'
+            });
+        }
+    }); // Cierra el evento submit
+} // Cierra el if (formRegistro)
+
 // Login Administrador
 window.ejecutarLoginAdmin = function() {
     const adminData = {
@@ -162,10 +181,27 @@ window.ejecutarLoginAdmin = function() {
     if (adminData.sysID === "G001" && adminData.pass === "admin123") {
         localStorage.setItem("usuario", JSON.stringify({ nombre: "Administrador General", correo: adminData.correo }));
         localStorage.setItem("tipoSesion", "admin");
-        alert("Acceso administrativo concedido.");
-        window.location.href = "../index.html";
+
+        // AQUÍ ESTÁ LA MAGIA ESTÉTICA
+        Swal.fire({
+            title: '¡Acceso Administrativo Concedido!',
+            text: 'Bienvenido, Administrador',
+            icon: 'success',
+            confirmButtonColor: '#f3b333',
+            confirmButtonText: 'Continuar'
+        }).then(() => {
+            window.location.href = "../index.html";
+        });
+
     } else {
-        alert("Credenciales incorrectas.");
+        // También puedes poner una alerta bonita para error
+        Swal.fire({
+            title: 'Error',
+            text: 'Credenciales incorrectas.',
+            icon: 'error',
+            confirmButtonColor: '#000',
+            confirmButtonText: 'Reintentar'
+        });
     }
 };
 
