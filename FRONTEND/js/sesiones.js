@@ -268,90 +268,32 @@ document.addEventListener("click", (e) => {
     // 4. LÓGICA DE LOGIN ADMINISTRADOR (4 VALIDACIONES)
     // ======================================================
     // Esta función ahora será para REGISTRAR al admin
-window.registrarAdmin = async function() {
-    const adminData = {
-        nombre: document.getElementById("nombre").value.trim(),
-        puesto: document.getElementById("selectPuesto").value,
-        correo: document.getElementById("logCorreo").value.trim(),
-        pass: document.getElementById("logPass").value,
-        idFisico: document.getElementById("idFisico").value.trim() // <--- Agrega esta línea
-    };
-
-    // Validación actualizada
-    if (!adminData.nombre || !adminData.correo || !adminData.pass || !adminData.idFisico) {
-        Swal.fire("Error", "Todos los campos, incluyendo el ID Físico, son obligatorios.", "error");
-        return;
-    }
-
-    try {
-        // Asegúrate de usar la URL relativa para que funcione tanto en local como en Azure
-        const response = await fetch('/registro-admin', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(adminData)
-        });
-
-        const result = await response.json();
-
-        if (response.ok) {
-            Swal.fire({
-                title: '¡Registro Exitoso!',
-                html: `Se ha registrado a <b>${adminData.nombre}</b>.<br>ID de sistema generado: <b>${result.idAsignado}</b>.`,
-                icon: 'success',
-                confirmButtonColor: '#f3b333'
-            }).then(() => {
-                window.location.href = "../login_admin.html";
-            });
-        } else {
-            Swal.fire("Error", result.error || "No se pudo registrar.", "error");
-        }
-    } catch (error) {
-        console.error("Error:", error);
-        Swal.fire("Error", "Problema de conexión con el servidor.", "error");
-    }
-};
-
-    // ======================================================
-    // 5. LÓGICA BOTÓN VER CONTRASEÑA
-    // ======================================================
-    const btnVer = document.getElementById("btnVerPass");
-    if (btnVer) {
-        btnVer.addEventListener("click", function() {
-            const input = document.getElementById("logPass") || document.getElementById("password") || document.getElementById("logPassAdmin");
-            if (input) {
-                const esPassword = input.type === "password";
-                input.type = esPassword ? "text" : "password";
-                this.textContent = esPassword ? "Ocultar" : "Ver";
-                this.style.background = esPassword ? "#ccc" : "#f3b333";
-            }
-        });
-    }
-//REGISTAR ADMINISTRADOR
 document.addEventListener("DOMContentLoaded", () => {
     const formAdmin = document.getElementById("formRegistroAdmin");
     const btnVer = document.getElementById("btnVerRegAdmin");
-    const inputPass = document.getElementById("regPass");
+    const regPass = document.getElementById("regPass");
 
-    // Lógica para el botón VER/OCULTAR contraseña
-    if (btnVer && inputPass) {
+    // 1. Lógica ÚNICA para el botón VER/OCULTAR contraseña
+    if (btnVer && regPass) {
         btnVer.addEventListener("click", () => {
-            const isPassword = inputPass.type === "password";
-            inputPass.type = isPassword ? "text" : "password";
-            btnVer.textContent = isPassword ? "Ocultar" : "Ver";
+            const isPassword = regPass.type === "password";
+            regPass.type = isPassword ? "text" : "password";
+            btnVer.textContent = isPassword ? "OCULTAR" : "VER";
         });
     }
 
-    // Lógica de registro
+    // 2. Lógica ÚNICA para el registro
     if (formAdmin) {
-        formAdmin.addEventListener("submit", async function(e) {
+        formAdmin.addEventListener("submit", async (e) => {
             e.preventDefault();
 
+            // Recopilar datos (usando los IDs exactos de tu HTML)
             const adminData = {
                 nombre: document.getElementById("regNombre").value.trim(),
                 correo: document.getElementById("regCorreo").value.trim(),
-                puesto: document.getElementById("regRol").value, // Captura el valor del select
+                puesto: document.getElementById("regRol").value,
                 fisID: document.getElementById("regFisID").value.trim(),
-                pass: document.getElementById("regPass").value
+                pass: regPass.value.trim()
             };
 
             try {
@@ -364,30 +306,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 const result = await response.json();
 
                 if (result.success) {
-                    alert(`✅ REGISTRO EXITOSO\n\nBienvenido: ${adminData.nombre}\nID ASIGNADO: ${result.idAsignado}`);
+                    alert(`✅ REGISTRO EXITOSO\nID ASIGNADO: ${result.idAsignado}`);
                     window.location.href = "../index.html";
                 } else {
-                    alert("❌ Error: " + result.error);
+                    alert("❌ Error: " + (result.error || "No se pudo registrar"));
                 }
             } catch (err) {
-                alert("Error de comunicación con el servidor.");
-            }
-        });
-    }
-});
-//ver contrasena 
-document.addEventListener("DOMContentLoaded", () => {
-    const btnVer = document.getElementById("btnVerRegAdmin");
-    const inputPass = document.getElementById("regPass");
-
-    if (btnVer) {
-        btnVer.addEventListener("click", function() {
-            if (inputPass.type === "password") {
-                inputPass.type = "text";
-                this.textContent = "OCULTAR";
-            } else {
-                inputPass.type = "password";
-                this.textContent = "VER";
+                console.error("Error:", err);
+                alert("❌ Error de comunicación con el servidor.");
             }
         });
     }
