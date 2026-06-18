@@ -75,12 +75,8 @@ app.get('/productos/:id', (req, res) => {
 // Ruta para registrar usuario
 // Ruta para registrar usuario
 app.post('/registro', (req, res) => {
-    const { nombre, apellido_paterno, email, telefono, password } = req.body;
+    const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
 
-    // Validación de seguridad en el servidor
-    if (!nombre || !email || !telefono || !password) {
-        return res.status(400).json({ error: "Faltan datos obligatorios." });
-    }
     const nombreLimpio = nombre || "Sin nombre";
     const apPatLimpio = apellido_paterno || "N/A"; 
     const apMatLimpio = apellido_materno || null; 
