@@ -147,20 +147,22 @@ if (formRegistro) {
             return;
         }
         // 2.5 Validación: Contraseñas (coincidencia y complejidad)
-        const regexPass = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/;
-        
-        if (password !== confirmar) {
-            Swal.fire({ title: 'Error', text: 'Las contraseñas no coinciden.', icon: 'error' });
-            return;
-        }
-        if (!regexPass.test(password)) {
-            Swal.fire({ 
-                title: 'Contraseña insegura', 
-                text: 'Debe tener 8+ caracteres, 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial.', 
-                icon: 'warning' 
-            });
-            return;
-        }
+        // ... dentro de tu eventListener, donde obtienes los valores
+const password = document.getElementById("password").value.trim(); // .trim() elimina espacios
+const confirmar = document.getElementById("confirmar").value.trim(); // .trim() elimina espacios
+
+// ... 
+
+// 2.5 Validación: Contraseñas
+if (password !== confirmar) {
+    console.log("Debug Pass:", `"${password}"`, `"${confirmar}"`); // Esto te dirá en consola si hay algo raro
+    Swal.fire({ 
+        title: 'Error', 
+        text: 'Las contraseñas no coinciden. Revisa que no haya espacios extra.', 
+        icon: 'error' 
+    });
+    return;
+}
         // 3. Si todo está bien, continuamos con el registro
         try {
             const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/registro', {
