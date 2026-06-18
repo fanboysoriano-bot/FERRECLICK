@@ -146,22 +146,33 @@ if (formRegistro) {
             });
             return;
         }
-        // 2.5 Validación: Contraseñas (coincidencia y complejidad)
-        // ... dentro de tu eventListener, donde obtienes los valores
-const password = document.getElementById("password").value.trim(); // .trim() elimina espacios
-const confirmar = document.getElementById("confirmar").value.trim(); // .trim() elimina espacios
+        // 2.5 Validación: Contraseñas (Estricta)
+const password = document.getElementById("password").value;
+const confirmar = document.getElementById("confirmar").value;
 
-// ... 
+// Regex: Mínimo 8, 1 mayús, 1 minús, 1 número, 1 especial
+const regexEstricta = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/;
 
-// 2.5 Validación: Contraseñas
+// Primero: Verificar coincidencia
 if (password !== confirmar) {
-    console.log("Debug Pass:", `"${password}"`, `"${confirmar}"`); // Esto te dirá en consola si hay algo raro
     Swal.fire({ 
         title: 'Error', 
-        text: 'Las contraseñas no coinciden. Revisa que no haya espacios extra.', 
-        icon: 'error' 
+        text: 'Las contraseñas no coinciden.', 
+        icon: 'error',
+        confirmButtonColor: '#000000'
     });
-    return;
+    return; // Detiene todo
+}
+
+// Segundo: Verificar estructura ESTRICTA
+if (!regexEstricta.test(password)) {
+    Swal.fire({ 
+        title: 'Contraseña no válida', 
+        text: 'Debe tener al menos 8 caracteres, incluir una mayúscula, una minúscula, un número y un carácter especial.', 
+        icon: 'warning',
+        confirmButtonColor: '#f3b333'
+    });
+    return; // Detiene todo si no cumple
 }
         // 3. Si todo está bien, continuamos con el registro
         try {
