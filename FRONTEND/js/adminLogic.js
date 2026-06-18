@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formAdmin.addEventListener("submit", (e) => {
             e.preventDefault(); // Detiene el envío
             formAdmin.style.display = "none"; // Oculta el formulario
-            if (aviso) aviso.style.display = "block"; // Muestra el mensaje
+            if (aviso) aviso.style.display = "block"; // Muestra el aviso
         });
     }
 });
