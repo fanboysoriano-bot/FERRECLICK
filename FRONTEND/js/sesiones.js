@@ -326,75 +326,55 @@ window.registrarAdmin = async function() {
             }
         });
     }
-
+//REGISTAR ADMINISTRADOR
 document.addEventListener("DOMContentLoaded", () => {
     const formAdmin = document.getElementById("formRegistroAdmin");
+    const btnVer = document.getElementById("btnVerRegAdmin");
+    const inputPass = document.getElementById("regPass");
 
+    // Lógica para el botón VER/OCULTAR contraseña
+    if (btnVer && inputPass) {
+        btnVer.addEventListener("click", () => {
+            const isPassword = inputPass.type === "password";
+            inputPass.type = isPassword ? "text" : "password";
+            btnVer.textContent = isPassword ? "Ocultar" : "Ver";
+        });
+    }
+
+    // Lógica de registro
     if (formAdmin) {
-        formAdmin.addEventListener("submit", function(e) {
+        formAdmin.addEventListener("submit", async function(e) {
             e.preventDefault();
 
-            const correo = document.getElementById("regCorreo").value.trim();
-            const pass = document.getElementById("regPass").value;
-            const nombre = document.getElementById("regNombre").value.trim();
-            const fisID = document.getElementById("regFisID").value.trim();
-
-            // 1. LISTA DE CREDENCIALES OFICIALES
-            const credenciales = {
-                "ferreclick@empresa.com": "FC_Master2026!",
-                "sucursal.ferreclick@empresa.com": "FC_Sucursal2026*",
-                "gerente.ferreclick@empresa.com": "FC_Gerencia2026#"
-            };
-
-            // 2. VALIDACIÓN DE SEGURIDAD
-            if (!credenciales[correo]) {
-                alert("⚠️ El correo ingresado no es una cuenta oficial autorizada.");
-                return;
-            }
-
-            if (pass !== credenciales[correo]) {
-                alert("⚠️ La contraseña no corresponde al correo oficial asignado.");
-                return;
-            }
-
-            // 3. GENERACIÓN DE ID DE SISTEMA (Solo si pasó las validaciones)
-            const sysID = "G" + Math.floor(100 + Math.random() * 900);
-
             const adminData = {
-                nombre: nombre,
-                correo: correo,
-                fisID: fisID,
-                sysID: sysID,
-                pass: pass,
-                tipoSesion: "admin"
+                nombre: document.getElementById("regNombre").value.trim(),
+                correo: document.getElementById("regCorreo").value.trim(),
+                puesto: document.getElementById("regRol").value, // Captura el valor del select
+                fisID: document.getElementById("regFisID").value.trim(),
+                pass: document.getElementById("regPass").value
             };
 
-            // 4. PERSISTENCIA
-            localStorage.setItem("usuario", JSON.stringify(adminData));
-            localStorage.setItem("tipoSesion", "admin");
+            try {
+                const response = await fetch('/api/registrar-admin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(adminData)
+                });
 
-            alert(`✅ REGISTRO EXITOSO\n\nBienvenido: ${nombre}\nID DE SISTEMA GENERADO: ${sysID}\n\nUse este ID para sus próximos inicios de sesión.`);
-            window.location.href = "../index.html";
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(`✅ REGISTRO EXITOSO\n\nBienvenido: ${adminData.nombre}\nID ASIGNADO: ${result.idAsignado}`);
+                    window.location.href = "../index.html";
+                } else {
+                    alert("❌ Error: " + result.error);
+                }
+            } catch (err) {
+                alert("Error de comunicación con el servidor.");
+            }
         });
     }
 });
-
-// --- LÓGICA PARA VISUALIZAR CONTRASEÑA EN REGISTRO ADMIN ---
-const btnVerAdmin = document.getElementById("btnVerRegAdmin");
-if (btnVerAdmin) {
-    btnVerAdmin.addEventListener("click", function() {
-        const inputPass = document.getElementById("regPass");
-        if (inputPass) {
-            const esPassword = inputPass.type === "password";
-            // Cambiamos el tipo de input
-            inputPass.type = esPassword ? "text" : "password";
-            // Cambiamos el texto del botón
-            this.textContent = esPassword ? "Ocultar" : "Ver";
-            // Opcional: Cambiamos el color para dar feedback visual
-            this.style.background = esPassword ? "#ccc" : "#f4b400";
-        }
-    });
-}
 
 // --- LÓGICA PARA VER CONTRASEÑA EN EL LOGIN ---
 const btnVerLogin = document.getElementById("btnVerLogAdmin");

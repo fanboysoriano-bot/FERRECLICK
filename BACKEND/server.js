@@ -139,44 +139,28 @@ app.use((req, res) => {
 });
 // Ruta para registrar administrador con ID jerárquico
 // --- RUTA DE REGISTRO DE ADMINISTRADORES ---
-app.post('/registro-admin', async (req, res) => {
-    const { nombre, correo, pass, puesto, idFisico } = req.body;
+app.post('/api/registrar-admin', async (req, res) => {
+    const { nombre, correo, pass, puesto, fisID } = req.body;
 
-    try {
-        // 1. Validar que la credencial oficial sea correcta
-        const [rows] = await db.promise().query(
-            "SELECT * FROM roles_maestros WHERE puesto = ? AND correo_oficial = ? AND password_oficial = ?",
-            [puesto, correo, pass]
-        );
+    // 1. Validar contra credenciales maestras (la tabla que creamos)
+    const [maestros] = await db.promise().query(
+        "SELECT * FROM credenciales_maestras WHERE correo = ? AND password = ?", 
+        [correo, pass]
+    );
 
-        if (rows.length === 0) {
-            return res.status(401).json({ error: "Credenciales maestras incorrectas para este rol." });
-        }
-
-        // 2. Generar el ID jerárquico único (ej: D101, E202, G303)
-        const prefijos = { 'Dueño': 'D', 'Encargado': 'E', 'Gerente': 'G' };
-        const prefijo = prefijos[puesto] || 'A';
-        const nuevoID = `${prefijo}${Math.floor(Math.random() * 900) + 100}`;
-
-        // 3. Insertar al nuevo empleado
-        const query = `INSERT INTO usuarios_admin 
-            (sysID, nombre, correo, password, rol, id_fisico) 
-            VALUES (?, ?, ?, ?, ?, ?)`;
-            
-        await db.promise().query(query, [
-            nuevoID, nombre, correo, pass, puesto, idFisico
-        ]);
-
-        res.json({ 
-            success: true, 
-            mensaje: "Administrador registrado exitosamente", 
-            idAsignado: nuevoID 
-        });
-
-    } catch (err) {
-        console.error("Error al registrar:", err);
-        res.status(500).json({ error: "Error en el servidor al procesar el registro." });
+    if (maestros.length === 0) {
+        return res.status(401).json({ error: "Credenciales maestras incorrectas." });
     }
+
+    // 2. Generar el sysID jerárquico (prefijo basado en puesto)
+    const prefijos = { 'propietario': 'D', 'encargado': 'E', 'gerente': 'G' };
+    const sysID = (prefijos[puesto] || 'A') + Math.floor(100 + Math.random() * 900);
+
+    // 3. Insertar en la BD
+    const sql = "INSERT INTO usuarios_admin (sysID, nombre, correo, password, rol, id_fisico) VALUES (?, ?, ?, ?, ?, ?)";
+    await db.promise().query(sql, [sysID, nombre, correo, pass, maestros[0].rol, fisID]);
+
+    res.json({ success: true, idAsignado: sysID });
 });
 
 const port = process.env.PORT || 8080;
