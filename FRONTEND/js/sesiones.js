@@ -267,6 +267,132 @@ document.addEventListener("click", (e) => {
     // ======================================================
     // 4. LÓGICA DE LOGIN ADMINISTRADOR (4 VALIDACIONES)
     // ======================================================
+    // Esta función ahora será para REGISTRAR al admin
+window.registrarAdmin = async function() {
+    const adminData = {
+        nombre: document.getElementById("nombre").value.trim(),
+        puesto: document.getElementById("selectPuesto").value, // El select que tienes en tu imagen
+        correo: document.getElementById("logCorreo").value.trim(),
+        pass: document.getElementById("logPass").value
+    };
+
+    // Validación básica
+    if (!adminData.nombre || !adminData.correo || !adminData.pass) {
+        Swal.fire("Error", "Todos los campos son obligatorios.", "error");
+        return;
+    }
+
+    try {
+        const response = await fetch('https://tu-servidor.azurewebsites.net/registro-admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(adminData)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            // AQUÍ RECIBES EL ID QUE GENERÓ EL SERVIDOR
+            Swal.fire({
+                title: '¡Registro Exitoso!',
+                html: `Tu puesto es <b>${adminData.puesto}</b>.<br>Tu nuevo ID de sistema es: <b>${result.sysID}</b>.<br>Guárdalo bien.`,
+                icon: 'success',
+                confirmButtonColor: '#f3b333'
+            }).then(() => {
+                window.location.href = "../login_admin.html"; // O a donde tú quieras enviarlo
+            });
+        } else {
+            Swal.fire("Error", result.error || "No se pudo registrar.", "error");
+        }
+    } catch (error) {
+        console.error("Error:", error);
+    }
+};
+
+    // ======================================================
+    // 5. LÓGICA BOTÓN VER CONTRASEÑA
+    // ======================================================
+    const btnVer = document.getElementById("btnVerPass");
+    if (btnVer) {
+        btnVer.addEventListener("click", function() {
+            const input = document.getElementById("logPass") || document.getElementById("password") || document.getElementById("logPassAdmin");
+            if (input) {
+                const esPassword = input.type === "password";
+                input.type = esPassword ? "text" : "password";
+                this.textContent = esPassword ? "Ocultar" : "Ver";
+                this.style.background = esPassword ? "#ccc" : "#f3b333";
+            }
+        });
+    }
+
+document.addEventListener("DOMContentLoaded", () => {
+    const formAdmin = document.getElementById("formRegistroAdmin");
+
+    if (formAdmin) {
+        formAdmin.addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const correo = document.getElementById("regCorreo").value.trim();
+            const pass = document.getElementById("regPass").value;
+            const nombre = document.getElementById("regNombre").value.trim();
+            const fisID = document.getElementById("regFisID").value.trim();
+
+            // 1. LISTA DE CREDENCIALES OFICIALES
+            const credenciales = {
+                "ferreclick@empresa.com": "FC_Master2026!",
+                "sucursal.ferreclick@empresa.com": "FC_Sucursal2026*",
+                "gerente.ferreclick@empresa.com": "FC_Gerencia2026#"
+            };
+
+            // 2. VALIDACIÓN DE SEGURIDAD
+            if (!credenciales[correo]) {
+                alert("⚠️ El correo ingresado no es una cuenta oficial autorizada.");
+                return;
+            }
+
+            if (pass !== credenciales[correo]) {
+                alert("⚠️ La contraseña no corresponde al correo oficial asignado.");
+                return;
+            }
+
+            // 3. GENERACIÓN DE ID DE SISTEMA (Solo si pasó las validaciones)
+            const sysID = "G" + Math.floor(100 + Math.random() * 900);
+
+            const adminData = {
+                nombre: nombre,
+                correo: correo,
+                fisID: fisID,
+                sysID: sysID,
+                pass: pass,
+                tipoSesion: "admin"
+            };
+
+            // 4. PERSISTENCIA
+            localStorage.setItem("usuario", JSON.stringify(adminData));
+            localStorage.setItem("tipoSesion", "admin");
+
+            alert(`✅ REGISTRO EXITOSO\n\nBienvenido: ${nombre}\nID DE SISTEMA GENERADO: ${sysID}\n\nUse este ID para sus próximos inicios de sesión.`);
+            window.location.href = "../index.html";
+        });
+    }
+});
+
+// --- LÓGICA PARA VISUALIZAR CONTRASEÑA EN REGISTRO ADMIN ---
+const btnVerAdmin = document.getElementById("btnVerRegAdmin");
+if (btnVerAdmin) {
+    btnVerAdmin.addEventListener("click", function() {
+        const inputPass = document.getElementById("regPass");
+        if (inputPass) {
+            const esPassword = inputPass.type === "password";
+            // Cambiamos el tipo de input
+            inputPass.type = esPassword ? "text" : "password";
+            // Cambiamos el texto del botón
+            this.textContent = esPassword ? "Ocultar" : "Ver";
+            // Opcional: Cambiamos el color para dar feedback visual
+            this.style.background = esPassword ? "#ccc" : "#f4b400";
+        }
+    });
+}
 
 // --- LÓGICA PARA VER CONTRASEÑA EN EL LOGIN ---
 const btnVerLogin = document.getElementById("btnVerLogAdmin");
