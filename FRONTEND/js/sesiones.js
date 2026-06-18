@@ -271,19 +271,21 @@ document.addEventListener("click", (e) => {
 window.registrarAdmin = async function() {
     const adminData = {
         nombre: document.getElementById("nombre").value.trim(),
-        puesto: document.getElementById("selectPuesto").value, // El select que tienes en tu imagen
+        puesto: document.getElementById("selectPuesto").value,
         correo: document.getElementById("logCorreo").value.trim(),
-        pass: document.getElementById("logPass").value
+        pass: document.getElementById("logPass").value,
+        idFisico: document.getElementById("idFisico").value.trim() // <--- Agrega esta línea
     };
 
-    // Validación básica
-    if (!adminData.nombre || !adminData.correo || !adminData.pass) {
-        Swal.fire("Error", "Todos los campos son obligatorios.", "error");
+    // Validación actualizada
+    if (!adminData.nombre || !adminData.correo || !adminData.pass || !adminData.idFisico) {
+        Swal.fire("Error", "Todos los campos, incluyendo el ID Físico, son obligatorios.", "error");
         return;
     }
 
     try {
-        const response = await fetch('https://tu-servidor.azurewebsites.net/registro-admin', {
+        // Asegúrate de usar la URL relativa para que funcione tanto en local como en Azure
+        const response = await fetch('/registro-admin', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(adminData)
@@ -292,20 +294,20 @@ window.registrarAdmin = async function() {
         const result = await response.json();
 
         if (response.ok) {
-            // AQUÍ RECIBES EL ID QUE GENERÓ EL SERVIDOR
             Swal.fire({
                 title: '¡Registro Exitoso!',
-                html: `Tu puesto es <b>${adminData.puesto}</b>.<br>Tu nuevo ID de sistema es: <b>${result.sysID}</b>.<br>Guárdalo bien.`,
+                html: `Se ha registrado a <b>${adminData.nombre}</b>.<br>ID de sistema generado: <b>${result.idAsignado}</b>.`,
                 icon: 'success',
                 confirmButtonColor: '#f3b333'
             }).then(() => {
-                window.location.href = "../login_admin.html"; // O a donde tú quieras enviarlo
+                window.location.href = "../login_admin.html";
             });
         } else {
             Swal.fire("Error", result.error || "No se pudo registrar.", "error");
         }
     } catch (error) {
         console.error("Error:", error);
+        Swal.fire("Error", "Problema de conexión con el servidor.", "error");
     }
 };
 
