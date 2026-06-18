@@ -116,7 +116,6 @@ app.post('/registro-admin', (req, res) => {
     else if (puesto === 'Encargado') prefijo = 'E';
     else if (puesto === 'Gerente') prefijo = 'G';
 
-    // Función recursiva para evitar colisiones de IDs
     const generarID = () => {
         const aleatorio = Math.floor(Math.random() * 900) + 100;
         return `${prefijo}${aleatorio}`;
@@ -124,25 +123,17 @@ app.post('/registro-admin', (req, res) => {
 
     const intentarRegistrar = () => {
         const nuevoID = generarID();
-
-        // Verificar si el ID ya existe
         db.query("SELECT sysID FROM administradores WHERE sysID = ?", [nuevoID], (err, results) => {
             if (err) return res.status(500).json({ error: "Error en BD" });
+            if (results.length > 0) return intentarRegistrar();
 
-            if (results.length > 0) {
-                // Si existe, vuelve a intentar
-                return intentarRegistrar();
-            }
-
-            // Insertar con los campos reales de tu tabla
             const query = "INSERT INTO administradores (sysID, nombre, puesto, correo, password) VALUES (?, ?, ?, ?, ?)";
             db.query(query, [nuevoID, nombre, puesto, correo, pass], (err, result) => {
-                if (err) return res.status(500).json({ error: "Error al guardar administrador" });
+                if (err) return res.status(500).json({ error: "Error al guardar" });
                 res.json({ success: true, sysID: nuevoID });
             });
         });
     };
-
     intentarRegistrar();
 });
 app.post('/login', (req, res) => {
