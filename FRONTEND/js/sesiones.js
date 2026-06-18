@@ -118,14 +118,13 @@ if (formRegistro) {
         e.preventDefault();
         
         const datos = {
-            nombre: document.getElementById("nombre").value.trim(),
-            apellido_paterno: document.getElementById("apellido_paterno").value.trim(),
-            apellido_materno: document.getElementById("apellido_materno").value.trim(),
-            email: document.getElementById("correo").value.trim(),
-            telefono: document.getElementById("telefono").value.trim(),
-            password: document.getElementById("password").value
-        };
-
+    nombre: document.getElementById("nombre").value.trim(),
+    apellido_paterno: document.getElementById("apellido_paterno").value.trim(), // ¿Está este ID en tu HTML?
+    apellido_materno: document.getElementById("apellido_materno").value.trim(),
+    email: document.getElementById("correo").value.trim(), // OJO: el server espera "email", tu input tiene id "correo"
+    telefono: document.getElementById("telefono").value.trim(),
+    password: document.getElementById("password").value
+};
         const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/registro', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

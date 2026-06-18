@@ -74,22 +74,19 @@ app.get('/productos/:id', (req, res) => {
 
 // Ruta para registrar usuario
 app.post('/registro', (req, res) => {
-    console.log("🔥 Datos recibidos del front:", req.body); // Esto SÍ aparecerá en el log
+    // ESTO ES LO MÁS IMPORTANTE AHORA
+    console.log("--- LOG DE DATOS RECIBIDOS ---");
+    console.log(JSON.stringify(req.body, null, 2)); 
     
     const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
-    
-    // Validación más clara
-    if (!nombre || !apellido_paterno || !email || !password) {
-        console.log("❌ Faltan datos obligatorios:", { nombre, apellido_paterno, email, password });
-        return res.status(400).json({ error: "Faltan datos obligatorios" });
-    }
-    // ... resto del código ...
+
+    // Temporalmente quitamos el "return res.status(400)" para ver si llega a la BD
+    // Esto nos confirmará si el problema es la validación o la consulta SQL
     const query = `INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)`;
     
-    // NOTA: apellido_materno puede ser null, los demás NO
-    db.query(query, [nombre, apellido_paterno, apellido_materno || null, email, telefono || null, password], (err, result) => {
+    db.query(query, [nombre, apellido_paterno || 'N/A', apellido_materno || null, email, telefono || null, password], (err, result) => {
         if (err) {
-            console.error("ERROR SQL:", err);
+            console.error("❌ ERROR AL INSERTAR:", err);
             return res.status(500).json({ error: "Error en base de datos: " + err.message });
         }
         res.status(201).json({ mensaje: 'Registro exitoso' });
