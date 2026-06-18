@@ -84,10 +84,10 @@ app.post('/registro', (req, res) => {
     // Esto nos confirmará si el problema es la validación o la consulta SQL
     const query = `INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)`;
     
-    db.query(query, [nombre, apellido_paterno || 'N/A', apellido_materno || null, email, telefono || null, password], (err, result) => {
+    db.query(query, [nombre, apellido_paterno, apellido_materno, email, telefono, password], (err, result) => {
         if (err) {
-            console.error("❌ ERROR AL INSERTAR:", err);
-            return res.status(500).json({ error: "Error en base de datos: " + err.message });
+            console.error("ERROR:", err);
+            return res.status(500).json({ error: err.message });
         }
         res.status(201).json({ mensaje: 'Registro exitoso' });
     });
