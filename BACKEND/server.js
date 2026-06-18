@@ -75,37 +75,35 @@ app.get('/productos/:id', (req, res) => {
 // Ruta para registrar usuario
 // Ruta para registrar usuario
 app.post('/registro', (req, res) => {
-    // 1. Extraemos los datos
     const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
 
-    // 2. Limpieza de datos (tu lógica actual)
     const nombreLimpio = nombre || "Sin nombre";
     const apPatLimpio = apellido_paterno || "N/A"; 
     const apMatLimpio = apellido_materno || null; 
 
-    // 3. Verificación de duplicados (Nuevo)
+    // Buscamos si existe alguno de los dos
     const checkQuery = 'SELECT email, telefono FROM usuarios WHERE email = ? OR telefono = ?';
     
     db.query(checkQuery, [email, telefono], (err, results) => {
-        if (err) {
-            console.error("❌ ERROR AL VERIFICAR DUPLICADOS:", err);
-            return res.status(500).json({ error: "Error en la verificación de datos" });
-        }
+        if (err) return res.status(500).json({ error: "Error en BD" });
 
         if (results.length > 0) {
-            // Si el resultado es mayor a 0, ya existe alguien con ese correo o teléfono
-            return res.status(400).json({ error: "El correo o teléfono ya se encuentran registrados." });
+            // Evaluamos cuál está duplicado
+            const existeEmail = results.some(u => u.email === email);
+            const existeTelefono = results.some(u => u.telefono === telefono);
+
+            let mensaje = "El ";
+            if (existeEmail && existeTelefono) mensaje += "correo y el teléfono ya están registrados.";
+            else if (existeEmail) mensaje += "correo ya se encuentra registrado.";
+            else mensaje += "teléfono ya se encuentra registrado.";
+
+            return res.status(400).json({ error: mensaje });
         }
 
-        // 4. Si no hubo duplicados, procedemos con el INSERT original
-        console.log("📥 Datos procesados para insertar:", { nombreLimpio, apPatLimpio, apMatLimpio, email });
+        // Si no hay duplicados, procedemos al INSERT
         const query = `INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)`;
-        
         db.query(query, [nombreLimpio, apPatLimpio, apMatLimpio, email, telefono, password], (err, result) => {
-            if (err) {
-                console.error("❌ ERROR CRÍTICO SQL:", err);
-                return res.status(500).json({ error: "Fallo BD: " + err.message });
-            }
+            if (err) return res.status(500).json({ error: "Fallo BD" });
             res.status(201).json({ mensaje: 'Registro exitoso' });
         });
     });
