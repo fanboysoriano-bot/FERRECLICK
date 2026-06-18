@@ -128,19 +128,26 @@ if (formRegistro) {
 
         // Verificación visual en consola para depurar
         console.log("Enviando datos al servidor:", datos);
-
+        console.log("Datos a enviar:", JSON.stringify(datos, null, 2));
         const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/registro', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(datos)
+            body: JSON.stringify(datos) // <--- AQUÍ ESTÁ EL FETCH
         });
 
         if (response.ok) {
+            // Guardamos la sesión en el navegador
+            localStorage.setItem("usuario", JSON.stringify({ nombre: datos.nombre }));
+            localStorage.setItem("tipoSesion", "cliente");
+
             alert("¡Registro exitoso!");
             window.location.href = "../index.html";
         } else {
-            alert("Error al registrar. Revisa los datos.");
+            // Esto imprimirá el error real del servidor en tu alerta
+            const errorData = await response.json();
+            alert("Error: " + (errorData.error || "Revisa los datos"));
         }
+        
     });
 }
 // Login Administrador
