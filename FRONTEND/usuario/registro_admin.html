@@ -4,39 +4,18 @@
     <meta charset="UTF-8">
     <title>FerreClick - Registro Administrativo (RF-02)</title>
     <style>
-        body {
-            margin: 0;
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background-color: #f5f6f8;
-            overflow-y: auto; /* Scroll habilitado */
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
+        body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background-color: #f5f6f8; min-height: 100vh; display: flex; flex-direction: column; }
         .header { background-color: #1f1f1f; color: white; padding: 15px 30px; display: flex; align-items: center; }
         .logo { font-size: 22px; font-weight: bold; }
-        .card {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-            padding: 30px;
-            margin: 30px auto;
-            width: 90%;
-            max-width: 500px;
-        }
-        h2 { 
-            margin: 0 0 10px 0; font-size: 24px; color: #000;
-            border-bottom: 3px solid #f4b400; padding-bottom: 10px; text-transform: uppercase;
-        }
+        .card { background: white; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); padding: 30px; margin: 30px auto; width: 90%; max-width: 500px; }
+        h2 { margin: 0 0 10px 0; font-size: 24px; color: #000; border-bottom: 3px solid #f4b400; padding-bottom: 10px; text-transform: uppercase; }
         .form-group { margin-bottom: 15px; text-align: left; }
         .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; text-transform: uppercase; }
-        .form-group input, .form-group select {
-            width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; box-sizing: border-box;
-        }
-        .btn-primary {
-            background-color: #f4b400; color: black; border: none; padding: 15px; border-radius: 6px;
-            cursor: pointer; font-weight: bold; width: 100%; text-transform: uppercase; font-size: 16px;
-        }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; box-sizing: border-box; }
+        .btn-primary { background-color: #f4b400; color: black; border: none; padding: 15px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; text-transform: uppercase; font-size: 16px; }
+        
+        /* Estilo del aviso */
+        #avisoInhabilitado { display: none; background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 20px; border-radius: 8px; margin-bottom: 25px; text-align: center; line-height: 1.4; }
     </style>
 </head>
 <body>
@@ -44,6 +23,12 @@
     <div class="card">
         <h2>REGISTRAR ADMINISTRADOR</h2>
         <p style="color: #666; font-size: 14px; margin-bottom: 20px;">Alta de perfiles jerárquicos.</p>
+        
+        <div id="avisoInhabilitado">
+            <strong style="display:block; font-size: 16px; margin-bottom: 8px;">🚧 Mantenimiento Programado</strong>
+            Por el momento no se pueden dar de alta nuevos administradores. Lamentamos el inconveniente. 
+            Estamos trabajando en la solución de problemas. Por favor, comuníquese a soporte para realizar su solicitud.
+        </div>
         
         <form id="formRegistroAdmin">
             <div class="form-group">
@@ -66,17 +51,16 @@
                 <label>ID Físico (Credencial)</label>
                 <input type="text" id="regFisID" placeholder="Ej. FC-100" required>
             </div>
-           <div class="form-group">
-    <label>Contraseña Oficial</label>
-    <div style="position: relative; display: flex; align-items: center;">
-        <input type="password" id="regPass" placeholder="Contraseña oficial">
-<button type="button" id="togglePass">VER</button>
-        
-    </div>
-</div>
+            <div class="form-group">
+                <label>Contraseña Oficial</label>
+                <div style="position: relative; display: flex; align-items: center;">
+                    <input type="password" id="regPass" placeholder="Contraseña oficial">
+                    <button type="button" id="togglePass">VER</button>
+                </div>
+            </div>
             <button type="submit" class="btn-primary">DAR DE ALTA ADMINISTRADOR</button>
         </form>
     </div>
-<script src="js/adminLogic.js"></script>
+    <script src="js/adminLogic.js"></script>
 </body>
 </html>
