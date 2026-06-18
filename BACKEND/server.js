@@ -108,34 +108,6 @@ app.post('/registro', (req, res) => {
         });
     });
 });
-app.post('/registro-admin', (req, res) => {
-    const { nombre, puesto, correo, pass } = req.body;
-
-    let prefijo = '';
-    if (puesto === 'Dueño') prefijo = 'D';
-    else if (puesto === 'Encargado') prefijo = 'E';
-    else if (puesto === 'Gerente') prefijo = 'G';
-
-    const generarID = () => {
-        const aleatorio = Math.floor(Math.random() * 900) + 100;
-        return `${prefijo}${aleatorio}`;
-    };
-
-    const intentarRegistrar = () => {
-        const nuevoID = generarID();
-        db.query("SELECT sysID FROM administradores WHERE sysID = ?", [nuevoID], (err, results) => {
-            if (err) return res.status(500).json({ error: "Error en BD" });
-            if (results.length > 0) return intentarRegistrar();
-
-            const query = "INSERT INTO administradores (sysID, nombre, puesto, correo, password) VALUES (?, ?, ?, ?, ?)";
-            db.query(query, [nuevoID, nombre, puesto, correo, pass], (err, result) => {
-                if (err) return res.status(500).json({ error: "Error al guardar" });
-                res.json({ success: true, sysID: nuevoID });
-            });
-        });
-    };
-    intentarRegistrar();
-});
 app.post('/login', (req, res) => {
     const { email, password } = req.body;
 
