@@ -267,13 +267,12 @@ document.addEventListener("click", (e) => {
     // ======================================================
     // 4. LÓGICA DE LOGIN ADMINISTRADOR (4 VALIDACIONES)
     // ======================================================
-    // Esta función ahora será para REGISTRAR al admin
 document.addEventListener("DOMContentLoaded", () => {
     const formAdmin = document.getElementById("formRegistroAdmin");
-    const btnVer = document.getElementById("btnVerRegAdmin");
+    const btnVer = document.getElementById("togglePass"); // ID corregido según tu HTML
     const regPass = document.getElementById("regPass");
 
-    // 1. Lógica ÚNICA para el botón VER/OCULTAR contraseña
+    // 1. Lógica para el botón VER/OCULTAR contraseña
     if (btnVer && regPass) {
         btnVer.addEventListener("click", () => {
             const isPassword = regPass.type === "password";
@@ -282,17 +281,15 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 2. Lógica ÚNICA para el registro
+    // 2. Lógica para registrar
     if (formAdmin) {
         formAdmin.addEventListener("submit", async (e) => {
             e.preventDefault();
-
-            // Recopilar datos (usando los IDs exactos de tu HTML)
+            
             const adminData = {
                 nombre: document.getElementById("regNombre").value.trim(),
                 correo: document.getElementById("regCorreo").value.trim(),
                 puesto: document.getElementById("regRol").value,
-                fisID: document.getElementById("regFisID").value.trim(),
                 pass: regPass.value.trim()
             };
 
@@ -304,16 +301,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
 
                 const result = await response.json();
-
                 if (result.success) {
-                    alert(`✅ REGISTRO EXITOSO\nID ASIGNADO: ${result.idAsignado}`);
+                    alert("✅ REGISTRO EXITOSO: " + result.idAsignado);
                     window.location.href = "../index.html";
                 } else {
-                    alert("❌ Error: " + (result.error || "No se pudo registrar"));
+                    alert("❌ Error: " + result.error);
                 }
             } catch (err) {
-                console.error("Error:", err);
-                alert("❌ Error de comunicación con el servidor.");
+                alert("❌ Fallo en el servidor. Verifica los logs de Azure.");
             }
         });
     }

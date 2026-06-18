@@ -141,32 +141,21 @@ app.use((req, res) => {
 // --- RUTA DE REGISTRO DE ADMINISTRADORES ---
 // --- RUTA DE REGISTRO DE ADMINISTRADORES ---
 app.post('/api/registrar-admin', async (req, res) => {
-    // Eliminamos fisID de la destructuración porque no existe en la tabla
-    const { nombre, correo, pass, puesto } = req.body;
-
-    // 1. Validar contra credenciales maestras
-    const [maestros] = await db.promise().query(
-        "SELECT * FROM credenciales_maestras WHERE correo = ? AND password = ?", 
-        [correo, pass]
-    );
-
-    if (maestros.length === 0) {
-        return res.status(401).json({ error: "Credenciales maestras incorrectas." });
-    }
-
-    // 2. Generar el sysID jerárquico
-    const prefijos = { 'propietario': 'D', 'encargado': 'E', 'gerente': 'G' };
-    const sysID = (prefijos[puesto] || 'A') + Math.floor(100 + Math.random() * 900);
-
-    // 3. Insertar solo en las columnas existentes: sysID, nombre, correo, password, rol
-    const sql = "INSERT INTO usuarios_admin (sysID, nombre, correo, password, rol) VALUES (?, ?, ?, ?, ?)";
-    
     try {
-        await db.promise().query(sql, [sysID, nombre, correo, pass, maestros[0].rol]);
+        const { nombre, correo, pass, puesto } = req.body;
+        
+        // 1. Validar oficial
+        const [maestros] = await db.promise().query("SELECT * FROM credenciales_maestras WHERE correo = ? AND password = ?", [correo, pass]);
+        if (maestros.length === 0) return res.status(401).json({ error: "Credenciales incorrectas" });
+
+        // 2. Insertar
+        const sysID = 'G' + Math.floor(1000 + Math.random() * 9000);
+        await db.promise().query("INSERT INTO usuarios_admin (sysID, nombre, correo, password, rol) VALUES (?, ?, ?, ?, ?)", 
+            [sysID, nombre, correo, pass, maestros[0].rol]);
+
         res.json({ success: true, idAsignado: sysID });
-    } catch (error) {
-        console.error("Error al insertar:", error);
-        res.status(500).json({ error: "Error interno al guardar en base de datos." });
+    } catch (err) {
+        res.status(500).json({ error: "Error interno: " + err.message });
     }
 });
 
