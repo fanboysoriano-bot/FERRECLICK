@@ -137,27 +137,6 @@ app.post('/login', (req, res) => {
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });
-// Ruta para registrar administrador con ID jerárquico
-// --- RUTA DE REGISTRO DE ADMINISTRADORES ---
-// --- RUTA DE REGISTRO DE ADMINISTRADORES ---
-app.post('/api/registrar-admin', async (req, res) => {
-    try {
-        const { nombre, correo, pass, puesto } = req.body;
-        
-        // 1. Validar oficial
-        const [maestros] = await db.promise().query("SELECT * FROM credenciales_maestras WHERE correo = ? AND password = ?", [correo, pass]);
-        if (maestros.length === 0) return res.status(401).json({ error: "Credenciales incorrectas" });
-
-        // 2. Insertar
-        const sysID = 'G' + Math.floor(1000 + Math.random() * 9000);
-        await db.promise().query("INSERT INTO usuarios_admin (sysID, nombre, correo, password, rol) VALUES (?, ?, ?, ?, ?)", 
-            [sysID, nombre, correo, pass, maestros[0].rol]);
-
-        res.json({ success: true, idAsignado: sysID });
-    } catch (err) {
-        res.status(500).json({ error: "Error interno: " + err.message });
-    }
-});
 
 const port = process.env.PORT || 8080;
 app.listen(port, () => {
