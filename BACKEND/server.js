@@ -72,35 +72,34 @@ app.get('/productos/:id', (req, res) => {
     });
 });
 
-// Ruta para registrar usuario
-// Ruta para registrar usuario
 // --- RUTA DE REGISTRO DE ADMINISTRADORES ---
 app.post('/api/registrar-admin', async (req, res) => {
     try {
         const { nombre, correo, pass, puesto } = req.body;
         
-        // 1. Validar que la persona que registra tenga permiso (existe en credenciales_maestras)
+        // 1. VALIDAR CONTRA LA TABLA CORRECTA: roles_maestros
+        // Buscamos si el correo y la contraseña coinciden con un registro oficial
         const [maestros] = await db.promise().query(
-            "SELECT * FROM credenciales_maestras WHERE correo = ? AND password = ?", 
+            "SELECT * FROM roles_maestros WHERE correo_oficial = ? AND password_oficial = ?", 
             [correo, pass]
         );
 
         if (maestros.length === 0) {
-            return res.status(401).json({ error: "Credenciales maestras inválidas." });
+            return res.status(401).json({ error: "Credenciales oficiales inválidas." });
         }
 
-        // 2. Generar el sysID (D=Dueño, E=Encargado, G=Gerente)
-        const prefijos = { 'propietario': 'D', 'encargado': 'E', 'gerente': 'G' };
+        // 2. Generar el sysID
+        const prefijos = { 'Dueño': 'D', 'Encargado': 'E', 'Gerente': 'G' };
         const sysID = (prefijos[puesto] || 'A') + Math.floor(1000 + Math.random() * 9000);
 
-        // 3. Insertar al nuevo admin en la tabla usuarios_admin
+        // 3. Insertar en usuarios_admin
         const sql = "INSERT INTO usuarios_admin (sysID, nombre, correo, password, rol) VALUES (?, ?, ?, ?, ?)";
-        await db.promise().query(sql, [sysID, nombre, correo, pass, maestros[0].rol]);
+        await db.promise().query(sql, [sysID, nombre, correo, pass, puesto]);
 
         res.json({ success: true, idAsignado: sysID });
     } catch (err) {
-        console.error("Error en registro admin:", err);
-        res.status(500).json({ error: "Error al guardar en base de datos: " + err.message });
+        console.error("Error SQL:", err);
+        res.status(500).json({ error: "Error en base de datos: " + err.message });
     }
 });
 
