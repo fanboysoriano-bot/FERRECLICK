@@ -116,14 +116,27 @@ if (formRegistro) {
     formRegistro.addEventListener("submit", async (e) => {
         e.preventDefault();
         
-        const datos = {
-            nombre: document.getElementById("nombre").value.trim(),
-            apellido_paterno: document.getElementById("apellidoPaterno").value.trim(),
-            apellido_materno: document.getElementById("apellidoMaterno").value.trim(),
-            email: document.getElementById("correo").value.trim(),
-            telefono: document.getElementById("telefono").value.trim(),
-            password: document.getElementById("password").value
-        };
+        // ... dentro de tu eventListener del formRegistro ...
+const datos = {
+    nombre: document.getElementById("nombre").value.trim(),
+    apellido_paterno: document.getElementById("apellidoPaterno").value.trim(),
+    apellido_materno: document.getElementById("apellidoMaterno").value.trim(),
+    email: document.getElementById("correo").value.trim(),
+    telefono: document.getElementById("telefono").value.trim(),
+    password: document.getElementById("password").value
+};
+
+// NUEVA VALIDACIÓN: Verificar campos obligatorios
+if (!datos.nombre || !datos.email || !datos.telefono || !datos.password) {
+    Swal.fire({
+        title: 'Campos Incompletos',
+        text: 'Por favor, llena todos los campos obligatorios antes de continuar.',
+        icon: 'warning',
+        confirmButtonColor: '#f3b333'
+    });
+    return; // Detiene la ejecución aquí
+}
+// ... continúa con el fetch ...
 
         console.log("Enviando datos al servidor:", datos);
 
