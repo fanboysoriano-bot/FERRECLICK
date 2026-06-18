@@ -74,20 +74,23 @@ app.get('/productos/:id', (req, res) => {
 
 // Ruta para registrar usuario
 app.post('/registro', (req, res) => {
-    // ESTO ES LO MÁS IMPORTANTE AHORA
-    console.log("--- LOG DE DATOS RECIBIDOS ---");
-    console.log(JSON.stringify(req.body, null, 2)); 
-    
+    // 1. Extraemos los datos
     const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
 
-    // Temporalmente quitamos el "return res.status(400)" para ver si llega a la BD
-    // Esto nos confirmará si el problema es la validación o la consulta SQL
+    // 2. Validación: Si los campos clave llegan como undefined, los forzamos a null o un string vacío
+    // Esto asegura que el servidor no falle al intentar guardar
+    const nombreLimpio = nombre || "Sin nombre";
+    const apPatLimpio = apellido_paterno || "N/A"; 
+    const apMatLimpio = apellido_materno || null; 
+
+    console.log("📥 Datos procesados para insertar:", { nombreLimpio, apPatLimpio, apMatLimpio, email });
+
     const query = `INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)`;
     
-    db.query(query, [nombre, apellido_paterno, apellido_materno, email, telefono, password], (err, result) => {
+    db.query(query, [nombreLimpio, apPatLimpio, apMatLimpio, email, telefono, password], (err, result) => {
         if (err) {
-            console.error("ERROR:", err);
-            return res.status(500).json({ error: err.message });
+            console.error("❌ ERROR CRÍTICO SQL:", err);
+            return res.status(500).json({ error: "Fallo BD: " + err.message });
         }
         res.status(201).json({ mensaje: 'Registro exitoso' });
     });
