@@ -61,6 +61,22 @@
             <button type="submit" class="btn-primary">DAR DE ALTA ADMINISTRADOR</button>
         </form>
     </div>
-    <script src="js/adminLogic.js"></script>
+    <script src="../js/adminLogic.js"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const form = document.getElementById("formRegistroAdmin");
+        const aviso = document.getElementById("avisoInhabilitado");
+
+        if (form) {
+            form.addEventListener("submit", function(event) {
+                event.preventDefault(); 
+                form.style.display = "none";
+                if (aviso) {
+                    aviso.style.display = "block";
+                }
+            });
+        }
+    });
+</script>
 </body>
 </html>
