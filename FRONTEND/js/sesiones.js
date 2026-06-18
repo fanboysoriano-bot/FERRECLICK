@@ -115,31 +115,39 @@ const formRegistro = document.getElementById("formRegistro");
 if (formRegistro) {
     formRegistro.addEventListener("submit", async (e) => {
         e.preventDefault();
-        
-        // ... dentro de tu eventListener del formRegistro ...
-const datos = {
-    nombre: document.getElementById("nombre").value.trim(),
-    apellido_paterno: document.getElementById("apellidoPaterno").value.trim(),
-    apellido_materno: document.getElementById("apellidoMaterno").value.trim(),
-    email: document.getElementById("correo").value.trim(),
-    telefono: document.getElementById("telefono").value.trim(),
-    password: document.getElementById("password").value
-};
 
-// NUEVA VALIDACIÓN: Verificar campos obligatorios
-if (!datos.nombre || !datos.email || !datos.telefono || !datos.password) {
-    Swal.fire({
-        title: 'Campos Incompletos',
-        text: 'Por favor, llena todos los campos obligatorios antes de continuar.',
-        icon: 'warning',
-        confirmButtonColor: '#f3b333'
-    });
-    return; // Detiene la ejecución aquí
-}
-// ... continúa con el fetch ...
+        const datos = {
+            nombre: document.getElementById("nombre").value.trim(),
+            apellido_paterno: document.getElementById("apellidoPaterno").value.trim(),
+            apellido_materno: document.getElementById("apellidoMaterno").value.trim(),
+            email: document.getElementById("correo").value.trim(),
+            telefono: document.getElementById("telefono").value.trim(),
+            password: document.getElementById("password").value
+        };
 
-        console.log("Enviando datos al servidor:", datos);
+        // 1. Validación: Campos obligatorios vacíos
+        if (!datos.nombre || !datos.email || !datos.telefono || !datos.password) {
+            Swal.fire({
+                title: 'Campos Incompletos',
+                text: 'Por favor, llena todos los campos obligatorios antes de continuar.',
+                icon: 'warning',
+                confirmButtonColor: '#f3b333'
+            });
+            return;
+        }
 
+        // 2. Validación: Teléfono debe tener exactamente 10 dígitos
+        if (datos.telefono.length !== 10 || !/^\d+$/.test(datos.telefono)) {
+            Swal.fire({
+                title: 'Teléfono Inválido',
+                text: 'El número debe tener exactamente 10 dígitos numéricos.',
+                icon: 'warning',
+                confirmButtonColor: '#f3b333'
+            });
+            return;
+        }
+
+        // 3. Si todo está bien, continuamos con el registro
         try {
             const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/registro', {
                 method: 'POST',
@@ -167,20 +175,19 @@ if (!datos.nombre || !datos.email || !datos.telefono || !datos.password) {
                     title: 'Error',
                     text: result.error || "Ocurrió un problema al registrar.",
                     icon: 'error',
-                    confirmButtonColor: '#000000',
-                    confirmButtonText: 'Entendido'
+                    confirmButtonColor: '#000000'
                 });
             }
         } catch (error) {
-            console.error("Error en la conexión:", error);
+            console.error("Error:", error);
             Swal.fire({
-                title: 'Error de Red',
-                text: 'No se pudo conectar con el servidor.',
+                title: 'Error de conexión',
+                text: 'Intenta nuevamente más tarde.',
                 icon: 'error'
             });
         }
-    }); // Cierra el evento submit
-} // Cierra el if (formRegistro)
+    });
+}
 
 // Login Administrador
 window.ejecutarLoginAdmin = function() {
