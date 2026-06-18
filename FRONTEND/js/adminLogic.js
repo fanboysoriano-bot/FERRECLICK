@@ -1,4 +1,3 @@
-// adminLogic.js - Lógica exclusiva para administradores
 document.addEventListener("DOMContentLoaded", () => {
     const formAdmin = document.getElementById("formRegistroAdmin");
     
@@ -6,10 +5,8 @@ document.addEventListener("DOMContentLoaded", () => {
         formAdmin.addEventListener("submit", async (e) => {
             e.preventDefault();
             
-            const adminData = {
-                nombre: document.getElementById("regNombre").value.trim(),
+            const credenciales = {
                 correo: document.getElementById("regCorreo").value.trim(),
-                puesto: document.getElementById("regRol").value,
                 pass: document.getElementById("regPass").value.trim()
             };
 
@@ -17,18 +14,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 const response = await fetch('/api/registrar-admin', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(adminData)
+                    body: JSON.stringify(credenciales)
                 });
 
                 const result = await response.json();
                 if (result.success) {
-                    alert("✅ REGISTRO EXITOSO: " + result.idAsignado);
-                    window.location.href = "../index.html";
+                    alert("✅ Acceso concedido como: " + result.rol);
+                    // Aquí podrías guardar el rol en localStorage si lo necesitas
+                    window.location.href = "../dashboard_admin.html"; // O a donde deban ir
                 } else {
                     alert("❌ Error: " + result.error);
                 }
             } catch (err) {
-                alert("❌ Fallo en la comunicación con el servidor.");
+                alert("❌ Fallo en la comunicación.");
             }
         });
     }

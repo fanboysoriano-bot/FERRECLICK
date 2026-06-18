@@ -77,32 +77,30 @@ app.post('/api/registrar-admin', async (req, res) => {
     try {
         const { nombre, correo, pass, puesto } = req.body;
         
-        // 1. VALIDAR CONTRA LA TABLA CORRECTA: roles_maestros
-        // Buscamos si el correo y la contraseña coinciden con un registro oficial
+        // 1. VALIDAR: ¿El correo y contraseña ingresados existen en roles_maestros?
         const [maestros] = await db.promise().query(
             "SELECT * FROM roles_maestros WHERE correo_oficial = ? AND password_oficial = ?", 
             [correo, pass]
         );
 
         if (maestros.length === 0) {
-            return res.status(401).json({ error: "Credenciales oficiales inválidas." });
+            return res.status(401).json({ error: "Credenciales maestras inválidas." });
         }
 
-        // 2. Generar el sysID
+        // 2. GENERAR sysID: Basado en el puesto (Dueño=D, Encargado=E, Gerente=G)
         const prefijos = { 'Dueño': 'D', 'Encargado': 'E', 'Gerente': 'G' };
         const sysID = (prefijos[puesto] || 'A') + Math.floor(1000 + Math.random() * 9000);
 
-        // 3. Insertar en usuarios_admin
+        // 3. GUARDAR en usuarios_admin
         const sql = "INSERT INTO usuarios_admin (sysID, nombre, correo, password, rol) VALUES (?, ?, ?, ?, ?)";
         await db.promise().query(sql, [sysID, nombre, correo, pass, puesto]);
 
         res.json({ success: true, idAsignado: sysID });
     } catch (err) {
         console.error("Error SQL:", err);
-        res.status(500).json({ error: "Error en base de datos: " + err.message });
+        res.status(500).json({ error: "Error al guardar en base de datos: " + err.message });
     }
 });
-
 app.post('/login', (req, res) => {
     const { email, password } = req.body;
 
