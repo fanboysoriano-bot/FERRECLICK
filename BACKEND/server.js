@@ -137,6 +137,39 @@ app.post('/login', (req, res) => {
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });
+// Ruta para registrar administrador con ID jerárquico
+app.post('/registro-admin', async (req, res) => {
+    const { nombre, correo, password, puesto } = req.body;
+    
+    // Diccionario de prefijos
+    const prefijos = { 'Dueño': 'D', 'Encargado': 'E', 'Gerente': 'G' };
+    const prefijo = prefijos[puesto] || 'A';
+
+    // Función recursiva para asegurar que el ID no existe en la base de datos
+    const generarIDUnico = async () => {
+        const aleatorio = Math.floor(Math.random() * 900) + 100;
+        const nuevoID = `${prefijo}${aleatorio}`;
+        
+        // Usamos una promesa para consultar la BD
+        const [rows] = await db.promise().query("SELECT sysID FROM usuarios_admin WHERE sysID = ?", [nuevoID]);
+        
+        if (rows.length > 0) return generarIDUnico(); // Si existe, intenta otra vez
+        return nuevoID;
+    };
+
+    try {
+        const idGenerado = await generarIDUnico();
+        
+        // Insertamos en la tabla usuarios_admin
+        const query = "INSERT INTO usuarios_admin (sysID, nombre, correo, password, rol) VALUES (?, ?, ?, ?, ?)";
+        await db.promise().query(query, [idGenerado, nombre, correo, password, puesto]);
+        
+        res.json({ success: true, sysID: idGenerado });
+    } catch (err) {
+        console.error("Error al registrar admin:", err);
+        res.status(500).json({ error: "Error al registrar en la base de datos" });
+    }
+});
 
 const port = process.env.PORT || 8080;
 app.listen(port, () => {
