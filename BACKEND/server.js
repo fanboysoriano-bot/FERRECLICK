@@ -73,26 +73,41 @@ app.get('/productos/:id', (req, res) => {
 });
 
 // Ruta para registrar usuario
+// Ruta para registrar usuario
 app.post('/registro', (req, res) => {
     // 1. Extraemos los datos
     const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
 
-    // 2. Validación: Si los campos clave llegan como undefined, los forzamos a null o un string vacío
-    // Esto asegura que el servidor no falle al intentar guardar
+    // 2. Limpieza de datos (tu lógica actual)
     const nombreLimpio = nombre || "Sin nombre";
     const apPatLimpio = apellido_paterno || "N/A"; 
     const apMatLimpio = apellido_materno || null; 
 
-    console.log("📥 Datos procesados para insertar:", { nombreLimpio, apPatLimpio, apMatLimpio, email });
-
-    const query = `INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)`;
+    // 3. Verificación de duplicados (Nuevo)
+    const checkQuery = 'SELECT email, telefono FROM usuarios WHERE email = ? OR telefono = ?';
     
-    db.query(query, [nombreLimpio, apPatLimpio, apMatLimpio, email, telefono, password], (err, result) => {
+    db.query(checkQuery, [email, telefono], (err, results) => {
         if (err) {
-            console.error("❌ ERROR CRÍTICO SQL:", err);
-            return res.status(500).json({ error: "Fallo BD: " + err.message });
+            console.error("❌ ERROR AL VERIFICAR DUPLICADOS:", err);
+            return res.status(500).json({ error: "Error en la verificación de datos" });
         }
-        res.status(201).json({ mensaje: 'Registro exitoso' });
+
+        if (results.length > 0) {
+            // Si el resultado es mayor a 0, ya existe alguien con ese correo o teléfono
+            return res.status(400).json({ error: "El correo o teléfono ya se encuentran registrados." });
+        }
+
+        // 4. Si no hubo duplicados, procedemos con el INSERT original
+        console.log("📥 Datos procesados para insertar:", { nombreLimpio, apPatLimpio, apMatLimpio, email });
+        const query = `INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)`;
+        
+        db.query(query, [nombreLimpio, apPatLimpio, apMatLimpio, email, telefono, password], (err, result) => {
+            if (err) {
+                console.error("❌ ERROR CRÍTICO SQL:", err);
+                return res.status(500).json({ error: "Fallo BD: " + err.message });
+            }
+            res.status(201).json({ mensaje: 'Registro exitoso' });
+        });
     });
 });
 app.post('/login', (req, res) => {
