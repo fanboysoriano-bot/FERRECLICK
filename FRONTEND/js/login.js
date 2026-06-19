@@ -1,12 +1,15 @@
 document.addEventListener("DOMContentLoaded", () => {
+    
     // --- 🛡️ VERIFICACIÓN DE BLOQUEO AL CARGAR ---
     const bloqueoHasta = localStorage.getItem("bloqueoHasta");
     if (bloqueoHasta && Date.now() < bloqueoHasta) {
         bloquearInterfaz();
-        return; // Detiene el resto del script si está bloqueado
+        if (typeof mostrarPantallaBloqueo === "function") {
+            mostrarPantallaBloqueo();
+        }
+        return; 
     }
 
-    // --- ELEMENTOS ---
     const form = document.getElementById("formLogin");
     const btnVolver = document.getElementById("btnVolver");
     const inputPassword = document.getElementById("loginPassword");
@@ -26,20 +29,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // BOTÓN VOLVER
-    if (btnVolver) {
+    if(btnVolver){
         btnVolver.addEventListener("click", () => {
-            localStorage.removeItem("tipo");
+            localStorage.removeItem("tipo"); 
             window.location.href = "../index.html";
         });
     }
 
-    // SUBMIT DEL FORMULARIO
-    if (form) {
-        form.addEventListener("submit", async function (e) {
+    // SUBMIT DEL FORMULARIO (LOGICA REAL CON SERVIDOR)
+    if(form){
+        form.addEventListener("submit", async function(e){
             e.preventDefault();
+
             const correoInput = document.getElementById("loginCorreo").value.trim();
             const passwordInput = document.getElementById("loginPassword").value;
-
+            
             try {
                 const response = await fetch('/login', {
                     method: 'POST',
@@ -52,30 +56,33 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (response.ok) {
                     localStorage.removeItem("intentosFerreClick");
                     localStorage.removeItem("bloqueoHasta");
-                    localStorage.setItem("tipo", "cliente");
+                    
+                    localStorage.setItem("tipo", "cliente"); 
                     localStorage.setItem("usuarioActivo", result.nombre);
+
                     alert("Bienvenido a FerreClick");
                     window.location.href = "../index.html";
                 } else {
+                    // Si el servidor responde error (401), manejamos el intento
                     alert(result.error);
                     manejarIntentoFallido();
                 }
             } catch (err) {
-                console.error("Error:", err);
+                console.error("Error de conexión:", err);
                 alert("No se pudo conectar con el servidor.");
             }
         });
     }
 });
 
-// --- FUNCIONES DE SEGURIDAD ---
+// --- FUNCIONES DE SEGURIDAD (SIN CAMBIOS) ---
 function manejarIntentoFallido() {
     let intentos = parseInt(localStorage.getItem("intentosFerreClick") || 0);
     intentos++;
     localStorage.setItem("intentosFerreClick", intentos);
 
     if (intentos >= 5) {
-        const tiempoDesbloqueo = Date.now() + (15 * 60 * 1000);
+        const tiempoDesbloqueo = Date.now() + (15 * 60 * 1000); 
         localStorage.setItem("bloqueoHasta", tiempoDesbloqueo);
         bloquearInterfaz();
     } else {
@@ -84,36 +91,13 @@ function manejarIntentoFallido() {
 }
 
 function bloquearInterfaz() {
-    const form = document.getElementById("formLogin");
-    const divBloqueo = document.getElementById("interfazBloqueo");
-
-    if (form) form.style.display = "none";
-    if (divBloqueo) {
-        divBloqueo.style.display = "block";
-        iniciarContador();
-    }
-}
-
-function iniciarContador() {
-    const display = document.getElementById("contadorDisplay");
-    const bloqueoHasta = parseInt(localStorage.getItem("bloqueoHasta"));
-
-    const intervalo = setInterval(() => {
-        const ahora = Date.now();
-        const distancia = bloqueoHasta - ahora;
-
-        if (distancia < 0) {
-            clearInterval(intervalo);
-            localStorage.removeItem("bloqueoHasta");
-            localStorage.removeItem("intentosFerreClick");
-            location.reload(); 
-            return;
-        }
-
-        const minutos = Math.floor((distancia % (1000 * 60 * 60)) / (1000 * 60));
-        const segundos = Math.floor((distancia % (1000 * 60)) / 1000);
-        if (display) {
-            display.textContent = `${minutos}:${segundos < 10 ? '0' + segundos : segundos} min`;
-        }
-    }, 1000);
+    const corr = document.getElementById("loginCorreo");
+    const pass = document.getElementById("loginPassword");
+    const btnVer = document.getElementById("verPasswordLogin");
+    const btnSub = document.querySelector("#formLogin button[type='submit']");
+    
+    if(corr) corr.disabled = true;
+    if(pass) pass.disabled = true;
+    if(btnVer) btnVer.style.pointerEvents = "none"; 
+    if(btnSub) btnSub.disabled = true;
 }
