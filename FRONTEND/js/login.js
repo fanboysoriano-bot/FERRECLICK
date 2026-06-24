@@ -123,9 +123,9 @@ async function ejecutarLoginAdmin() {
 
         const result = await response.json();
 
-        if (response.ok) {
-            localStorage.setItem("usuario", JSON.stringify({ nombre: result.nombre }));
-            localStorage.setItem("tipoSesion", "admin");
+        if (response.ok) {    
+localStorage.setItem("usuarioActivo", result.nombre);
+localStorage.setItem("tipoSesion", "cliente");
             alert("Bienvenido, Administrador");
             window.location.href = "admin_dashboard.html"; // Asegúrate de que esta ruta sea la correcta
         } else {

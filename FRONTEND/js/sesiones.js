@@ -53,14 +53,13 @@ function cerrarConfirmacionSalida() {
 document.addEventListener("DOMContentLoaded", () => {
     // --- RENDERIZADO DE INTERFAZ ---
     const contenedor = document.getElementById("userActions");
-    const usuarioRaw = localStorage.getItem("usuario");
-    const tipoSesion = localStorage.getItem("tipoSesion");
+const usuarioNombre = localStorage.getItem("usuarioActivo"); 
+const tipoSesion = localStorage.getItem("tipoSesion");
 
-    if (contenedor) {
-        if (usuarioRaw) {
-            const user = JSON.parse(usuarioRaw);
-            const inicial = (user.nombre || "U").charAt(0).toUpperCase();
-            
+if (contenedor) {
+    if (usuarioNombre) { 
+        const inicial = usuarioNombre.charAt(0).toUpperCase();
+   
             const htmlCarrito = (tipoSesion === 'admin') ? '' : `
                 <button onclick="window.location.href='usuario/carrito.html'" 
                         style="background:#f3b333; border:none; padding:10px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:5px; font-weight:bold;">
