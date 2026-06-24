@@ -109,30 +109,27 @@ app.post('/registro', (req, res) => {
     });
 });
 
-app.post('/login', (req, res) => {
+app.post('/login', async (req, res) => {
     const { email, password } = req.body;
 
-    // Buscamos al usuario por correo
-    const query = 'SELECT * FROM usuarios WHERE email = ? AND password = ?';
+    try {
+        // La consulta debe buscar exactamente en tu tabla 'usuarios'
+        const [rows] = await db.execute(
+            'SELECT nombre FROM usuarios WHERE email = ? AND password = ?', 
+            [email, password]
+        );
 
-    db.query(query, [email, password], (err, results) => {
-        if (err) {
-            console.error("Error al loguear:", err);
-            return res.status(500).json({ error: 'Error en el servidor' });
-        }
-
-        if (results.length > 0) {
-            // Login exitoso
-            const usuario = results[0];
-            res.status(200).json({ 
-                mensaje: 'Login exitoso', 
-                nombre: usuario.nombre 
-            });
+        if (rows.length > 0) {
+            // El usuario existe, devolvemos el nombre para guardarlo en localStorage
+            res.json({ success: true, nombre: rows[0].nombre });
         } else {
             // Credenciales incorrectas
-            res.status(401).json({ error: 'Correo o contraseña incorrectos' });
+            res.status(401).json({ error: "Correo o contraseña incorrectos." });
         }
-    });
+    } catch (err) {
+        console.error("Error en DB:", err);
+        res.status(500).json({ error: "Error interno del servidor." });
+    }
 });
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
