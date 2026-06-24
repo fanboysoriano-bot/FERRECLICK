@@ -13,16 +13,6 @@ function cerrarModalLogin() {
     if (modal) modal.style.display = 'none';
 }
 
-function abrirModalRegistro() {
-    const modal = document.getElementById('modalRol');
-    if (modal) modal.style.display = 'flex';
-    else window.location.href = window.location.pathname.includes('/usuario/') ? 'pre_login.html' : 'usuario/pre_login.html';
-}
-
-function cerrarModalRegistro() {
-    const modal = document.getElementById('modalRol');
-    if (modal) modal.style.display = 'none';
-}
 
 function togglePanel() {
     const panel = document.getElementById("panelUsuario");
