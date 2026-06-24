@@ -13,6 +13,17 @@ function cerrarModalLogin() {
     if (modal) modal.style.display = 'none';
 }
 
+function abrirModalRegistro() {
+    // Si ya tienes el botón en el HTML haciendo la redirección directa,
+    // esta función ya no debería hacer NADA.
+    console.log("Acceso directo a registro de cliente");
+    window.location.href = 'usuario/registro.html';
+}
+
+function cerrarModalRegistro() {
+    const modal = document.getElementById('modalRol');
+    if (modal) modal.style.display = 'none';
+}
 
 function togglePanel() {
     const panel = document.getElementById("panelUsuario");
@@ -83,9 +94,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>`;
         } else {
             contenedor.innerHTML = `
-                <button class="btn-login" onclick="abrirModalLogin()">Iniciar Sesión</button>
-                <button class="btn-register" onclick="abrirModalRegistro()">Registrarse</button>
-            `;
+    <button class="btn-login" onclick="abrirModalLogin()">Iniciar Sesión</button>
+    <button class="btn-register" onclick="window.location.href='usuario/registro.html'">Registrarse</button>
+`;
         }
     }
 
