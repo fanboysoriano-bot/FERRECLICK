@@ -109,27 +109,27 @@ app.post('/registro', (req, res) => {
     });
 });
 
-app.post('/login', async (req, res) => {
+app.post('/login', (req, res) => {
     const { email, password } = req.body;
+    
+    // Log para ver en el Log Stream si llegan los datos
+    console.log("Intento de login recibido para:", email);
 
-    try {
-        // La consulta debe buscar exactamente en tu tabla 'usuarios'
-        const [rows] = await db.execute(
-            'SELECT nombre FROM usuarios WHERE email = ? AND password = ?', 
-            [email, password]
-        );
+    const query = 'SELECT * FROM usuarios WHERE email = ? AND password = ?';
 
-        if (rows.length > 0) {
-            // El usuario existe, devolvemos el nombre para guardarlo en localStorage
-            res.json({ success: true, nombre: rows[0].nombre });
-        } else {
-            // Credenciales incorrectas
-            res.status(401).json({ error: "Correo o contraseña incorrectos." });
+    db.query(query, [email, password], (err, results) => {
+        if (err) {
+            // AQUÍ ESTÁ LA CLAVE: Enviamos el error real al Log Stream
+            console.error("DETALLE DEL ERROR SQL:", err); 
+            return res.status(500).json({ error: 'Error en BD: ' + err.message });
         }
-    } catch (err) {
-        console.error("Error en DB:", err);
-        res.status(500).json({ error: "Error interno del servidor." });
-    }
+
+        if (results.length > 0) {
+            res.status(200).json({ mensaje: 'Login exitoso', nombre: results[0].nombre });
+        } else {
+            res.status(401).json({ error: 'Credenciales incorrectas' });
+        }
+    });
 });
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
