@@ -101,3 +101,38 @@ function bloquearInterfaz() {
     if(btnVer) btnVer.style.pointerEvents = "none"; 
     if(btnSub) btnSub.disabled = true;
 }
+// ======================================================
+// LÓGICA ESPECÍFICA LOGIN ADMINISTRADOR
+// ======================================================
+async function ejecutarLoginAdmin() {
+    const correo = document.getElementById("logCorreo").value.trim();
+    const fisID = document.getElementById("logFisicoID").value.trim();
+    const pass = document.getElementById("logPass").value;
+
+    if (!correo || !fisID || !pass) {
+        alert("Por favor, llena todos los campos.");
+        return;
+    }
+
+    try {
+        const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/login_admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ correo, fisID, pass }) 
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            localStorage.setItem("usuario", JSON.stringify({ nombre: result.nombre }));
+            localStorage.setItem("tipoSesion", "admin");
+            alert("Bienvenido, Administrador");
+            window.location.href = "admin_dashboard.html"; // Asegúrate de que esta ruta sea la correcta
+        } else {
+            alert(result.error || "Credenciales incorrectas");
+        }
+    } catch (error) {
+        console.error("Error:", error);
+        alert("No se pudo conectar con el servidor.");
+    }
+}
