@@ -248,29 +248,5 @@
         }
     }
 </script>
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-    const usuario = localStorage.getItem("usuarioActivo");
-    const contenedor = document.getElementById("userActions");
-
-    if (usuario) {
-        // El usuario está logueado, mostramos su nombre y el botón de carrito
-        contenedor.innerHTML = `
-            <span>Hola, ${usuario}</span>
-            <button onclick="window.location.href='carrito.html'">🛒 Carrito</button>
-            <button onclick="confirmarSalida()">Salir</button>
-        `;
-    } else {
-        // No hay usuario, mostramos el botón de login
-        contenedor.innerHTML = `
-            <button onclick="window.location.href='login.html'">Iniciar Sesión</button>
-        `;
-    }
-});
-
-function confirmarSalida() {
-    document.getElementById("modalRF04").style.display = "flex";
-}
-</script>
 </body>
 </html>
