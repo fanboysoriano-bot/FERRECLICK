@@ -4,18 +4,39 @@
     <meta charset="UTF-8">
     <title>FerreClick - Registro Administrativo (RF-02)</title>
     <style>
-        body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background-color: #f5f6f8; min-height: 100vh; display: flex; flex-direction: column; }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f5f6f8;
+            overflow-y: auto; /* Scroll habilitado */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
         .header { background-color: #1f1f1f; color: white; padding: 15px 30px; display: flex; align-items: center; }
         .logo { font-size: 22px; font-weight: bold; }
-        .card { background: white; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); padding: 30px; margin: 30px auto; width: 90%; max-width: 500px; }
-        h2 { margin: 0 0 10px 0; font-size: 24px; color: #000; border-bottom: 3px solid #f4b400; padding-bottom: 10px; text-transform: uppercase; }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin: 30px auto;
+            width: 90%;
+            max-width: 500px;
+        }
+        h2 { 
+            margin: 0 0 10px 0; font-size: 24px; color: #000;
+            border-bottom: 3px solid #f4b400; padding-bottom: 10px; text-transform: uppercase;
+        }
         .form-group { margin-bottom: 15px; text-align: left; }
         .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; text-transform: uppercase; }
-        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; box-sizing: border-box; }
-        .btn-primary { background-color: #f4b400; color: black; border: none; padding: 15px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; text-transform: uppercase; font-size: 16px; }
-        
-        /* AVISO: oculto por defecto */
-        #avisoInhabilitado { display: none; background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 20px; border-radius: 8px; margin-bottom: 25px; text-align: center; line-height: 1.4; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; box-sizing: border-box;
+        }
+        .btn-primary {
+            background-color: #f4b400; color: black; border: none; padding: 15px; border-radius: 6px;
+            cursor: pointer; font-weight: bold; width: 100%; text-transform: uppercase; font-size: 16px;
+        }
     </style>
 </head>
 <body>
@@ -24,27 +45,9 @@
         <h2>REGISTRAR ADMINISTRADOR</h2>
         <p style="color: #666; font-size: 14px; margin-bottom: 20px;">Alta de perfiles jerárquicos.</p>
         
-        <div id="avisoInhabilitado" style="display: none; background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 25px; border-radius: 8px; margin-bottom: 25px; text-align: center; line-height: 1.6;">
-    <strong style="display:block; font-size: 18px; margin-bottom: 10px;">🚧 Mantenimiento Programado</strong>
-    Por el momento no se pueden dar de alta nuevos administradores. Lamentamos el inconveniente. 
-    Estamos trabajando en la solución de problemas.
-    <strong style="display:block; font-size: 18px; margin-bottom: 10px;">¿Necesitas una Alta Urgente?</strong>
-    Comunicate con soporte para realizarar tu solicitud de ALTA ADMINISTRADOR 
-    <br><br>
-    <div style="border-top: 1px solid #ffeeba; padding-top: 15px; font-size: 14px;">
-        ¿Necesita atención urgente?<br>
-        📞 <strong>Soporte Técnico:</strong> 800-FERRE-CLICK (55-64-72-14-89)<br>
-        📧 <a href="mailto:soporte@ferreclick.com" style="color: #856404; text-decoration: underline;">soporte@ferreclick.com</a>
-        <br><br>
-        <a href="../index.html" style="display: inline-block; background-color: #333; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; margin-top: 10px;">
-            ⬅ VOLVER AL INICIO
-        </a>
-    </div>
-</div>
-
         <form id="formRegistroAdmin">
             <div class="form-group">
-                <label>Nombre Completo</label>
+                <label>Nombre Completo(NOMBRE | APELLIDO PATERNO | APELLIDO MATERNO)</label>
                 <input type="text" id="regNombre" placeholder="Nombre del administrador" required>
             </div>
             <div class="form-group">
@@ -63,32 +66,20 @@
                 <label>ID Físico (Credencial)</label>
                 <input type="text" id="regFisID" placeholder="Ej. FC-100" required>
             </div>
-            <div class="form-group">
-                <label>Contraseña Oficial</label>
-                <div style="position: relative; display: flex; align-items: center;">
-                    <input type="password" id="regPass" placeholder="Contraseña oficial">
-                    <button type="button" id="togglePass">VER</button>
-                </div>
-            </div>
+           <div class="form-group">
+    <label>Contraseña Oficial</label>
+    <div style="position: relative; display: flex; align-items: center;">
+        <input type="password" id="regPass" placeholder="********" required style="padding-right: 60px;">
+        <button type="button" id="btnVerRegAdmin" 
+            style="position: absolute; right: 5px; background: #f4b400; border: none; padding: 5px 10px; 
+            border-radius: 5px; font-size: 11px; font-weight: bold; cursor: pointer; text-transform: uppercase;">
+            Ver
+        </button>
+    </div>
+</div>
             <button type="submit" class="btn-primary">DAR DE ALTA ADMINISTRADOR</button>
         </form>
     </div>
-    <script src="../js/adminLogic.js"></script>
-    <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const form = document.getElementById("formRegistroAdmin");
-        const aviso = document.getElementById("avisoInhabilitado");
-
-        if (form) {
-            form.addEventListener("submit", function(event) {
-                event.preventDefault(); 
-                form.style.display = "none";
-                if (aviso) {
-                    aviso.style.display = "block";
-                }
-            });
-        }
-    });
-</script>
+    <script src="../js/sesiones.js"></script>
 </body>
 </html>

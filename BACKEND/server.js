@@ -72,39 +72,27 @@ app.get('/productos/:id', (req, res) => {
     });
 });
 
-// Ruta para registrar usuario
-// Ruta para registrar usuario
-app.post('/registro', (req, res) => {
-    const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
+// Ruta para registrar administrador con validación de roles_maestros
+app.post('/registro-admin', (req, res) => {
+    const { nombre, puesto, correo, pass, fisID } = req.body;
 
-    const nombreLimpio = nombre || "Sin nombre";
-    const apPatLimpio = apellido_paterno || "N/A"; 
-    const apMatLimpio = apellido_materno || null; 
-
-    // Buscamos si existe alguno de los dos
-    const checkQuery = 'SELECT email, telefono FROM usuarios WHERE email = ? OR telefono = ?';
+    // 1. Validar contra roles_maestros
+    const sqlValidacion = `SELECT * FROM roles_maestros WHERE puesto = ? AND correo_oficial = ? AND password_oficial = ?`;
     
-    db.query(checkQuery, [email, telefono], (err, results) => {
-        if (err) return res.status(500).json({ error: "Error en BD" });
+    db.query(sqlValidacion, [puesto, correo, pass], (err, results) => {
+        if (err) return res.status(500).json({ error: "Error de servidor" });
 
-        if (results.length > 0) {
-            // Evaluamos cuál está duplicado
-            const existeEmail = results.some(u => u.email === email);
-            const existeTelefono = results.some(u => u.telefono === telefono);
-
-            let mensaje = "El ";
-            if (existeEmail && existeTelefono) mensaje += "correo y el teléfono ya están registrados.";
-            else if (existeEmail) mensaje += "correo ya se encuentra registrado.";
-            else mensaje += "teléfono ya se encuentra registrado.";
-
-            return res.status(400).json({ error: mensaje });
+        if (results.length === 0) {
+            return res.status(401).json({ error: "Credenciales de rol no válidas." });
         }
 
-        // Si no hay duplicados, procedemos al INSERT
-        const query = `INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)`;
-        db.query(query, [nombreLimpio, apPatLimpio, apMatLimpio, email, telefono, password], (err, result) => {
-            if (err) return res.status(500).json({ error: "Fallo BD" });
-            res.status(201).json({ mensaje: 'Registro exitoso' });
+        // 2. Si es válido, insertar en usuarios_admin
+        const sysID = "G" + Math.floor(100 + Math.random() * 900); // Genera ID de sistema
+        const sqlRegistro = `INSERT INTO usuarios_admin (sysID, nombre, correo, password, rol, fisID) VALUES (?, ?, ?, ?, ?, ?)`;
+
+        db.query(sqlRegistro, [sysID, nombre, correo, pass, puesto, fisID], (err, result) => {
+            if (err) return res.status(500).json({ error: "No se pudo completar el registro" });
+            res.status(201).json({ success: true, sysID: sysID });
         });
     });
 });
