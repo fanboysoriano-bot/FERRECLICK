@@ -51,15 +51,15 @@ function cerrarConfirmacionSalida() {
 // 2. LÓGICA DE INICIO, RENDERIZADO Y EVENTOS (UNIFICADO)
 // ======================================================
 document.addEventListener("DOMContentLoaded", () => {
-    // --- RENDERIZADO DE INTERFAZ ---
     const contenedor = document.getElementById("userActions");
-const usuarioNombre = localStorage.getItem("usuarioActivo"); 
-const tipoSesion = localStorage.getItem("tipoSesion");
+    const usuarioNombre = localStorage.getItem("usuarioActivo");
+    const tipoSesion = localStorage.getItem("tipoSesion");
 
-if (contenedor) {
-    if (usuarioNombre) { 
-        const inicial = usuarioNombre.charAt(0).toUpperCase();
-   
+    if (contenedor) {
+        if (usuarioNombre) {
+            // USUARIO LOGUEADO
+            const inicial = usuarioNombre.charAt(0).toUpperCase();
+            
             const htmlCarrito = (tipoSesion === 'admin') ? '' : `
                 <button onclick="window.location.href='usuario/carrito.html'" 
                         style="background:#f3b333; border:none; padding:10px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:5px; font-weight:bold;">
@@ -67,7 +67,6 @@ if (contenedor) {
                     <span id="cartCount" style="background:black; color:white; padding:2px 6px; border-radius:50%; font-size:12px;">0</span>
                 </button>`;
 
-            // AQUÍ ESTÁ EL BOTÓN DE PEDIDOS
             const botonPedidos = (tipoSesion === 'cliente') ? `
                 <button onclick="window.location.href='usuario/pedidos.html'" 
                         style="width:100%; background:white; border:2px solid #f3b333; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; margin-bottom:10px; display:flex; align-items:center; justify-content:center; gap:8px;">
@@ -85,21 +84,24 @@ if (contenedor) {
                     <div id="panelUsuario" style="display:none; position:absolute; right:0; top:55px; background:white; padding:20px; 
                          border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.2); z-index:2000; min-width:220px; border:1px solid #eee;">
                         <p style="margin-bottom:5px; color:#333; font-size:14px;">Usuario Activo:</p>
-                        <p style="margin-bottom:15px; color:#000; font-weight:bold; font-size:16px;">${user.nombre}</p>
+                        <p style="margin-bottom:15px; color:#000; font-weight:bold; font-size:16px;">${usuarioNombre}</p>
                         <hr style="margin-bottom:15px; opacity:0.2;">
                         ${botonPedidos}
                         <button onclick="cerrarSesion()" style="width:100%; background:#f3b333; border:none; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold;">CERRAR SESIÓN</button>
                     </div>
                 </div>`;
         } else {
+            // USUARIO NO LOGUEADO (Aquí está el botón de registro)
             contenedor.innerHTML = `
-    <button class="btn-login" onclick="abrirModalLogin()">Iniciar Sesión</button>
-    <button class="btn-register" onclick="window.location.href='usuario/registro.html'">Registrarse</button>
-`;
+                <button class="btn-login" onclick="abrirModalLogin()" style="background:#f3b333; border:none; padding:8px 15px; border-radius:5px; font-weight:bold; cursor:pointer;">Iniciar Sesión</button>
+                <button class="btn-register" onclick="window.location.href='usuario/registro.html'" 
+                        style="background:white; border:2px solid #f3b333; padding:8px 15px; cursor:pointer; font-weight:bold; border-radius:5px; margin-left: 10px;">
+                    Registrarse
+                </button>
+            `;
         }
     }
 
-    // --- EVENTOS DE CIERRE (RF-04) ---
     const btnConfirmar = document.getElementById("btnConfirmarSalida");
     if (btnConfirmar) {
         btnConfirmar.addEventListener("click", ejecutarSalidaDefinitiva);
