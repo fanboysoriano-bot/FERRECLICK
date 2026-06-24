@@ -72,35 +72,43 @@ app.get('/productos/:id', (req, res) => {
     });
 });
 
-// --- RUTA DE REGISTRO DE ADMINISTRADORES ---
-app.post('/api/registrar-admin', async (req, res) => {
-    try {
-        const { nombre, correo, pass, puesto } = req.body;
-        
-        // 1. VALIDAR: ¿El correo y contraseña ingresados existen en roles_maestros?
-        const [maestros] = await db.promise().query(
-            "SELECT * FROM roles_maestros WHERE correo_oficial = ? AND password_oficial = ?", 
-            [correo, pass]
-        );
+// Ruta para registrar usuario
+// Ruta para registrar usuario
+app.post('/registro', (req, res) => {
+    const { nombre, apellido_paterno, apellido_materno, email, telefono, password } = req.body;
 
-        if (maestros.length === 0) {
-            return res.status(401).json({ error: "Credenciales maestras inválidas." });
+    const nombreLimpio = nombre || "Sin nombre";
+    const apPatLimpio = apellido_paterno || "N/A"; 
+    const apMatLimpio = apellido_materno || null; 
+
+    // Buscamos si existe alguno de los dos
+    const checkQuery = 'SELECT email, telefono FROM usuarios WHERE email = ? OR telefono = ?';
+    
+    db.query(checkQuery, [email, telefono], (err, results) => {
+        if (err) return res.status(500).json({ error: "Error en BD" });
+
+        if (results.length > 0) {
+            // Evaluamos cuál está duplicado
+            const existeEmail = results.some(u => u.email === email);
+            const existeTelefono = results.some(u => u.telefono === telefono);
+
+            let mensaje = "El ";
+            if (existeEmail && existeTelefono) mensaje += "correo y el teléfono ya están registrados.";
+            else if (existeEmail) mensaje += "correo ya se encuentra registrado.";
+            else mensaje += "teléfono ya se encuentra registrado.";
+
+            return res.status(400).json({ error: mensaje });
         }
 
-        // 2. GENERAR sysID: Basado en el puesto (Dueño=D, Encargado=E, Gerente=G)
-        const prefijos = { 'Dueño': 'D', 'Encargado': 'E', 'Gerente': 'G' };
-        const sysID = (prefijos[puesto] || 'A') + Math.floor(1000 + Math.random() * 9000);
-
-        // 3. GUARDAR en usuarios_admin
-        const sql = "INSERT INTO usuarios_admin (sysID, nombre, correo, password, rol) VALUES (?, ?, ?, ?, ?)";
-        await db.promise().query(sql, [sysID, nombre, correo, pass, puesto]);
-
-        res.json({ success: true, idAsignado: sysID });
-    } catch (err) {
-        console.error("Error SQL:", err);
-        res.status(500).json({ error: "Error al guardar en base de datos: " + err.message });
-    }
+        // Si no hay duplicados, procedemos al INSERT
+        const query = `INSERT INTO usuarios (nombre, apellido_paterno, apellido_materno, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)`;
+        db.query(query, [nombreLimpio, apPatLimpio, apMatLimpio, email, telefono, password], (err, result) => {
+            if (err) return res.status(500).json({ error: "Fallo BD" });
+            res.status(201).json({ mensaje: 'Registro exitoso' });
+        });
+    });
 });
+
 app.post('/login', (req, res) => {
     const { email, password } = req.body;
 
