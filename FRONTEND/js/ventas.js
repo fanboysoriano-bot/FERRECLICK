@@ -5,52 +5,33 @@ document.addEventListener('DOMContentLoaded', () => {
 function cargarCarrito() {
     const contenedor = document.getElementById('lista-carrito');
     const totalTxt = document.getElementById('gran-total');
-    const btnFinalizar = document.getElementById('btn-finalizar'); // Asegúrate de tener este ID en tu HTML
+    const btnFinalizar = document.getElementById('btn-finalizar');
     
-    // Obtenemos lo que guardamos en detalle.html
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
     
-    // Si está vacío, manejamos la vista y el botón
     if (carrito.length === 0) {
         contenedor.innerHTML = "<h3>Tu carrito está vacío.</h3>";
         totalTxt.innerText = "$0";
+        
         if (btnFinalizar) {
-            btnFinalizar.disabled = true;
+            btnFinalizar.innerText = "CONTINUAR COMPRA"; // Nombre inicial
+            btnFinalizar.disabled = true;                // Deshabilitado
             btnFinalizar.style.opacity = "0.5";
             btnFinalizar.style.cursor = "not-allowed";
         }
         return;
     }
 
-    // Si hay productos, renderizamos
-    contenedor.innerHTML = '';
-    let sumaTotal = 0;
+    // ... (aquí va tu renderizado de productos) ...
 
-    carrito.forEach((prod, index) => {
-        sumaTotal += prod.precio * prod.cantidad;
-        contenedor.innerHTML += `
-            <div class="item-carrito">
-                <img src="${prod.imagen}" alt="${prod.nombre}">
-                <div class="info-prod">
-                    <h4>${prod.nombre}</h4>
-                    <p>Cantidad: ${prod.cantidad} x $${prod.precio.toLocaleString()}</p>
-                </div>
-                <button class="btn-vaciar" onclick="eliminarDelCarrito(${index})">Quitar</button>
-            </div>
-        `;
-    });
-
-    // Actualizar total
-    totalTxt.innerText = `$${sumaTotal.toLocaleString()}`;
-
-    // Habilitar el botón si hay productos
+    // Si hay productos
     if (btnFinalizar) {
-        btnFinalizar.disabled = false;
+        btnFinalizar.innerText = "CONTINUAR COMPRA"; // Se mantiene el nombre
+        btnFinalizar.disabled = false;               // HABILITADO
         btnFinalizar.style.opacity = "1";
         btnFinalizar.style.cursor = "pointer";
     }
 }
-
 function eliminarDelCarrito(index) {
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
     carrito.splice(index, 1); 
