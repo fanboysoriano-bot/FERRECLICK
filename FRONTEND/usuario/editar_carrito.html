@@ -2,183 +2,36 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>FerreClick - RF-14</title>
+<title>FerreClick - Editar Carrito</title>
 <style>
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background-color: #f5f6f8;
-}
-
-/* 🔝 Barra superior */
-.header {
-    background-color: #1f1f1f;
-    color: white;
-    padding: 15px 30px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.logo {
-    font-size: 22px;
-    font-weight: bold;
-}
-
-.search-bar input {
-    padding: 8px;
-    width: 300px;
-    border-radius: 5px;
-    border: none;
-}
-
-.search-bar button {
-    padding: 8px 15px;
-    background-color: #f4b400;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-/* 📦 Tarjetas */
-.card {
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 0 8px rgba(0,0,0,0.08);
-    padding: 25px;
-    margin: 20px auto;
-    max-width: 800px;
-}
-
-/* 🔄 Estilos de Modificación */
-.cart-item {
-    display: flex;
-    align-items: center;
-    padding: 20px 0;
-    border-bottom: 1px solid #eee;
-}
-
-.item-info {
-    flex: 2;
-}
-
-.qty-controls {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-}
-
-.btn-qty {
-    background: #eee;
-    border: 1px solid #ccc;
-    width: 30px;
-    height: 30px;
-    cursor: pointer;
-    font-weight: bold;
-    border-radius: 4px;
-}
-
-.qty-input {
-    width: 40px;
-    text-align: center;
-    border: 1px solid #ddd;
-    padding: 5px;
-    font-weight: bold;
-}
-
-.btn-remove {
-    background-color: #fce8e6;
-    color: #d93025;
-    border: 1px solid #ffbaba;
-    padding: 8px 12px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: bold;
-    margin-left: 20px;
-}
-
-.btn-remove:hover {
-    background-color: #d93025;
-    color: white;
-}
-
-/* 🟡 Botón principal */
-.btn-primary {
-    background-color: #f4b400;
-    border: none;
-    padding: 10px 15px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.update-msg {
-    color: #28a745;
-    font-size: 12px;
-    font-weight: bold;
-    text-align: right;
-    margin-top: 10px;
-}
+    body { margin: 0; font-family: Arial, sans-serif; background-color: #f5f6f8; }
+    .header { background-color: #1f1f1f; color: white; padding: 15px 30px; display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-size: 22px; font-weight: bold; }
+    .card { background: white; border-radius: 10px; box-shadow: 0 0 8px rgba(0,0,0,0.08); padding: 25px; margin: 20px auto; max-width: 800px; }
+    .cart-item { display: flex; align-items: center; padding: 20px 0; border-bottom: 1px solid #eee; }
+    .item-info { flex: 2; }
+    .qty-controls { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .btn-qty { background: #eee; border: 1px solid #ccc; width: 30px; height: 30px; cursor: pointer; font-weight: bold; border-radius: 4px; }
+    .qty-input { width: 40px; text-align: center; border: 1px solid #ddd; padding: 5px; font-weight: bold; }
+    .btn-remove { background-color: #fce8e6; color: #d93025; border: 1px solid #ffbaba; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; margin-left: 20px; }
+    .btn-remove:hover { background-color: #d93025; color: white; }
+    .btn-primary { background-color: #f4b400; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; }
 </style>
 </head>
 <body>
 
 <div class="header">
     <div class="logo">FERRECLICK</div>
-    <div class="search-bar">
-        <input type="text" placeholder="Buscar herramienta o marca...">
-        <button>Buscar</button>
-    </div>
 </div>
 
-<div class="card">
+<div class="card" id="contenedor-edicion">
     <h2 style="margin-top:0; border-left: 5px solid #f4b400; padding-left: 15px;">MODIFICAR CARRITO</h2>
     <p style="color: #666; font-size: 14px;">Actualiza las cantidades o remueve artículos antes de finalizar.</p>
-
-    <div class="cart-item">
-        <div class="item-info">
-            <div style="font-weight: bold; font-size: 16px;">Taladro Percutor 20V MAX</div>
-            <div style="font-size: 13px; color: #888;">SKU: DW-20V-MAX</div>
-            <div style="font-weight: 900; margin-top: 5px;">$3,159.00</div>
-        </div>
-        
-        <div class="qty-controls">
-            <button class="btn-qty">-</button>
-            <input type="text" value="2" class="qty-input">
-            <button class="btn-qty">+</button>
-        </div>
-
-        <div style="font-weight: bold; width: 100px; text-align: right;">$6,318.00</div>
-        
-        <button class="btn-remove">X ELIMINAR</button>
-    </div>
-
-    <div class="update-msg">✓ Cantidad actualizada correctamente</div>
-
-    <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #f4b400; padding-top: 20px;">
-        <div style="font-size: 20px; font-weight: 900;">Total: $6,318.00</div>
-        <div style="display: flex; gap: 10px;">
-            <button class="btn-primary" style="background: #1f1f1f; color: #f4b400;">VACIAR CARRITO</button>
-            <button class="btn-primary" onclick="window.location.href='resumen_cargos.html'">
-    CONTINUAR COMPRA
-</button>
-        </div>
-    </div>
+    
+    <div id="lista-dinamica"></div>
 </div>
+
 <script src="../js/ventas.js"></script>
-<script>
-    // Al cargar esta página específica, ejecutamos la función de edición
-    document.addEventListener('DOMContentLoaded', () => {
-        renderizarEdicionCarrito();
-    });
-</script>
 </body>
 </html>
-</body>
-</html>
-
-
 
