@@ -21,10 +21,28 @@ function cargarCarrito() {
         }
         return;
     }
+    // Si hay productos, renderizamos
+    contenedor.innerHTML = '';
+    let sumaTotal = 0;
 
-    // ... (aquí va tu renderizado de productos) ...
+    carrito.forEach((prod, index) => {
+        sumaTotal += prod.precio * prod.cantidad;
+        contenedor.innerHTML += `
+            <div class="item-carrito">
+                <img src="${prod.imagen}" alt="${prod.nombre}">
+                <div class="info-prod">
+                    <h4>${prod.nombre}</h4>
+                    <p>Cantidad: ${prod.cantidad} x $${prod.precio.toLocaleString()}</p>
+                </div>
+                <button class="btn-vaciar" onclick="eliminarDelCarrito(${index})">Quitar</button>
+            </div>
+        `;
+    });
 
-    // Si hay productos
+    // Actualizar total
+    totalTxt.innerText = `$${sumaTotal.toLocaleString()}`;
+
+    // Habilitar el botón si hay productos
     if (btnFinalizar) {
         btnFinalizar.innerText = "CONTINUAR COMPRA"; // Se mantiene el nombre
         btnFinalizar.disabled = false;               // HABILITADO
@@ -32,6 +50,7 @@ function cargarCarrito() {
         btnFinalizar.style.cursor = "pointer";
     }
 }
+
 function eliminarDelCarrito(index) {
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
     carrito.splice(index, 1); 
