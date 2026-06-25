@@ -44,11 +44,11 @@ function cargarCarrito() {
 
     // Habilitar el botón si hay productos
     if (btnFinalizar) {
-        btnFinalizar.innerText = "CONTINUAR COMPRA"; // Se mantiene el nombre
-        btnFinalizar.disabled = false;               // HABILITADO
-        btnFinalizar.style.opacity = "1";
-        btnFinalizar.style.cursor = "pointer";
-    }
+    btnFinalizar.innerText = "CONTINUAR COMPRA";
+    btnFinalizar.className = "btn-primary"; // <--- RESTAURA TU CLASE ORIGINAL AQUÍ
+    btnFinalizar.disabled = (carrito.length === 0);
+    // ...
+}
 }
 
 function eliminarDelCarrito(index) {
@@ -77,10 +77,9 @@ function finalizarCompra() {
 
 // Función para mostrar los productos en la interfaz de edición
 function renderizarEdicionCarrito() {
-    const contenedor = document.querySelector('.card'); // El contenedor de tu mockup
+    const contenedor = document.querySelector('.card');
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
     
-    // Guardamos el encabezado del mockup
     let htmlBase = `
         <h2 style="margin-top:0; border-left: 5px solid #f4b400; padding-left: 15px;">MODIFICAR CARRITO</h2>
         <p style="color: #666; font-size: 14px;">Actualiza las cantidades o remueve artículos antes de finalizar.</p>
@@ -109,13 +108,21 @@ function renderizarEdicionCarrito() {
         `;
     });
 
-    // Añadimos el pie del carrito con el total actualizado
+    // Lógica para el estado del botón
+    const estaVacio = carrito.length === 0;
+    const btnAtributos = estaVacio ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : 'style="cursor: pointer;"';
+
     htmlBase += `
         <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #f4b400; padding-top: 20px;">
             <div style="font-size: 20px; font-weight: 900;">Total: $${sumaTotal.toLocaleString()}</div>
             <div style="display: flex; gap: 10px;">
                 <button class="btn-primary" onclick="vaciarCarrito()" style="background: #1f1f1f; color: #f4b400;">VACIAR CARRITO</button>
-                <button class="btn-primary" onclick="window.location.href='carrito.html'">CONTINUAR COMPRA</button>
+                
+                <button id="btn-finalizar" class="btn-primary" 
+                        onclick="window.location.href='resumen_cargos.html'" 
+                        ${btnAtributos}>
+                    CONTINUAR COMPRA
+                </button>
             </div>
         </div>
     `;
