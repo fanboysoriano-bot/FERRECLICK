@@ -66,6 +66,7 @@ function finalizarCompra() {
 
 function renderizarEdicionCarrito() {
     const contenedor = document.getElementById('contenedor-edicion');
+const contenedor = document.getElementById('lista-dinamica');
     if (!contenedor) return;
     
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
