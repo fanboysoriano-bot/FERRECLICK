@@ -108,26 +108,32 @@ function renderizarEdicionCarrito() {
         `;
     });
 
-    // Lógica para el estado del botón
-    const estaVacio = carrito.length === 0;
-    const btnAtributos = estaVacio ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : 'style="cursor: pointer;"';
-
     htmlBase += `
         <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #f4b400; padding-top: 20px;">
             <div style="font-size: 20px; font-weight: 900;">Total: $${sumaTotal.toLocaleString()}</div>
             <div style="display: flex; gap: 10px;">
                 <button class="btn-primary" onclick="vaciarCarrito()" style="background: #1f1f1f; color: #f4b400;">VACIAR CARRITO</button>
-                
-                <button id="btn-finalizar" class="btn-primary" 
-                        onclick="window.location.href='resumen_cargos.html'" 
-                        ${btnAtributos}>
-                    CONTINUAR COMPRA
-                </button>
             </div>
         </div>
     `;
 
     contenedor.innerHTML = htmlBase;
+
+    // Lógica para deshabilitar el botón que vive en tu HTML
+    const btnFinalizar = document.getElementById('btn-finalizar');
+    if (btnFinalizar) {
+        if (carrito.length === 0) {
+            btnFinalizar.disabled = true;
+            btnFinalizar.style.backgroundColor = "#cccccc";
+            btnFinalizar.style.cursor = "not-allowed";
+            btnFinalizar.style.opacity = "0.7";
+        } else {
+            btnFinalizar.disabled = false;
+            btnFinalizar.style.backgroundColor = "#f4b400";
+            btnFinalizar.style.cursor = "pointer";
+            btnFinalizar.style.opacity = "1";
+        }
+    }
 }
 
 // Función para aumentar o disminuir cantidad
