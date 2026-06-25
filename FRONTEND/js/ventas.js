@@ -120,18 +120,15 @@ function renderizarEdicionCarrito() {
     contenedor.innerHTML = htmlBase;
 
     // Lógica para deshabilitar el botón que vive en tu HTML
+    // ... (dentro de renderizarEdicionCarrito, al final)
+
+    // Lógica para Ocultar/Mostrar el botón
     const btnFinalizar = document.getElementById('btn-finalizar');
     if (btnFinalizar) {
         if (carrito.length === 0) {
-            btnFinalizar.disabled = true;
-            btnFinalizar.style.backgroundColor = "#cccccc";
-            btnFinalizar.style.cursor = "not-allowed";
-            btnFinalizar.style.opacity = "0.7";
+            btnFinalizar.style.display = "none"; // EL BOTÓN DESAPARECE
         } else {
-            btnFinalizar.disabled = false;
-            btnFinalizar.style.backgroundColor = "#f4b400";
-            btnFinalizar.style.cursor = "pointer";
-            btnFinalizar.style.opacity = "1";
+            btnFinalizar.style.display = "block"; // EL BOTÓN APARECE
         }
     }
 }
