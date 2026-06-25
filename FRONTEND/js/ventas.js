@@ -124,13 +124,22 @@ function renderizarEdicionCarrito() {
 
     // Lógica para Ocultar/Mostrar el botón
     const btnFinalizar = document.getElementById('btn-finalizar');
-    if (btnFinalizar) {
-        if (carrito.length === 0) {
-            btnFinalizar.style.display = "none"; // EL BOTÓN DESAPARECE
-        } else {
-            btnFinalizar.style.display = "block"; // EL BOTÓN APARECE
-        }
+
+if (btnFinalizar) {
+    const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+    
+    if (carrito.length === 0) {
+        // Estado vacío: Deshabilitado
+        btnFinalizar.disabled = true;
+        btnFinalizar.style.opacity = "0.5"; 
+        btnFinalizar.style.cursor = "not-allowed";
+    } else {
+        // Estado con productos: Habilitado (restauramos el estilo original)
+        btnFinalizar.disabled = false;
+        btnFinalizar.style.opacity = "1";
+        btnFinalizar.style.cursor = "pointer";
     }
+}
 }
 
 // Función para aumentar o disminuir cantidad
