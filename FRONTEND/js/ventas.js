@@ -1,38 +1,35 @@
 document.addEventListener('DOMContentLoaded', () => {
-    cargarCarrito();
+    // Solo ejecutamos la lógica si el contenedor existe en la página actual
+    if (document.getElementById('lista-carrito')) cargarCarrito();
+    if (document.getElementById('contenedor-edicion')) renderizarEdicionCarrito();
+    if (document.getElementById('lista-productos')) renderizarResumenAdministrador();
 });
 
-// ESTO SOLUCIONA EL PROBLEMA AL REGRESAR CON EL BOTÓN "ATRÁS"
+// Protección contra caché: Refresca al volver con el botón "Atrás"
 window.addEventListener('pageshow', (event) => {
-    // Si la página se carga desde el caché (navegación hacia atrás)
     if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
-        // Obligamos a reconstruir la interfaz para que se vea bien
         refrescarTodoElCarrito();
     }
 });
 
-// ... el resto de tus funciones sigue igual ...
+// --- FUNCIONES ---
 
-// --- NUEVA FUNCIÓN CENTRALIZADA ---
 function actualizarBotonFinalizar() {
     const btnFinalizar = document.getElementById('btn-finalizar');
     if (!btnFinalizar) return;
 
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
-    // Si hay productos, mostramos el botón. Si está vacío, lo ocultamos.
-    // Esto preserva tu diseño HTML original.
     btnFinalizar.style.display = carrito.length > 0 ? "block" : "none";
 }
 
 function cargarCarrito() {
     const contenedor = document.getElementById('lista-carrito');
     const totalTxt = document.getElementById('gran-total');
-    
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
     
     if (carrito.length === 0) {
         contenedor.innerHTML = "<h3>Tu carrito está vacío.</h3>";
-        totalTxt.innerText = "$0";
+        if (totalTxt) totalTxt.innerText = "$0";
     } else {
         contenedor.innerHTML = '';
         let sumaTotal = 0;
@@ -49,10 +46,8 @@ function cargarCarrito() {
                 </div>
             `;
         });
-        totalTxt.innerText = `$${sumaTotal.toLocaleString()}`;
+        if (totalTxt) totalTxt.innerText = `$${sumaTotal.toLocaleString()}`;
     }
-
-    // Llamamos a la función que controla el botón
     actualizarBotonFinalizar();
 }
 
@@ -60,7 +55,6 @@ function eliminarDelCarrito(index) {
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
     carrito.splice(index, 1); 
     localStorage.setItem('carrito', JSON.stringify(carrito));
-    
     refrescarTodoElCarrito(); 
 }
 
@@ -71,21 +65,20 @@ function finalizarCompra() {
 }
 
 function renderizarEdicionCarrito() {
-    const contenedor = document.querySelector('.card');
+    const contenedor = document.getElementById('contenedor-edicion');
+    if (!contenedor) return;
+    
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
     
-    // CASO 1: Carrito vacío
     if (carrito.length === 0) {
         contenedor.innerHTML = `
             <h2 style="margin-top:0; border-left: 5px solid #f4b400; padding-left: 15px;">MODIFICAR CARRITO</h2>
             <p style="text-align: center; color: #666; margin: 40px 0;">Aún no has agregado productos al carrito.</p>
         `;
-        // Ocultamos el botón de finalizar que vive fuera de este contenedor
         actualizarBotonFinalizar();
-        return; // Salimos de la función aquí para no dibujar nada más
+        return;
     }
 
-    // CASO 2: Carrito con productos
     let htmlBase = `
         <h2 style="margin-top:0; border-left: 5px solid #f4b400; padding-left: 15px;">MODIFICAR CARRITO</h2>
         <p style="color: #666; font-size: 14px;">Actualiza las cantidades o remueve artículos antes de finalizar.</p>
@@ -113,25 +106,21 @@ function renderizarEdicionCarrito() {
         `;
     });
 
-    // Aquí agregamos el botón de VACIAR CARRITO solo si hay productos
     htmlBase += `
         <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #f4b400; padding-top: 20px;">
             <div style="font-size: 20px; font-weight: 900;">Total: $${sumaTotal.toLocaleString()}</div>
-            <div style="display: flex; gap: 10px;">
-                <button class="btn-primary" onclick="vaciarCarrito()" style="background: #1f1f1f; color: #f4b400; padding: 10px 20px; border: none; cursor: pointer;">VACIAR CARRITO</button>
-            </div>
+            <button class="btn-primary" onclick="vaciarCarrito()" style="background: #1f1f1f; color: #f4b400; padding: 10px 20px; border: none; cursor: pointer;">VACIAR CARRITO</button>
         </div>
     `;
 
     contenedor.innerHTML = htmlBase;
-    actualizarBotonFinalizar(); // Controla el botón de "FINALIZAR" (fuera de la card)
+    actualizarBotonFinalizar();
 }
 
 function cambiarCantidad(index, delta) {
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
     if (carrito[index]) {
-        carrito[index].cantidad += delta;
-        if (carrito[index].cantidad < 1) carrito[index].cantidad = 1;
+        carrito[index].cantidad = Math.max(1, carrito[index].cantidad + delta);
         localStorage.setItem('carrito', JSON.stringify(carrito));
         refrescarTodoElCarrito(); 
     }
@@ -168,16 +157,19 @@ function renderizarResumenCargos() {
     const iva = subtotal * 0.16;
     const totalFinal = subtotal + iva + costoEnvio;
 
-    contenedorLista.innerHTML = htmlProductos;
-    subtotalTxt.innerText = `$${subtotal.toLocaleString()}`;
-    ivaTxt.innerText = `$${iva.toLocaleString()}`;
-    totalTxt.innerText = `$${totalFinal.toLocaleString()}`;
+    if (contenedorLista) contenedorLista.innerHTML = htmlProductos;
+    if (subtotalTxt) subtotalTxt.innerText = `$${subtotal.toLocaleString()}`;
+    if (ivaTxt) ivaTxt.innerText = `$${iva.toLocaleString()}`;
+    if (totalTxt) totalTxt.innerText = `$${totalFinal.toLocaleString()}`;
 
-    document.querySelector('.btn-primary').onclick = () => {
-        alert("Procesando pago... ¡Compra exitosa en FerreClick!");
-        localStorage.removeItem('carrito');
-        window.location.href = '../articulos.html';
-    };
+    const btnPago = document.querySelector('.btn-primary');
+    if (btnPago) {
+        btnPago.onclick = () => {
+            alert("Procesando pago... ¡Compra exitosa en FerreClick!");
+            localStorage.removeItem('carrito');
+            window.location.href = '../articulos.html';
+        };
+    }
 }
 
 function cargarDireccionesUsuario() {
@@ -291,5 +283,5 @@ function renderizarResumenAdministrador() {
 
 function refrescarTodoElCarrito() {
     if (document.getElementById('lista-carrito')) cargarCarrito();
-    if (document.querySelector('.card')) renderizarEdicionCarrito();
+    if (document.getElementById('contenedor-edicion')) renderizarEdicionCarrito();
 }
