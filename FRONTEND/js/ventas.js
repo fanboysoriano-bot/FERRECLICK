@@ -80,6 +80,7 @@ function renderizarEdicionCarrito() {
     const contenedor = document.querySelector('.card');
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
     
+    // Generar solo la lista de productos
     let htmlBase = `
         <h2 style="margin-top:0; border-left: 5px solid #f4b400; padding-left: 15px;">MODIFICAR CARRITO</h2>
         <p style="color: #666; font-size: 14px;">Actualiza las cantidades o remueve artículos antes de finalizar.</p>
@@ -120,18 +121,13 @@ function renderizarEdicionCarrito() {
     // 1. Renderizamos el contenido
     contenedor.innerHTML = htmlBase;
 
-    // 2. Controlamos EL BOTÓN QUE YA ESTÁ EN TU HTML (btn-finalizar)
+    // Lógica para el botón (ahora fuera del contenedor, nunca se borrará)
     const btnFinalizar = document.getElementById('btn-finalizar');
-    
     if (btnFinalizar) {
         if (carrito.length === 0) {
-            btnFinalizar.disabled = true;
-            btnFinalizar.style.opacity = "0.5"; 
-            btnFinalizar.style.cursor = "not-allowed";
+            btnFinalizar.style.display = "none"; // Se oculta
         } else {
-            btnFinalizar.disabled = false;
-            btnFinalizar.style.opacity = "1";
-            btnFinalizar.style.cursor = "pointer";
+            btnFinalizar.style.display = "block"; // Se muestra
         }
     }
 }
