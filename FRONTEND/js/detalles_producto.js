@@ -77,35 +77,3 @@ function manejarAnadirCarrito() {
         }).then((res) => { if (res.isConfirmed) window.location.href = "../login.html"; });
     }
 }
-function renderizarCarrito() {
-    const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
-    const contenedor = document.getElementById('contenedorCarrito'); // El div donde salen los productos
-    const totalElemento = document.getElementById('totalPagar'); // Donde sale el $120
-    const btnFinalizar = document.getElementById('btnFinalizar'); // Tu botón de finalizar
-
-    // 1. Limpiar el contenedor antes de pintar
-    contenedor.innerHTML = '';
-
-    if (carrito.length === 0) {
-        contenedor.innerHTML = '<p>Tu carrito está vacío.</p>';
-        totalElemento.innerText = '$0';
-        btnFinalizar.disabled = true; // DESHABILITAR
-        btnFinalizar.style.opacity = '0.5'; // Estilo visual de deshabilitado
-        return;
-    }
-
-    // 2. Si hay productos, calcular total y pintar
-    let total = 0;
-    carrito.forEach((prod, index) => {
-        total += (prod.precio * prod.cantidad);
-        // ... (aquí tu código para crear el HTML de cada producto)
-        // Asegúrate de que el botón de "Quitar" llame a una función que:
-        // 1. Elimine del array.
-        // 2. Guarde en localStorage.
-        // 3. Vuelva a llamar a renderizarCarrito()
-    });
-
-    totalElemento.innerText = `$${total}`;
-    btnFinalizar.disabled = false; // HABILITAR
-    btnFinalizar.style.opacity = '1';
-}
