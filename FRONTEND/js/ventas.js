@@ -63,6 +63,18 @@ function renderizarEdicionCarrito() {
     const contenedor = document.querySelector('.card');
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
     
+    // CASO 1: Carrito vacío
+    if (carrito.length === 0) {
+        contenedor.innerHTML = `
+            <h2 style="margin-top:0; border-left: 5px solid #f4b400; padding-left: 15px;">MODIFICAR CARRITO</h2>
+            <p style="text-align: center; color: #666; margin: 40px 0;">Aún no has agregado productos al carrito.</p>
+        `;
+        // Ocultamos el botón de finalizar que vive fuera de este contenedor
+        actualizarBotonFinalizar();
+        return; // Salimos de la función aquí para no dibujar nada más
+    }
+
+    // CASO 2: Carrito con productos
     let htmlBase = `
         <h2 style="margin-top:0; border-left: 5px solid #f4b400; padding-left: 15px;">MODIFICAR CARRITO</h2>
         <p style="color: #666; font-size: 14px;">Actualiza las cantidades o remueve artículos antes de finalizar.</p>
@@ -90,19 +102,18 @@ function renderizarEdicionCarrito() {
         `;
     });
 
+    // Aquí agregamos el botón de VACIAR CARRITO solo si hay productos
     htmlBase += `
         <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #f4b400; padding-top: 20px;">
             <div style="font-size: 20px; font-weight: 900;">Total: $${sumaTotal.toLocaleString()}</div>
             <div style="display: flex; gap: 10px;">
-                <button class="btn-primary" onclick="vaciarCarrito()" style="background: #1f1f1f; color: #f4b400;">VACIAR CARRITO</button>
+                <button class="btn-primary" onclick="vaciarCarrito()" style="background: #1f1f1f; color: #f4b400; padding: 10px 20px; border: none; cursor: pointer;">VACIAR CARRITO</button>
             </div>
         </div>
     `;
 
     contenedor.innerHTML = htmlBase;
-
-    // Llamamos a la función que controla el botón
-    actualizarBotonFinalizar();
+    actualizarBotonFinalizar(); // Controla el botón de "FINALIZAR" (fuera de la card)
 }
 
 function cambiarCantidad(index, delta) {
