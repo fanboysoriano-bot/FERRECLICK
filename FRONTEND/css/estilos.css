@@ -341,3 +341,7 @@ font-size: 12px;
     border-color: #f4b400; /* Color naranja al pasar el mouse */
     transform: scale(1.05); /* Un pequeño efecto de zoom */
 }
+button:disabled {
+    background-color: #ccc !important;
+    cursor: not-allowed;
+}
