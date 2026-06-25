@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <meta charset="UTF-8">
     <title>FerreClick - Detalle de Producto</title>
     <link rel="stylesheet" href="../css/estilos.css">
@@ -89,20 +90,54 @@
     });
     // Agrega esto dentro del <script> de detalles_producto.html
 document.getElementById('btnAnadir').addEventListener('click', () => {
+    const usuarioActivo = localStorage.getItem("usuarioActivo");
+    // Dentro de tu eventListener de 'btnAnadir'
+const cantidadInput = document.getElementById('cantidadInput');
+const cantidad = parseInt(cantidadInput.value);
+
+if (isNaN(cantidad) || cantidad <= 0) {
+    Swal.fire('Error', 'Por favor, ingresa una cantidad válida.', 'error');
+    return; // Detiene la ejecución
+}
+    // 1. Preparar el objeto del producto
     const producto = {
         id: localStorage.getItem('productoSeleccionadoID'),
         nombre: document.getElementById('detNombre').innerText,
         precio: precioBase, 
         cantidad: parseInt(document.getElementById('cantidadInput').value),
-        imagen: document.getElementById('detImg').src, // Cambiamos 'img' por 'imagen'
-        sku: document.getElementById('detSku').innerText.replace('SKU: ', '') // Extraemos el SKU
+        imagen: document.getElementById('detImg').src,
+        sku: document.getElementById('detSku').innerText.replace('SKU: ', '')
     };
 
+    // 2. Lógica de guardado en localStorage (siempre se guarda)
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
     carrito.push(producto);
     localStorage.setItem('carrito', JSON.stringify(carrito));
-    
-    alert("¡Producto añadido al carrito!");
+
+    // 3. Verificación de sesión para mostrar el mensaje correcto
+    if (usuarioActivo) {
+        // Caso: Ya inició sesión
+        Swal.fire({
+            title: '¡Producto añadido al carrito!',
+            icon: 'success',
+            confirmButtonColor: '#f3b333',
+            timer: 2000
+        });
+    } else {
+        // Caso: NO ha iniciado sesión (La Guardia de Seguridad)
+        Swal.fire({
+            title: 'Producto añadido al carrito',
+            text: 'Inicia sesión para que puedas ver tus productos añadidos.',
+            icon: 'info',
+            confirmButtonColor: '#f3b333',
+            confirmButtonText: 'Iniciar Sesión'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Redirigir al login (ajusta la ruta según tu estructura)
+                window.location.href = "../login.html"; 
+            }
+        });
+    }
 });
 </script>
 </body>
