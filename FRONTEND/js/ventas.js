@@ -2,11 +2,11 @@ document.addEventListener('DOMContentLoaded', () => {
     cargarCarrito();
 });
 
-// AGREGA ESTO AQUÍ:
+// ESTO SOLUCIONA EL PROBLEMA AL REGRESAR CON EL BOTÓN "ATRÁS"
 window.addEventListener('pageshow', (event) => {
-    // Si la página se carga desde el caché del navegador (botón atrás)
+    // Si la página se carga desde el caché (navegación hacia atrás)
     if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
-        // Refrescamos la vista dependiendo de dónde estemos (carrito.html o editar_carrito.html)
+        // Obligamos a reconstruir la interfaz para que se vea bien
         refrescarTodoElCarrito();
     }
 });
