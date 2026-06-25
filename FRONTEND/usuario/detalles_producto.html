@@ -40,105 +40,14 @@
             
             <p id="detDesc" style="color:#444; line-height:1.6;">Garantía de rendimiento excepcional. Diseñado para tareas de alta exigencia tanto en el taller como en el hogar.</p>
             
-            <div style="margin-top:20px;">
-                <label>Cantidad: </label>
-                <input type="number" id="cantidadInput" value="1" min="1" oninput="actualizarPrecio()" style="width:50px; padding:5px;">
-                <span style="color:#999; font-size:12px; margin-left:10px;">(Unidades disponibles en inventario)</span>
-            </div>
+           <div style="margin-top:20px;">
+    <label>Cantidad: </label>
+    <input type="number" id="cantidadInput" value="1" min="1" style="width:50px; padding:5px;">
+    <span style="color:#999; font-size:12px; margin-left:10px;">(Unidades disponibles en inventario)</span>
+</div>
 
-            <button class="btn-main" id="btnAnadir">AÑADIR AL CARRITO</button>
-            <p style="font-size:12px; margin-top:15px; color:#666;">🛡️ Garantía de 1 año directamente con FerreClick</p>
-        </div>
-    </div>
+<button class="btn-main" id="btnAnadir">AÑADIR AL CARRITO</button>
 
-<script>
-    // 1. Declaramos la variable globalmente aquí
-    let precioBase = 0; 
-
-    window.addEventListener('load', async () => {
-        const id = localStorage.getItem('productoSeleccionadoID');
-        if (!id || id === 'undefined') return;
-
-        try {
-            const response = await fetch(`/productos/${id}`);
-            const prod = await response.json();
-            
-            // 2. Asignamos el valor a la variable global
-            precioBase = Number(prod.precio);
-            
-            document.getElementById('detNombre').innerText = prod.nombre || prod.nom;
-            document.getElementById('detPrecio').innerText = `$${precioBase.toLocaleString()}`;
-            document.getElementById('detDesc').innerText = prod.descripcion || "Sin descripción.";
-            document.getElementById('detImg').src = '/' + (prod.imagen_url || prod.img);
-            document.getElementById('detSku').innerText = `SKU: ${prod.sku || 'N/A'}`;
-            
-        } catch (error) {
-            console.error("Error al cargar los detalles:", error);
-        }
-    });
-
-    document.addEventListener('DOMContentLoaded', () => {
-        const inputCantidad = document.getElementById('cantidadInput');
-        if(inputCantidad) {
-            inputCantidad.addEventListener('input', function() {
-                // Ahora puede acceder a precioBase sin problemas
-                const cantidad = parseInt(this.value) || 1;
-                const total = precioBase * cantidad;
-                document.getElementById('detPrecio').innerText = `$${total.toLocaleString()}`;
-            });
-        }
-    });
-    // Agrega esto dentro del <script> de detalles_producto.html
-document.getElementById('btnAnadir').addEventListener('click', () => {
-    const usuarioActivo = localStorage.getItem("usuarioActivo");
-    // Dentro de tu eventListener de 'btnAnadir'
-const cantidadInput = document.getElementById('cantidadInput');
-const cantidad = parseInt(cantidadInput.value);
-
-if (isNaN(cantidad) || cantidad <= 0) {
-    Swal.fire('Error', 'Por favor, ingresa una cantidad válida.', 'error');
-    return; // Detiene la ejecución
-}
-    // 1. Preparar el objeto del producto
-    const producto = {
-        id: localStorage.getItem('productoSeleccionadoID'),
-        nombre: document.getElementById('detNombre').innerText,
-        precio: precioBase, 
-        cantidad: parseInt(document.getElementById('cantidadInput').value),
-        imagen: document.getElementById('detImg').src,
-        sku: document.getElementById('detSku').innerText.replace('SKU: ', '')
-    };
-
-    // 2. Lógica de guardado en localStorage (siempre se guarda)
-    let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
-    carrito.push(producto);
-    localStorage.setItem('carrito', JSON.stringify(carrito));
-
-    // 3. Verificación de sesión para mostrar el mensaje correcto
-    if (usuarioActivo) {
-        // Caso: Ya inició sesión
-        Swal.fire({
-            title: '¡Producto añadido al carrito!',
-            icon: 'success',
-            confirmButtonColor: '#f3b333',
-            timer: 2000
-        });
-    } else {
-        // Caso: NO ha iniciado sesión (La Guardia de Seguridad)
-        Swal.fire({
-            title: 'Producto añadido al carrito',
-            text: 'Inicia sesión para que puedas ver tus productos añadidos.',
-            icon: 'info',
-            confirmButtonColor: '#f3b333',
-            confirmButtonText: 'Iniciar Sesión'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                // Redirigir al login (ajusta la ruta según tu estructura)
-                window.location.href = "../login.html"; 
-            }
-        });
-    }
-});
-</script>
+<script src="../js/detalles_producto.js"></script>
 </body>
 </html>
