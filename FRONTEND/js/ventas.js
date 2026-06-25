@@ -2,6 +2,17 @@ document.addEventListener('DOMContentLoaded', () => {
     cargarCarrito();
 });
 
+// AGREGA ESTO AQUÍ:
+window.addEventListener('pageshow', (event) => {
+    // Si la página se carga desde el caché del navegador (botón atrás)
+    if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+        // Refrescamos la vista dependiendo de dónde estemos (carrito.html o editar_carrito.html)
+        refrescarTodoElCarrito();
+    }
+});
+
+// ... el resto de tus funciones sigue igual ...
+
 // --- NUEVA FUNCIÓN CENTRALIZADA ---
 function actualizarBotonFinalizar() {
     const btnFinalizar = document.getElementById('btn-finalizar');
