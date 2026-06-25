@@ -117,29 +117,23 @@ function renderizarEdicionCarrito() {
         </div>
     `;
 
+    // 1. Renderizamos el contenido
     contenedor.innerHTML = htmlBase;
 
-    // Lógica para deshabilitar el botón que vive en tu HTML
-    // ... (dentro de renderizarEdicionCarrito, al final)
-
-    // Lógica para Ocultar/Mostrar el botón
+    // 2. Controlamos EL BOTÓN QUE YA ESTÁ EN TU HTML (btn-finalizar)
     const btnFinalizar = document.getElementById('btn-finalizar');
-
-if (btnFinalizar) {
-    const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
     
-    if (carrito.length === 0) {
-        // Estado vacío: Deshabilitado
-        btnFinalizar.disabled = true;
-        btnFinalizar.style.opacity = "0.5"; 
-        btnFinalizar.style.cursor = "not-allowed";
-    } else {
-        // Estado con productos: Habilitado (restauramos el estilo original)
-        btnFinalizar.disabled = false;
-        btnFinalizar.style.opacity = "1";
-        btnFinalizar.style.cursor = "pointer";
+    if (btnFinalizar) {
+        if (carrito.length === 0) {
+            btnFinalizar.disabled = true;
+            btnFinalizar.style.opacity = "0.5"; 
+            btnFinalizar.style.cursor = "not-allowed";
+        } else {
+            btnFinalizar.disabled = false;
+            btnFinalizar.style.opacity = "1";
+            btnFinalizar.style.cursor = "pointer";
+        }
     }
-}
 }
 
 // Función para aumentar o disminuir cantidad
