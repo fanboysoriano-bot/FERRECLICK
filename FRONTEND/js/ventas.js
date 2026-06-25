@@ -56,23 +56,16 @@ function eliminarDelCarrito(index) {
     carrito.splice(index, 1); 
     localStorage.setItem('carrito', JSON.stringify(carrito));
     
-    // Recargamos la vista principal
-    cargarCarrito(); 
+    // Llamamos a la función que refresca todas las vistas
+    refrescarTodoElCarrito(); 
 
-    // AQUÍ ESTÁ LA MAGIA PARA EL BOTÓN
-    const btnFinalizar = document.getElementById('btn-finalizar'); // Asegúrate que este sea el ID de tu botón
+    // Mantenemos la lógica del botón
+    const btnFinalizar = document.getElementById('btn-finalizar');
     const carritoActualizado = JSON.parse(localStorage.getItem('carrito')) || [];
     
     if (btnFinalizar) {
-        if (carritoActualizado.length === 0) {
-            btnFinalizar.disabled = true;
-            btnFinalizar.style.opacity = "0.5"; // Estilo visual de deshabilitado
-            btnFinalizar.style.cursor = "not-allowed";
-        } else {
-            btnFinalizar.disabled = false;
-            btnFinalizar.style.opacity = "1";
-            btnFinalizar.style.cursor = "pointer";
-        }
+        btnFinalizar.disabled = (carritoActualizado.length === 0);
+        btnFinalizar.style.opacity = (carritoActualizado.length === 0) ? "0.5" : "1";
     }
 }
 
@@ -135,12 +128,12 @@ function cambiarCantidad(index, delta) {
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
     if (carrito[index]) {
         carrito[index].cantidad += delta;
-        
-        // Evitar que la cantidad sea menor a 1
         if (carrito[index].cantidad < 1) carrito[index].cantidad = 1;
         
         localStorage.setItem('carrito', JSON.stringify(carrito));
-        renderizarEdicionCarrito(); // Refrescar vista
+        
+        // REFRESCAR TODO
+        refrescarTodoElCarrito(); 
     }
 }
 
@@ -319,4 +312,14 @@ function renderizarResumenAdministrador() {
     
     // Hacer visible la tabla de cálculos
     if (tablaCalculos) tablaCalculos.style.display = 'block';
+}
+function refrescarTodoElCarrito() {
+    // Si estás en la página de listado (carrito.html)
+    if (document.getElementById('lista-carrito')) {
+        cargarCarrito();
+    }
+    // Si estás en la página de edición (modificar_carrito.html)
+    if (document.querySelector('.card')) {
+        renderizarEdicionCarrito();
+    }
 }
