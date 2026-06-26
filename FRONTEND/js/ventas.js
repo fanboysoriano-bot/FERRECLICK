@@ -1,3 +1,4 @@
+const API_URL = "https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net";
 document.addEventListener('DOMContentLoaded', () => {
     // Solo ejecutamos la lógica si el contenedor existe en la página actual
     if (document.getElementById('lista-carrito')) cargarCarrito();
@@ -254,21 +255,49 @@ function seleccionarDireccion(elemento) {
 
 function mostrarFormularioDireccion() { window.location.href = 'nueva_direccion.html'; }
 
-function guardarNuevaDireccion() {
+async function guardarNuevaDireccion() {
+    const idUsuario = localStorage.getItem('id_usuario');
+    
+    if (!idUsuario) {
+        alert("Error: Debes iniciar sesión.");
+        return;
+    }
+
     const nuevaDir = {
-        etiqueta: "Nueva Dirección",
-        nombre: document.getElementById('nombre_recibe').value,
+        id_usuario: idUsuario,
         calle: document.getElementById('calle').value,
+        num_exterior: document.getElementById('num_exterior').value,
+        num_interior: document.getElementById('num_interior').value || null,
+        entre_calle_1: document.getElementById('entre_calle_1').value || null,
+        entre_calle_2: document.getElementById('entre_calle_2').value || null,
         estado: document.getElementById('estado').value,
+        municipio: document.getElementById('municipio').value,
         cp: document.getElementById('cp').value,
+        nombre_recibe: document.getElementById('nombre_recibe').value,
         telefono: document.getElementById('telefono').value
     };
-    let direcciones = JSON.parse(localStorage.getItem('direcciones_usuario')) || [];
-    direcciones.push(nuevaDir);
-    localStorage.setItem('direcciones_usuario', JSON.stringify(direcciones));
-    window.location.href = 'direccion_entrega.html';
-}
 
+    try {
+        // Usamos la constante API_URL
+        const response = await fetch(`${API_URL}/guardar-direccion`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(nuevaDir)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            alert("¡Dirección guardada exitosamente!");
+            window.location.href = 'direccion_entrega.html';
+        } else {
+            alert("Error al guardar: " + result.error);
+        }
+    } catch (error) {
+        console.error("Error de conexión:", error);
+        alert("No se pudo conectar con el servidor. Verifica tu conexión.");
+    }
+}
 function renderizarResumenAdministrador() {
     const contenedorProductos = document.getElementById('lista-productos');
     const tablaCalculos = document.getElementById('tabla-calculos');

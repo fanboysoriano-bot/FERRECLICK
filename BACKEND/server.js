@@ -134,6 +134,37 @@ app.post('/login', (req, res) => {
         }
     });
 });
+//formulario direcciones
+app.post('/guardar-direccion', (req, res) => {
+    // Estos campos deben coincidir con los inputs de tu formulario
+    const { 
+        id_usuario, calle, num_exterior, num_interior, 
+        entre_calle_1, entre_calle_2, estado, municipio, 
+        cp, nombre_recibe, telefono 
+    } = req.body;
+
+    const query = `INSERT INTO direcciones_entrega 
+        (id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+    db.query(query, 
+        [id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono], 
+        (err, result) => {
+            if (err) {
+                console.error("Error al guardar dirección:", err);
+                return res.status(500).json({ error: 'Error al guardar en la base de datos' });
+            }
+            res.status(201).json({ mensaje: 'Dirección guardada exitosamente' });
+    });
+});
+//direciones de usuario
+app.get('/direcciones/:id_usuario', (req, res) => {
+    const idUsuario = req.params.id_usuario;
+    db.query('SELECT * FROM direcciones_entrega WHERE id_usuario = ?', [idUsuario], (err, results) => {
+        if (err) return res.status(500).json({ error: 'Error al obtener direcciones' });
+        res.json(results);
+    });
+});
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });
