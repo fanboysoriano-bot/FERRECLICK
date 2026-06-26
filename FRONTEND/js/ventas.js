@@ -253,20 +253,35 @@ function seleccionarDireccion(elemento) {
 }
 
 function mostrarFormularioDireccion() { window.location.href = 'nueva_direccion.html'; }
-
-function guardarNuevaDireccion() {
-    const nuevaDir = {
-        etiqueta: "Nueva Dirección",
-        nombre: document.getElementById('nombre_recibe').value,
+//Direciones
+async function guardarNuevaDireccion() {
+    const data = {
         calle: document.getElementById('calle').value,
+        num_exterior: document.getElementById('num_ext').value,
+        num_interior: document.getElementById('interior').value,
+        entre_calle_1: document.getElementById('entre_calle_1').value,
+        entre_calle_2: document.getElementById('entre_calle_2').value,
         estado: document.getElementById('estado').value,
+        municipio: document.getElementById('municipio').value,
         cp: document.getElementById('cp').value,
+        nombre_recibe: document.getElementById('nombre_recibe').value,
         telefono: document.getElementById('telefono').value
     };
-    let direcciones = JSON.parse(localStorage.getItem('direcciones_usuario')) || [];
-    direcciones.push(nuevaDir);
-    localStorage.setItem('direcciones_usuario', JSON.stringify(direcciones));
-    window.location.href = 'direccion_entrega.html';
+
+    const response = await fetch('/api/direcciones', {
+        method: 'POST',
+        headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}` // Envías el token
+        },
+        body: JSON.stringify(data)
+    });
+
+    if (response.ok) {
+        window.location.href = 'direccion_entrega.html';
+    } else {
+        alert("Hubo un error al guardar tu dirección.");
+    }
 }
 
 function renderizarResumenAdministrador() {

@@ -35,10 +35,10 @@
     
     <form id="form-direccion">
         <div class="form-group">
-            <label>Dirección o lugar de entrega</label>
-            <input type="text" id="calle" placeholder="Ej: Avenida los leones 4563" required>
+            <label>Calle</label>
+            <input type="text" id="calle" placeholder="Ej: Avenida los Leones" required>
         </div>
-
+        
         <div class="form-row">
             <div class="form-group">
                 <label>Estado</label>
@@ -60,14 +60,25 @@
                 <input type="text" id="cp" placeholder="Ej: 09440" required>
             </div>
             <div class="form-group">
-                <label>Número interior (opcional)</label>
+                <label>Número interior</label>
                 <input type="text" id="interior" placeholder="Ej: 201">
             </div>
         </div>
-
-        <<h3 style="border-top: 1px solid #eee; pt: 15px; font-size: 16px; margin-top: 30px;">Datos de contacto</h3>
-
-<h3 style="border-top: 1px solid #eee; padding-top: 15px; font-size: 16px; margin-top: 30px;">Datos de contacto</h3>
+        <div class="form-row">
+    <div class="form-group" style="flex: 0 0 30%;">
+        <label>Núm. Exterior</label>
+        <input type="text" id="num_ext" placeholder="Ej: 123" required>
+    </div>
+    <div class="form-group" style="flex: 1;">
+        <label>Entre calle 1</label>
+        <input type="text" id="entre_calle_1" placeholder="Ej: Calle Norte">
+    </div>
+    <div class="form-group" style="flex: 1;">
+        <label>Entre calle 2</label>
+        <input type="text" id="entre_calle_2" placeholder="Ej: Calle Sur">
+    </div>
+</div>
+<h3 style="border-top: 1px solid #eee; padding-top: 15px; font-size: 16px; margin-top: 30px;">¿Quién recibe?</h3>
         
         <div class="form-group">
             <label>Nombre y apellido</label>
@@ -75,7 +86,7 @@
         </div>
 
         <div class="form-group">
-            <label>Teléfono</label>
+            <label>Teléfono de Contacto</label>
             <input type="tel" id="telefono" placeholder="+52 55 6670 5704" required>
         </div>
 
