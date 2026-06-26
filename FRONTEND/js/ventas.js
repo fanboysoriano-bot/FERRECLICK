@@ -174,49 +174,60 @@ function renderizarResumenCargos() {
 }
 
 function cargarDireccionesUsuario() {
-    const contenedorDirecciones = document.querySelector('.card');
+    // 1. Buscamos el contenedor donde inyectaremos la lista
+    // Nota: Agregué un div antes del botón "Agregar nueva" en tu HTML
+    const card = document.querySelector('.card');
+    const btnAgregar = document.querySelector('.btn-add');
+    
+    // Obtenemos las direcciones del localStorage (o un array vacío si no hay)
     let direcciones = JSON.parse(localStorage.getItem('direcciones_usuario')) || [];
 
-    let htmlBase = `
-        <h2 style="margin-top:0; border-bottom: 3px solid #f4b400; padding-bottom: 10px;">DIRECCIÓN DE ENTREGA</h2>
-        <p style="color: #666; font-size: 14px; margin-bottom: 25px;">Selecciona dónde quieres recibir tus herramientas.</p>
-        <div id="lista-direcciones-dinamica"></div>
-        <button class="btn-add" onclick="mostrarFormularioDireccion()">+ AGREGAR NUEVA DIRECCIÓN</button>
-        <div style="display: flex; justify-content: flex-end; gap: 10px;">
-            <button onclick="window.history.back()" style="background: none; border: none; color: #666; font-weight: bold; cursor: pointer;">Cancelar</button>
-            <button class="btn-primary" id="btn-continuar-pago" style="display:none;">CONTINUAR AL PAGO</button>
-        </div>
-    `;
-
-    contenedorDirecciones.innerHTML = htmlBase;
-    const listaDiv = document.getElementById('lista-direcciones-dinamica');
-    const btnPago = document.getElementById('btn-continuar-pago');
-    
-    if (btnPago) {
-        btnPago.onclick = () => { window.location.href = 'metodo_entrega.html'; };
+    // Creamos un contenedor para la lista si no existe
+    let listaContainer = document.getElementById('lista-direcciones-dinamica');
+    if (!listaContainer) {
+        listaContainer = document.createElement('div');
+        listaContainer.id = 'lista-direcciones-dinamica';
+        card.insertBefore(listaContainer, btnAgregar);
     }
+    
+    listaContainer.innerHTML = '';
 
-    if (direcciones.length > 0) {
+    if (direcciones.length === 0) {
+        listaContainer.innerHTML = `<p style="text-align:center; color:#999; margin-bottom:20px;">No tienes direcciones guardadas aún.</p>`;
+    } else {
         direcciones.forEach((dir, index) => {
-            const activa = index === 0 ? 'active' : '';
-            listaDiv.innerHTML += `
-                <div class="address-card ${activa}" onclick="seleccionarDireccion(this)">
+            listaContainer.innerHTML += `
+                <div class="address-card" onclick="seleccionarDireccion(this)">
                     <div class="address-info">
-                        <span class="address-tag">${dir.etiqueta}</span>
+                        <span class="address-tag">${dir.etiqueta || 'CASA'}</span>
                         <div style="font-weight: bold; font-size: 16px;">${dir.nombre}</div>
                         <div>${dir.calle}</div>
                         <div>${dir.ciudad}, CP ${dir.cp}</div>
-                        <div>Tel: ${dir.tel}</div>
                     </div>
-                    <div class="status-check">${index === 0 ? '✓ SELECCIONADA' : '<button>Seleccionar</button>'}</div>
+                    <div class="status-check">Seleccionar</div>
                 </div>
             `;
         });
-        btnPago.style.display = 'block';
-    } else {
-        listaDiv.innerHTML = `<p style="text-align:center; color:#999; margin-bottom:20px;">No tienes direcciones guardadas aún.</p>`;
-        btnPago.style.display = 'none';
     }
+}
+
+function seleccionarDireccion(elemento) {
+    // Quitamos la clase 'active' de todas
+    document.querySelectorAll('.address-card').forEach(card => {
+        card.classList.remove('active');
+        card.querySelector('.status-check').innerText = 'Seleccionar';
+    });
+    
+    // Ponemos 'active' a la seleccionada
+    elemento.classList.add('active');
+    elemento.querySelector('.status-check').innerText = '✓ SELECCIONADA';
+    
+    // Opcional: Guardamos en localStorage cuál es la dirección actual
+    localStorage.setItem('direccion_seleccionada', 'indice_aqui'); 
+}
+
+function mostrarFormularioDireccion() {
+    window.location.href = 'nueva_direccion.html';
 }
 
 function seleccionarDireccion(elemento) {
