@@ -154,13 +154,7 @@ app.post('/guardar-direccion', (req, res) => {
     });
 });
 //direciones de usuario
-app.get('/direcciones/:id_usuario', (req, res) => {
-    const idUsuario = req.params.id_usuario;
-    db.query('SELECT * FROM direcciones_entrega WHERE id_usuario = ?', [idUsuario], (err, results) => {
-        if (err) return res.status(500).json({ error: 'Error al obtener direcciones' });
-        res.json(results);
-    });
-});
+
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });
