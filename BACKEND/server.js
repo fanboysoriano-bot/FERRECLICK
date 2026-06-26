@@ -108,26 +108,29 @@ app.post('/registro', (req, res) => {
         });
     });
 });
-//login
+
 app.post('/login', (req, res) => {
     const { email, password } = req.body;
-    
-    // Log para ver en el Log Stream si llegan los datos
-    console.log("Intento de login recibido para:", email);
 
+    // Buscamos al usuario por correo
     const query = 'SELECT * FROM usuarios WHERE email = ? AND password = ?';
 
     db.query(query, [email, password], (err, results) => {
         if (err) {
-            // AQUÍ ESTÁ LA CLAVE: Enviamos el error real al Log Stream
-            console.error("DETALLE DEL ERROR SQL:", err); 
-            return res.status(500).json({ error: 'Error en BD: ' + err.message });
+            console.error("Error al loguear:", err);
+            return res.status(500).json({ error: 'Error en el servidor' });
         }
 
         if (results.length > 0) {
-            res.status(200).json({ mensaje: 'Login exitoso', nombre: results[0].nombre });
+            // Login exitoso
+            const usuario = results[0];
+            res.status(200).json({ 
+                mensaje: 'Login exitoso', 
+                nombre: usuario.nombre 
+            });
         } else {
-            res.status(401).json({ error: 'Credenciales incorrectas' });
+            // Credenciales incorrectas
+            res.status(401).json({ error: 'Correo o contraseña incorrectos' });
         }
     });
 });
