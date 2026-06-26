@@ -108,7 +108,7 @@ app.post('/registro', (req, res) => {
         });
     });
 });
-
+//login
 app.post('/login', (req, res) => {
     const { email, password } = req.body;
     
