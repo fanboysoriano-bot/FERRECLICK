@@ -297,3 +297,12 @@ function refrescarTodoElCarrito() {
     if (document.getElementById('lista-carrito')) cargarCarrito();
     if (document.getElementById('contenedor-edicion')) renderizarEdicionCarrito();
 }
+//BOTON PARA DIRECCIONES
+document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('btn-confirmar-pagar');
+    if (btn) {
+        btn.onclick = () => {
+            window.location.href = 'direccion_entrega.html';
+        };
+    }
+});
