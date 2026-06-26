@@ -131,24 +131,6 @@ app.post('/login', (req, res) => {
         }
     });
 });
-// Ruta: POST /api/direcciones
-app.post('/api/direcciones', autenticarToken, async (req, res) => {
-    const { calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono } = req.body;
-    const id_usuario = req.user.id; // Obtenido del token JWT del usuario logueado
-
-    try {
-        const query = `INSERT INTO direcciones 
-            (id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
-        
-        await db.execute(query, [id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono]);
-        
-        res.status(201).json({ message: "Dirección guardada con éxito" });
-    } catch (err) {
-        res.status(500).json({ error: "Error al guardar en BD: " + err.message });
-    }
-});
-
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });
