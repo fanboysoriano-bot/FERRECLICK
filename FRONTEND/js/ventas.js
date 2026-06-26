@@ -163,6 +163,19 @@ function renderizarResumenCargos() {
     if (ivaTxt) ivaTxt.innerText = `$${iva.toLocaleString()}`;
     if (totalTxt) totalTxt.innerText = `$${totalFinal.toLocaleString()}`;
 
+    // --- AQUÍ ELIMINÉ EL ALERT Y LA REDIRECCIÓN ANTIGUA ---
+    // El botón ya se maneja con el ID 'btn-confirmar-pagar' al final del archivo
+}
+
+    const costoEnvio = 150;
+    const iva = subtotal * 0.16;
+    const totalFinal = subtotal + iva + costoEnvio;
+
+    if (contenedorLista) contenedorLista.innerHTML = htmlProductos;
+    if (subtotalTxt) subtotalTxt.innerText = `$${subtotal.toLocaleString()}`;
+    if (ivaTxt) ivaTxt.innerText = `$${iva.toLocaleString()}`;
+    if (totalTxt) totalTxt.innerText = `$${totalFinal.toLocaleString()}`;
+
     const btnPago = document.querySelector('.btn-primary');
     if (btnPago) {
         btnPago.onclick = () => {
@@ -171,7 +184,6 @@ function renderizarResumenCargos() {
             window.location.href = '../articulos.html';
         };
     }
-}
 
 function cargarDireccionesUsuario() {
     // 1. Buscamos el contenedor donde inyectaremos la lista
