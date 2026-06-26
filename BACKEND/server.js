@@ -131,14 +131,6 @@ app.post('/login', (req, res) => {
         }
     });
 });
-app.use((req, res) => {
-    res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
-});
-
-const port = process.env.PORT || 8080;
-app.listen(port, () => {
-    console.log(`Servidor corriendo en puerto ${port}`);
-});
 // Ruta: POST /api/direcciones
 app.post('/api/direcciones', autenticarToken, async (req, res) => {
     const { calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono } = req.body;
@@ -155,4 +147,13 @@ app.post('/api/direcciones', autenticarToken, async (req, res) => {
     } catch (err) {
         res.status(500).json({ error: "Error al guardar en BD: " + err.message });
     }
+});
+
+app.use((req, res) => {
+    res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
+});
+
+const port = process.env.PORT || 8080;
+app.listen(port, () => {
+    console.log(`Servidor corriendo en puerto ${port}`);
 });
