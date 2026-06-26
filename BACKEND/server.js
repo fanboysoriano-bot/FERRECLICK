@@ -136,25 +136,21 @@ app.post('/login', (req, res) => {
 });
 //formulario direcciones
 app.post('/guardar-direccion', (req, res) => {
-    // Estos campos deben coincidir con los inputs de tu formulario
-    const { 
-        id_usuario, calle, num_exterior, num_interior, 
-        entre_calle_1, entre_calle_2, estado, municipio, 
-        cp, nombre_recibe, telefono 
-    } = req.body;
+    console.log("Datos recibidos:", req.body); // <-- ESTO ES VITAL
+
+    const { id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono } = req.body;
 
     const query = `INSERT INTO direcciones_entrega 
-        (id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+                   (id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono) 
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
-    db.query(query, 
-        [id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono], 
-        (err, result) => {
-            if (err) {
-                console.error("Error al guardar dirección:", err);
-                return res.status(500).json({ error: 'Error al guardar en la base de datos' });
-            }
-            res.status(201).json({ mensaje: 'Dirección guardada exitosamente' });
+    db.query(query, [id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono], (err, result) => {
+        if (err) {
+            console.error("Error exacto de MySQL:", err); // <-- Veremos el error real aquí
+            return res.status(500).json({ error: 'Error en la base de datos' });
+        }
+        console.log("Inserción exitosa, ID generado:", result.insertId);
+        res.status(201).json({ mensaje: 'Guardado correctamente' });
     });
 });
 //direciones de usuario
