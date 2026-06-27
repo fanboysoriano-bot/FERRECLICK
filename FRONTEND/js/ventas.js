@@ -299,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Si NO hay dirección, detenemos el proceso y avisamos
             if (!direccionSeleccionada) {
                 e.preventDefault(); 
-                alert("Por favor, selecciona una dirección antes de continuar.");
+                alert("¿Esta es la direcion que deseseas confirmar?.");
             } else {
                 // Si sí hay dirección, redirigimos manualmente a la página de pago
                 window.location.href = 'pago_final.html';
