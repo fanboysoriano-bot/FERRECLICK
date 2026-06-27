@@ -287,3 +287,23 @@ function refrescarTodoElCarrito() {
     if (document.getElementById('lista-carrito')) cargarCarrito();
     if (document.getElementById('contenedor-edicion')) renderizarEdicionCarrito();
 }
+// --- Lógica de navegación y validación de direcciones ---
+document.addEventListener('DOMContentLoaded', () => {
+    const btnContinuar = document.getElementById('btn-continuar-pago');
+    
+    if (btnContinuar) {
+        btnContinuar.addEventListener('click', (e) => {
+            // Verificamos si existe una dirección seleccionada en el localStorage
+            const direccionSeleccionada = localStorage.getItem('direccion_seleccionada');
+            
+            // Si NO hay dirección, detenemos el proceso y avisamos
+            if (!direccionSeleccionada) {
+                e.preventDefault(); 
+                alert("Por favor, selecciona una dirección antes de continuar.");
+            } else {
+                // Si sí hay dirección, redirigimos manualmente a la página de pago
+                window.location.href = 'pago_final.html';
+            }
+        });
+    }
+});
