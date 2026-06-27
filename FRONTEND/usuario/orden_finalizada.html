@@ -114,25 +114,32 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        // 1. Recuperamos los datos
+        // 1. Verificar si realmente hay una orden (esto evita que entren por URL directa)
         const orden = localStorage.getItem('ultima_orden');
-        const total = localStorage.getItem('ultimo_total');
-
-        // 2. Validación: Si no hay orden, mandamos al usuario al inicio (seguridad)
         if (!orden) {
             window.location.replace('../index.html');
             return;
         }
 
-        // 3. Asignamos al HTML
+        // 2. Cargar los datos
         document.getElementById('display-orden').innerText = "ORDEN: #" + orden;
-        document.getElementById('display-total').innerText = total;
+        document.getElementById('display-total').innerText = localStorage.getItem('ultimo_total');
 
-        // 4. Bloqueo de navegación (puesto aquí dentro para asegurar que cargue después)
+        // 3. BLOQUEO TOTAL DE RETROCESO
+        // Empujamos un estado falso al historial
         history.pushState(null, null, location.href);
+        
+        // Cada vez que el usuario intente retroceder, lo forzamos a quedarse aquí
         window.onpopstate = function () {
             history.go(1);
         };
+    });
+
+    // 4. PREVENCIÓN EXTRA: Si el usuario intenta recargar, el historial se limpia
+    window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+            window.location.reload();
+        }
     });
 </script>
 </body>
