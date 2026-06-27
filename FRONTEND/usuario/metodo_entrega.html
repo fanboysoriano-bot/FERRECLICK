@@ -163,17 +163,16 @@ body {
     // Función para el botón continuar
     // En metodo_entrega.html
 // Localiza el botón al final de tu script actual
+// Busca este botón y cambia su onclick por esto:
 document.querySelector('.btn-primary').onclick = function() {
-    // 1. Buscamos cuál tiene la clase 'active'
     const opciones = document.querySelectorAll('.delivery-option');
     
-    // 2. Si la SEGUNDA opción (índice 1) es la activa, es gratis
-    const esGratis = opciones[1].classList.contains('active');
+    // Si la opción 0 (Domicilio) tiene la clase 'active', guardamos 'domicilio', si no, 'tienda'
+    const esDomicilio = opciones[0].classList.contains('active');
+    localStorage.setItem('metodo_envio', esDomicilio ? 'domicilio' : 'tienda');
     
-    // 3. GUARDAR (Asegúrate de no escribir 'Gratis' con G mayúscula)
-    localStorage.setItem('metodo_envio', esGratis ? 'gratis' : 'domicilio');
-    
-    window.location.href = 'pago_final.html'; 
+    // Todos se van a la misma página
+    window.location.href = 'resumen_cargos.html';
 };
 
 </script>
