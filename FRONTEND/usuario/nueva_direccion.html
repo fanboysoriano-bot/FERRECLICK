@@ -56,26 +56,26 @@
         <div class="form-row">
             <div class="form-group">
                 <label>Código Postal</label>
-                <input type="text" id="cp" placeholder="Ej: 09440" required>
+                <input type="number" id="cp" placeholder="09440" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
             </div>
             <div class="form-group">
-                <label>Número interior(Opcional)</label>
-                <input type="text" id="num_interior" placeholder="Ej: 201">
+                <label>Número interior</label>
+                <input type="number" id="num_interior" placeholder="201" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
             </div>
         </div>
 
        <div class="form-row">
     <div class="form-group" style="flex: 0 0 30%;">
         <label>Núm. Exterior</label>
-        <input type="text" id="num_exterior" placeholder="Ej: 123" required>
+       <input type="number" id="num_exterior" placeholder="123" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
     </div>
     <div class="form-group" style="flex: 1;">
-        <label>Entre calle 1 (Opcion Preferencial)</label>
-        <input type="text" id="entre_calle_1" placeholder="Ej: Calle Norte">
+        <label>Entre calle 1 </label>
+        <input type="text" id="entre_calle_1" placeholder="Calle Norte" required oninput="this.value = this.value.replace(/[0-9]/g, '')">
     </div>
     <div class="form-group" style="flex: 1;">
-        <label>Entre calle 2(Opcion Preferencial)</label>
-        <input type="text" id="entre_calle_2" placeholder="Ej: Calle Sur">
+        <label>Entre calle 2</label>
+        <input type="text" id="entre_calle_2" placeholder="Calle Sur" required oninput="this.value = this.value.replace(/[0-9]/g, '')">
     </div>
 </div>
 

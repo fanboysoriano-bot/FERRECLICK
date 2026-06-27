@@ -254,24 +254,27 @@ function seleccionarDireccion(elemento) {
 
 function mostrarFormularioDireccion() { window.location.href = 'nueva_direccion.html'; }
 async function guardarNuevaDireccion() {
-    // 1. Obtenemos los valores directamente
-    // Si no hay id_usuario en localStorage, se envía 0 por defecto
-    const idUsuario = localStorage.getItem('id_usuario') || 0;
+    const idUsuario = localStorage.getItem('id_usuario');
 
-    // 2. Crear el objeto. 
-    // NOTA: Asegúrate de que los IDs en tu HTML sean exactamente estos: 'calle', 'num_exterior', etc.
+    // Obtener valores
     const nuevaDir = {
-        id_usuario: parseInt(idUsuario), 
-        calle: document.getElementById('calle').value,
-        num_exterior: document.getElementById('num_exterior').value,
-        num_interior: document.getElementById('num_interior').value || null,
-        entre_calle_1: document.getElementById('entre_calle_1').value || null,
-        entre_calle_2: document.getElementById('entre_calle_2').value || null,
+        id_usuario: parseInt(idUsuario),
+        calle: document.getElementById('calle').value.trim(),
+        num_exterior: document.getElementById('num_exterior').value.trim(),
+        num_interior: document.getElementById('num_interior').value.trim(),
+        entre_calle_1: document.getElementById('entre_calle_1').value.trim(),
+        entre_calle_2: document.getElementById('entre_calle_2').value.trim(),
         estado: document.getElementById('estado').value,
-        municipio: document.getElementById('municipio').value,
-        cp: document.getElementById('cp').value
+        municipio: document.getElementById('municipio').value.trim(),
+        cp: document.getElementById('cp').value.trim()
     };
 
+    // Validación estricta: Todos los campos deben tener contenido
+    const valores = Object.values(nuevaDir);
+    if (valores.some(val => val === "" || val === null || val === undefined)) {
+        alert("Por favor, completa TODOS los campos. No pueden quedar vacíos.");
+        return;
+    }
     // 3. Validación básica de campos obligatorios en el lado del cliente
     if (!nuevaDir.calle || !nuevaDir.num_exterior || !nuevaDir.estado || !nuevaDir.municipio || !nuevaDir.cp) {
         alert("Por favor, llena los campos obligatorios.");
