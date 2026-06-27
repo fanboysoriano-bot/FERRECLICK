@@ -4,7 +4,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('lista-carrito')) cargarCarrito();
     if (document.getElementById('contenedor-edicion')) renderizarEdicionCarrito();
     if (document.getElementById('lista-productos')) renderizarResumenAdministrador();
-    if (document.getElementById('lista-direcciones-dinamica')) cargarDireccionesDesdeBD();
+    if (document.getElementById('lista-direcciones-dinamica')) {
+        cargarDireccionesDesdeBD();
+    }
 });
 
 // Protección contra caché: Refresca al volver con el botón "Atrás"
@@ -194,10 +196,11 @@ async function cargarDireccionesDesdeBD() {
     if (!listaContainer) return;
 
     try {
+        // Consultamos la ruta que creamos en tu servidor
         const response = await fetch(`${API_URL}/obtener-direcciones/${idUsuario}`);
         const direcciones = await response.json();
 
-        listaContainer.innerHTML = '';
+        listaContainer.innerHTML = ''; // Limpiar antes de cargar
 
         if (direcciones.length === 0) {
             listaContainer.innerHTML = `<p style="text-align:center; color:#999; margin-bottom:20px;">No tienes direcciones guardadas aún.</p>`;
@@ -220,7 +223,6 @@ async function cargarDireccionesDesdeBD() {
         console.error("Error al cargar direcciones:", error);
     }
 }
-
 function seleccionarDireccion(elemento) {
     // Quitamos la clase 'active' de todas
     document.querySelectorAll('.address-card').forEach(card => {
