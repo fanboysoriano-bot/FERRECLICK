@@ -53,15 +53,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 const result = await response.json();
 
-                if (response.ok) {
-                    localStorage.removeItem("intentosFerreClick");
-                    localStorage.removeItem("bloqueoHasta");
-                    
-                    localStorage.setItem("tipo", "cliente"); 
-                    localStorage.setItem("usuarioActivo", result.nombre);
+                // ... dentro de tu bloque if (response.ok) en login.js
+if (response.ok) {
+    localStorage.removeItem("intentosFerreClick");
+    localStorage.removeItem("bloqueoHasta");
+    
+    localStorage.setItem("tipo", "cliente"); 
+    localStorage.setItem("usuarioActivo", result.nombre);
+    
+    // --- ESTA ES LA LÍNEA QUE TE PERMITIRÁ GUARDAR DIRECCIONES ---
+    localStorage.setItem("id_usuario", result.id_usuario); 
 
-                    alert("Bienvenido a FerreClick");
-                    window.location.href = "../index.html";
+    alert("Bienvenido a FerreClick");
+    window.location.href = "../index.html";
                 } else {
                     // Si el servidor responde error (401), manejamos el intento
                     alert(result.error);

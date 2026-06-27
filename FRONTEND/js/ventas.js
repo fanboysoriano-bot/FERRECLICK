@@ -266,8 +266,8 @@ async function guardarNuevaDireccion() {
     const nuevaDir = {
         id_usuario: idUsuario,
         calle: document.getElementById('calle').value,
-        num_exterior: document.getElementById('num_exterior').value,
-        num_interior: document.getElementById('num_interior').value || null,
+        num_exterior: document.getElementById('num_exterior').value, // Corregido
+        num_interior: document.getElementById('num_interior').value || null, // Corregido
         entre_calle_1: document.getElementById('entre_calle_1').value || null,
         entre_calle_2: document.getElementById('entre_calle_2').value || null,
         estado: document.getElementById('estado').value,
