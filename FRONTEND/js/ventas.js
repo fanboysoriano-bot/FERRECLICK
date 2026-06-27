@@ -254,30 +254,32 @@ function seleccionarDireccion(elemento) {
 }
 
 function mostrarFormularioDireccion() { window.location.href = 'nueva_direccion.html'; }
-
 async function guardarNuevaDireccion() {
-    // 1. Obtener ID del usuario desde el almacenamiento local
-    const idUsuario = localStorage.getItem('id_usuario');
-    
-    if (!idUsuario) {
-        alert("Error: Debes iniciar sesión para guardar una dirección.");
+    // 1. Obtenemos los valores directamente
+    // Si no hay id_usuario en localStorage, se envía 0 por defecto
+    const idUsuario = localStorage.getItem('id_usuario') || 0;
+
+    // 2. Crear el objeto. 
+    // NOTA: Asegúrate de que los IDs en tu HTML sean exactamente estos: 'calle', 'num_exterior', etc.
+    const nuevaDir = {
+        id_usuario: parseInt(idUsuario), 
+        calle: document.getElementById('calle').value,
+        num_exterior: document.getElementById('num_exterior').value,
+        num_interior: document.getElementById('num_interior').value || null,
+        entre_calle_1: document.getElementById('entre_calle_1').value || null,
+        entre_calle_2: document.getElementById('entre_calle_2').value || null,
+        estado: document.getElementById('estado').value,
+        municipio: document.getElementById('municipio').value,
+        cp: document.getElementById('cp').value
+    };
+
+    // 3. Validación básica de campos obligatorios en el lado del cliente
+    if (!nuevaDir.calle || !nuevaDir.num_exterior || !nuevaDir.estado || !nuevaDir.municipio || !nuevaDir.cp) {
+        alert("Por favor, llena los campos obligatorios.");
         return;
     }
 
-    // 2. Crear el objeto con los datos obtenidos del formulario
-    const nuevaDir = {
-    id_usuario: localStorage.getItem('id_usuario') || 0, // Si no hay usuario, enviamos 0
-    calle: document.getElementById('calle').value,
-    num_exterior: document.getElementById('num_exterior').value,
-    num_interior: document.getElementById('num_interior').value || null,
-    entre_calle_1: document.getElementById('entre_calle_1').value || null,
-    entre_calle_2: document.getElementById('entre_calle_2').value || null,
-    estado: document.getElementById('estado').value,
-    municipio: document.getElementById('municipio').value,
-    cp: document.getElementById('cp').value
-};
-
-    // 3. Enviar los datos al servidor en Azure
+    // 4. Enviar los datos al servidor
     try {
         const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/guardar-direccion', {
             method: 'POST',
@@ -289,13 +291,15 @@ async function guardarNuevaDireccion() {
 
         if (response.ok) {
             alert("¡Dirección guardada exitosamente!");
-            window.location.href = 'direccion_entrega.html'; // Redirección tras guardar
+            window.location.href = 'direccion_entrega.html';
         } else {
-            alert("Error al guardar: " + (result.error || "Intenta de nuevo"));
+            // Mostramos el error real que viene del servidor (Azure)
+            alert("Error al guardar: " + (result.error || "Revisa la consola"));
+            console.error("Detalle del error:", result);
         }
     } catch (error) {
-        console.error("Error:", error);
-        alert("No se pudo conectar con el servidor.");
+        console.error("Error de conexión:", error);
+        alert("No se pudo conectar con el servidor. Verifica tu conexión a internet.");
     }
 }
 function renderizarResumenAdministrador() {

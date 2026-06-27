@@ -136,18 +136,16 @@ app.post('/login', (req, res) => {
 });
 //formulario direcciones
 app.post('/guardar-direccion', (req, res) => {
-    // Tomamos los datos del cuerpo de la petición
     const { id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp } = req.body;
 
-    // Ajustamos la consulta para que coincida con las columnas exactas de tu tabla
-    const sql = `INSERT INTO direcciones 
-                 (id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp) 
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
-
+const sql = `INSERT INTO direcciones 
+             (id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp) 
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
     db.query(sql, [id_usuario || 0, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp], (err, result) => {
         if (err) {
             console.error("Error SQL:", err.message);
-            return res.status(500).json({ error: 'Error en la base de datos' });
+            // Esto devolverá el error real a tu consola de Chrome para confirmar
+            return res.status(500).json({ error: err.message });
         }
         res.status(200).json({ mensaje: 'Guardado correctamente' });
     });
