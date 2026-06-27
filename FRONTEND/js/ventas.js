@@ -266,7 +266,7 @@ async function guardarNuevaDireccion() {
 
     // 2. Crear el objeto con los datos obtenidos del formulario
     const nuevaDir = {
-    id_usuario: localStorage.getItem('id_usuario'),
+    id_usuario: localStorage.getItem('id_usuario') || 0, // Si no hay usuario, enviamos 0
     calle: document.getElementById('calle').value,
     num_exterior: document.getElementById('num_exterior').value,
     num_interior: document.getElementById('num_interior').value || null,

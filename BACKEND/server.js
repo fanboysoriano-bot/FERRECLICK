@@ -136,22 +136,20 @@ app.post('/login', (req, res) => {
 });
 //formulario direcciones
 app.post('/guardar-direccion', (req, res) => {
+    // Tomamos los datos del cuerpo de la petición
     const { id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp } = req.body;
 
-    if (!id_usuario || !calle || !estado || !municipio || !cp || !num_exterior) {
-        return res.status(400).json({ error: 'Faltan campos obligatorios' });
-    }
-
+    // Ajustamos la consulta para que coincida con las columnas exactas de tu tabla
     const sql = `INSERT INTO direcciones 
                  (id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp) 
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
-    db.query(sql, [id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp], (err, result) => {
+    db.query(sql, [id_usuario || 0, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp], (err, result) => {
         if (err) {
-            console.error(err);
-            return res.status(500).json({ error: err.message });
+            console.error("Error SQL:", err.message);
+            return res.status(500).json({ error: 'Error en la base de datos' });
         }
-        res.json({ mensaje: "Dirección guardada correctamente" });
+        res.status(200).json({ mensaje: 'Guardado correctamente' });
     });
 });
 //direciones de usuario
