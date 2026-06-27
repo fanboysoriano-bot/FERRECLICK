@@ -119,12 +119,13 @@ body {
         <button type="button" onclick="window.location.href='../articulos.html'" class="btn-cancelar">
             Cancelar
         </button>
-        <button id="btn-continuar-pago" class="btn-primary" onclick="window.location.href='pago_final.html'">
+       <button id="btn-continuar-pago" class="btn-primary" onclick="validarYContinuar()">
     CONTINUAR AL PAGO
 </button>
     </div>
 </div>
 
+<script src="../js/ventas.js"></script>
 <script src="../js/ventas.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -132,6 +133,22 @@ body {
             cargarDireccionesDesdeBD();
         }
     });
+
+    // --- NUEVA FUNCIÓN DE VALIDACIÓN ---
+    function validarYContinuar() {
+        // Leemos si existe una dirección seleccionada en el almacenamiento
+        const direccionSeleccionada = localStorage.getItem('direccion_seleccionada');
+        
+        if (!direccionSeleccionada) {
+            // Si no hay ninguna seleccionada, mostramos la alerta y detenemos el proceso
+            alert("Por favor, selecciona una dirección de entrega antes de continuar.");
+        } else {
+            // Si sí hay una seleccionada, procedemos al pago
+            window.location.href = 'pago_final.html';
+        }
+    }
 </script>
+</body>
+</html>
 </body>
 </html>
