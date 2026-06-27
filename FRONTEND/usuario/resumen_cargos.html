@@ -128,9 +128,7 @@ body {
         <span>Total</span>
         <span id="calculo-total">$0.00</span>
     </div> 
-</div>
-
-       <div class="row">
+<div class="row">
     <span>Costo de Envío</span>
     <span id="costo-envio" style="color: #28a745; font-weight: bold;"></span>
 </div>
@@ -139,11 +137,6 @@ body {
     <span>TOTAL</span>
     <span id="gran-total">$0.00</span>
 </div>
-        
-        <div style="text-align: right;" class="tax-info">
-            Los precios no incluyen aun impuestos de ley.
-        </div>
-    </div>
 
     <button class="btn-primary" 
         style="width: 100%; padding: 15px; cursor: pointer;" 
@@ -154,31 +147,39 @@ body {
 
 <script src="../js/ventas.js"></script>
 <script>
-    // Esta función maneja el cálculo del envío basándose en la elección previa
     function actualizarCostoEnvio() {
-        const metodo = localStorage.getItem('metodo_envio'); // 'domicilio' o 'tienda'
+        const metodo = localStorage.getItem('metodo_envio'); 
         const precioEnvio = 150.00;
         
-        // Obtenemos el total de los productos (asegúrate de que en ventas.js guardes el subtotal aquí)
-        const totalProductos = parseFloat(localStorage.getItem('total_productos')) || 0; 
+        // 1. Obtenemos el subtotal (asegúrate de que en ventas.js guardes 'total_productos' como el subtotal SIN IVA)
+        const subtotal = parseFloat(localStorage.getItem('total_productos')) || 0; 
         
+        // 2. Calculamos el IVA (16%)
+        const iva = subtotal * 0.16;
+        
+        // 3. Calculamos el total
+        let totalFinal = subtotal + iva;
+        if (metodo === 'domicilio') {
+            totalFinal += precioEnvio;
+        }
+        
+        // 4. Actualizamos el HTML
         const elementoEnvio = document.getElementById('costo-envio');
         const elementoTotal = document.getElementById('gran-total');
 
         if (metodo === 'tienda') {
             elementoEnvio.innerText = "¡GRATIS!";
-            elementoTotal.innerText = "$" + totalProductos.toFixed(2);
         } else {
             elementoEnvio.innerText = "$" + precioEnvio.toFixed(2);
-            elementoTotal.innerText = "$" + (totalProductos + precioEnvio).toFixed(2);
         }
+        
+        elementoTotal.innerText = "$" + totalFinal.toFixed(2);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        renderizarResumenCargos(); // Tu función original
-        actualizarCostoEnvio();    // Nuestra nueva función de envío
+        renderizarResumenCargos(); 
+        actualizarCostoEnvio();    
     });
 </script>
-
 </body>
 </html>
