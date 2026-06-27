@@ -63,16 +63,16 @@ function eliminarDelCarrito(index) {
 }
 
 // Agrega esto en tu función que maneja el botón "CONFIRMAR Y FINALIZAR"
-function finalizarCompra() {
-    const totalPagar = localStorage.getItem('total_final_pagado'); // O de donde saques el total
-    const numeroOrden = "FC-" + Math.floor(1000 + Math.random() * 9000); // Genera un número aleatorio
+function finalizarCompraDefinitiva() {
+    const timestamp = new Date().getTime().toString().slice(-6); 
+    const numeroOrden = "FC-" + Math.floor(1000 + Math.random() * 9000) + "-" + timestamp;
+    const totalFinal = localStorage.getItem('total_final_pagado') || "0";
+
+    localStorage.setItem('ultima_orden', numeroOrden);
+    localStorage.setItem('ultimo_total', totalFinal);
     
-    // Guardamos para que la página final los lea
-    localStorage.setItem('orden_confirmada', numeroOrden);
-    localStorage.setItem('monto_confirmado', totalPagar);
-    
-    // Redirigir a la pantalla de éxito
-    window.location.href = 'orden_finalizada.html';
+    // ESTO ES LO QUE ELIMINA LA POSIBILIDAD DE VOLVER
+    window.location.replace('validando_pago.html');
 }
 
 function renderizarEdicionCarrito() {
@@ -323,14 +323,4 @@ function completarPago() {
     window.location.href = 'orden_finalizada.html';
 }
 // Esta función se debe llamar cuando el usuario confirma el pago exitoso
-function finalizarCompraDefinitiva() {
-    const timestamp = new Date().getTime().toString().slice(-6); 
-    const numeroOrden = "FC-" + Math.floor(1000 + Math.random() * 9000) + "-" + timestamp;
-    const totalFinal = localStorage.getItem('total_final_pagado') || "0";
 
-    localStorage.setItem('orden_confirmada', numeroOrden);
-    localStorage.setItem('monto_confirmado', totalFinal);
-    
-    // CAMBIO AQUÍ: Esto borra la página de pago del historial de navegación
-    window.location.replace('orden_finalizada.html');
-}
