@@ -50,6 +50,8 @@ function cargarCarrito() {
                 </div>
             `;
         });
+        // Dentro de cargarCarrito() en ventas.js:
+localStorage.setItem('total_productos', sumaTotal);
         if (totalTxt) totalTxt.innerText = `$${sumaTotal.toLocaleString()}`;
     }
     actualizarBotonFinalizar();
@@ -327,20 +329,4 @@ function renderizarResumenAdministrador() {
             </div>
         `;
     });
-    
-    const iva = subtotal * 0.16;
-    const total = subtotal + iva;
-    const subtotalTxt = document.getElementById('calculo-subtotal');
-    const ivaTxt = document.getElementById('calculo-iva');
-    const totalTxt = document.getElementById('calculo-total');
-    
-    if (subtotalTxt) subtotalTxt.innerText = `$${subtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-    if (ivaTxt) ivaTxt.innerText = `$${iva.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-    if (totalTxt) totalTxt.innerText = `$${total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-    if (tablaCalculos) tablaCalculos.style.display = 'block';
-}
-
-function refrescarTodoElCarrito() {
-    if (document.getElementById('lista-carrito')) cargarCarrito();
-    if (document.getElementById('contenedor-edicion')) renderizarEdicionCarrito();
 }

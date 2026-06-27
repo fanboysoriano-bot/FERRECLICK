@@ -147,38 +147,28 @@ body {
 
 <script src="../js/ventas.js"></script>
 <script>
-    function actualizarCostoEnvio() {
-        const metodo = localStorage.getItem('metodo_envio'); 
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1. Dejamos que ventas.js haga su trabajo primero
+        renderizarResumenAdministrador(); 
+        
+        // 2. Ahora aplicamos nuestra lógica de envío sobre lo que ya se dibujó
+        const metodo = localStorage.getItem('metodo_envio');
         const precioEnvio = 150.00;
         
-        // 1. Obtenemos el subtotal (asegúrate de que en ventas.js guardes 'total_productos' como el subtotal SIN IVA)
+        // Obtenemos el subtotal del localStorage (asegúrate de guardarlo antes en el carrito)
         const subtotal = parseFloat(localStorage.getItem('total_productos')) || 0; 
-        
-        // 2. Calculamos el IVA (16%)
         const iva = subtotal * 0.16;
         
-        // 3. Calculamos el total
-        let totalFinal = subtotal + iva;
-        if (metodo === 'domicilio') {
-            totalFinal += precioEnvio;
-        }
-        
-        // 4. Actualizamos el HTML
-        const elementoEnvio = document.getElementById('costo-envio');
-        const elementoTotal = document.getElementById('gran-total');
+        // Calculamos envío
+        let costoEnvio = (metodo === 'tienda') ? 0 : precioEnvio;
+        let totalFinal = subtotal + iva + costoEnvio;
 
-        if (metodo === 'tienda') {
-            elementoEnvio.innerText = "¡GRATIS!";
-        } else {
-            elementoEnvio.innerText = "$" + precioEnvio.toFixed(2);
-        }
-        
-        elementoTotal.innerText = "$" + totalFinal.toFixed(2);
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-        renderizarResumenCargos(); 
-        actualizarCostoEnvio();    
+        // Actualizamos envío
+        document.getElementById('costo-envio').innerText = 
+            (metodo === 'tienda') ? "¡GRATIS!" : "$" + precioEnvio.toFixed(2);
+            
+        // Actualizamos el TOTAL FINAL (el que tiene el ID 'gran-total')
+        document.getElementById('gran-total').innerText = "$" + totalFinal.toLocaleString(undefined, {minimumFractionDigits: 2});
     });
 </script>
 </body>
