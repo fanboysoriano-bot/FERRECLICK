@@ -109,23 +109,27 @@ app.post('/registro', (req, res) => {
     });
 });
 
-// En tu server.js
 app.post('/login', (req, res) => {
     const { email, password } = req.body;
-    // Agregamos id_usuario al SELECT
-    const query = 'SELECT id_usuario, nombre FROM usuarios WHERE email = ? AND password = ?';
+
+    // Buscamos al usuario por correo
+    const query = 'SELECT * FROM usuarios WHERE email = ? AND password = ?';
 
     db.query(query, [email, password], (err, results) => {
-        if (err) return res.status(500).json({ error: 'Error en el servidor' });
+        if (err) {
+            console.error("Error al loguear:", err);
+            return res.status(500).json({ error: 'Error en el servidor' });
+        }
 
         if (results.length > 0) {
+            // Login exitoso
             const usuario = results[0];
             res.status(200).json({ 
                 mensaje: 'Login exitoso', 
-                id_usuario: usuario.id_usuario, // <--- ESTO ES LO QUE FALTA
                 nombre: usuario.nombre 
             });
         } else {
+            // Credenciales incorrectas
             res.status(401).json({ error: 'Correo o contraseña incorrectos' });
         }
     });
@@ -150,7 +154,13 @@ app.post('/guardar-direccion', (req, res) => {
     });
 });
 //direciones de usuario
-
+app.get('/direcciones/:id_usuario', (req, res) => {
+    const idUsuario = req.params.id_usuario;
+    db.query('SELECT * FROM direcciones_entrega WHERE id_usuario = ?', [idUsuario], (err, results) => {
+        if (err) return res.status(500).json({ error: 'Error al obtener direcciones' });
+        res.json(results);
+    });
+});
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });
