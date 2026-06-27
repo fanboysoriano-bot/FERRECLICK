@@ -254,15 +254,12 @@ function seleccionarDireccion(elemento) {
 
 function mostrarFormularioDireccion() { window.location.href = 'nueva_direccion.html'; }
 async function guardarNuevaDireccion() {
-    const idUsuario = localStorage.getItem('id_usuario');
+    // 1. Obtenemos los valores directamente
+    // Si no hay id_usuario en localStorage, se envía 0 por defecto
+    const idUsuario = localStorage.getItem('id_usuario') || 0;
 
-    // 🛡️ REGLA DE ORO: Si no hay ID, bloqueamos la acción inmediatamente
-    if (!idUsuario || parseInt(idUsuario) === 0) {
-        alert("Para guardar una dirección, debes iniciar sesión.");
-        window.location.href = 'login.html'; // Redirigir al login
-        return;
-    }
-
+    // 2. Crear el objeto. 
+    // NOTA: Asegúrate de que los IDs en tu HTML sean exactamente estos: 'calle', 'num_exterior', etc.
     const nuevaDir = {
         id_usuario: parseInt(idUsuario), 
         calle: document.getElementById('calle').value,
