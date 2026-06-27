@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('lista-carrito')) cargarCarrito();
     if (document.getElementById('contenedor-edicion')) renderizarEdicionCarrito();
     if (document.getElementById('lista-productos')) renderizarResumenAdministrador();
+    if (document.getElementById('lista-direcciones-dinamica')) cargarDireccionesDesdeBD();
 });
 
 // Protección contra caché: Refresca al volver con el botón "Atrás"
@@ -186,41 +187,37 @@ function renderizarResumenCargos() {
         };
     }
 
-function cargarDireccionesUsuario() {
-    // 1. Buscamos el contenedor donde inyectaremos la lista
-    // Nota: Agregué un div antes del botón "Agregar nueva" en tu HTML
-    const card = document.querySelector('.card');
-    const btnAgregar = document.querySelector('.btn-add');
-    
-    // Obtenemos las direcciones del localStorage (o un array vacío si no hay)
-    let direcciones = JSON.parse(localStorage.getItem('direcciones_usuario')) || [];
+async function cargarDireccionesDesdeBD() {
+    const idUsuario = localStorage.getItem('id_usuario') || 0;
+    const listaContainer = document.getElementById('lista-direcciones-dinamica');
 
-    // Creamos un contenedor para la lista si no existe
-    let listaContainer = document.getElementById('lista-direcciones-dinamica');
-    if (!listaContainer) {
-        listaContainer = document.createElement('div');
-        listaContainer.id = 'lista-direcciones-dinamica';
-        card.insertBefore(listaContainer, btnAgregar);
-    }
-    
-    listaContainer.innerHTML = '';
+    if (!listaContainer) return;
 
-    if (direcciones.length === 0) {
-        listaContainer.innerHTML = `<p style="text-align:center; color:#999; margin-bottom:20px;">No tienes direcciones guardadas aún.</p>`;
-    } else {
-        direcciones.forEach((dir, index) => {
-            listaContainer.innerHTML += `
-                <div class="address-card" onclick="seleccionarDireccion(this)">
-                    <div class="address-info">
-                        <span class="address-tag">${dir.etiqueta || 'CASA'}</span>
-                        <div style="font-weight: bold; font-size: 16px;">${dir.nombre}</div>
-                        <div>${dir.calle}</div>
-                        <div>${dir.ciudad}, CP ${dir.cp}</div>
+    try {
+        const response = await fetch(`${API_URL}/obtener-direcciones/${idUsuario}`);
+        const direcciones = await response.json();
+
+        listaContainer.innerHTML = '';
+
+        if (direcciones.length === 0) {
+            listaContainer.innerHTML = `<p style="text-align:center; color:#999; margin-bottom:20px;">No tienes direcciones guardadas aún.</p>`;
+        } else {
+            direcciones.forEach((dir) => {
+                listaContainer.innerHTML += `
+                    <div class="address-card" onclick="seleccionarDireccion(this)">
+                        <div class="address-info">
+                            <span class="address-tag">CASA</span>
+                            <div style="font-weight: bold; font-size: 16px;">Dirección guardada</div>
+                            <div>${dir.calle} #${dir.num_exterior}, ${dir.num_interior || ''}</div>
+                            <div>${dir.municipio}, ${dir.estado}, CP ${dir.cp}</div>
+                        </div>
+                        <div class="status-check"><button>Seleccionar</button></div>
                     </div>
-                    <div class="status-check">Seleccionar</div>
-                </div>
-            `;
-        });
+                `;
+            });
+        }
+    } catch (error) {
+        console.error("Error al cargar direcciones:", error);
     }
 }
 

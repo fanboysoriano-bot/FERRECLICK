@@ -151,7 +151,18 @@ const sql = `INSERT INTO direcciones
     });
 });
 //direciones de usuario
+app.get('/obtener-direcciones/:id_usuario', (req, res) => {
+    const id_usuario = req.params.id_usuario;
+    const sql = "SELECT * FROM direcciones WHERE id_usuario = ? OR id_usuario = 0 ORDER BY fecha_creacion DESC";
 
+    db.query(sql, [id_usuario], (err, results) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ error: 'Error al consultar la base de datos' });
+        }
+        res.json(results);
+    });
+});
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });
