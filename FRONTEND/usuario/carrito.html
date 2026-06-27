@@ -30,7 +30,7 @@
    <div class="card">
     </div>
 
-<button id="btn-finalizar" class="btn-comprar" onclick="window.location.href='resumen_cargos.html'" style="background-color: #f4b400; border: none; padding: 15px 30px; border-radius: 5px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 20px;">
+<button id="btn-finalizar" class="btn-comprar" style="background-color: #f4b400; border: none; padding: 15px 30px; border-radius: 5px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 20px;">
     FINALIZAR COMPRA
 </button>
     
@@ -43,5 +43,20 @@
 </div>
 
 <script src="../js/ventas.js"></script>
+<script>
+document.getElementById('btn-finalizar').addEventListener('click', () => {
+    // 1. Verificamos si existe el usuario activo en el localStorage
+    const usuarioActivo = localStorage.getItem('usuarioActivo');
+    
+    if (!usuarioActivo) {
+        alert("Por favor, inicia sesión para continuar con tu compra.");
+        window.location.href = 'login.html'; // Ajusta la ruta a tu página de login
+        return;
+    }
+
+    // 2. Si está logueado, redirigimos al flujo de entrega
+    window.location.href = 'metodo_entrega.html';
+});
+</script>
 </body>
 </html>

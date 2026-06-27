@@ -36,7 +36,8 @@
     <form id="form-direccion">
         <div class="form-group">
             <label>Calle</label>
-            <input type="text" id="calle" placeholder="Ej: Avenida los Leones" required>
+            <input type="text" id="calle" placeholder="Ej: Avenida los Leones 123" required 
+       oninput="this.value = this.value.replace(/[^A-Za-z0-9ÁÉÍÓÚáéíóúñÑ\s]/g, '')">
         </div>
         
         <div class="form-row">
