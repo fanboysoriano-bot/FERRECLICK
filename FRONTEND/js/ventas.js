@@ -314,3 +314,34 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+function completarPago() {
+    // 1. Generamos el número de orden (fijo para que no cambie al recargar)
+    const numeroOrden = "FC-" + Math.floor(1000 + Math.random() * 9000);
+    
+    // 2. Tomamos el total del DOM (el que ya se calculó en renderizarResumenFinal)
+    const totalFinal = document.getElementById('gran-total').innerText;
+
+    // 3. GUARDAMOS EN LOCALSTORAGE
+    localStorage.setItem('ultima_orden', numeroOrden);
+    localStorage.setItem('ultimo_total', totalFinal);
+
+    // 4. REDIRIGIMOS
+    window.location.href = 'orden_finalizada.html';
+}
+// Esta función se debe llamar cuando el usuario confirma el pago exitoso
+function finalizarProcesoCompra() {
+    // 1. Obtenemos el total directamente del DOM (el mismo que vio el usuario)
+    const totalMostrado = document.getElementById('gran-total') ? 
+                          document.getElementById('gran-total').innerText : 
+                          localStorage.getItem('total_final_pagado');
+
+    // 2. Generamos el número de orden una sola vez
+    const numeroOrden = "FC-" + Math.floor(1000 + Math.random() * 9000);
+
+    // 3. Guardamos ambos en localStorage para que la pantalla final los lea
+    localStorage.setItem('ultima_orden', numeroOrden);
+    localStorage.setItem('ultimo_total', totalMostrado);
+
+    // 4. Redirigimos
+    window.location.href = 'orden_finalizada.html';
+}

@@ -114,37 +114,18 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        // 1. Recuperar los datos exactos que guardó la pantalla de validación
-        const ordenGuardada = localStorage.getItem('ultima_orden');
-        const totalGuardado = localStorage.getItem('ultimo_total');
-        
-        // 2. Mostrarlos en la interfaz
-        if (ordenGuardada) {
-            // Reemplazamos el prefijo #FER por #FC si prefieres el formato de la imagen
-            const formatoFC = ordenGuardada.replace('#FER-', '#FC-');
-            document.getElementById('display-orden').innerText = "ORDEN: " + formatoFC;
-        }
-        
-        if (totalGuardado) {
-            // Si el total ya viene con $, lo ponemos directo, si no, le agregamos el símbolo
-            document.getElementById('display-total').innerText = totalGuardado.includes('$') ? 
-                totalGuardado : `$${parseFloat(totalGuardado).toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
-        }
+        // Recuperamos los datos
+        const orden = localStorage.getItem('ultima_orden');
+        const total = localStorage.getItem('ultimo_total');
 
-        // 3. Poner la fecha y hora actual del sistema
-        const ahora = new Date();
-        document.getElementById('fecha-ticket').innerText = ahora.toLocaleDateString() + " " + ahora.toLocaleTimeString();
+        // Asignamos al HTML
+        if (orden) {
+            document.getElementById('display-orden').innerText = "ORDEN: #" + orden;
+        }
+        if (total) {
+            document.getElementById('display-total').innerText = total;
+        }
     });
-
-    function limpiarSistema() {
-        // Al terminar, limpiamos el carrito para una nueva compra
-        localStorage.removeItem('carrito');
-        localStorage.removeItem('metodo_envio');
-        // Opcional: limpiar los datos de la orden actual
-        localStorage.removeItem('ultima_orden');
-        localStorage.removeItem('ultimo_total');
-        localStorage.removeItem('monto_a_validar');
-    }
 </script>
 
 </body>
