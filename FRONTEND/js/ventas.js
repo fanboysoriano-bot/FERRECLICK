@@ -266,18 +266,16 @@ async function guardarNuevaDireccion() {
 
     // 2. Crear el objeto con los datos obtenidos del formulario
     const nuevaDir = {
-        id_usuario: idUsuario,
-        calle: document.getElementById('calle').value,
-        num_exterior: document.getElementById('num_exterior').value,
-        num_interior: document.getElementById('num_interior').value || null,
-        entre_calle_1: document.getElementById('entre_calle_1').value || null,
-        entre_calle_2: document.getElementById('entre_calle_2').value || null,
-        estado: document.getElementById('estado').value,
-        municipio: document.getElementById('municipio').value,
-        cp: document.getElementById('cp').value,
-        nombre_recibe: document.getElementById('nombre_recibe').value,
-        telefono: document.getElementById('telefono').value
-    };
+    id_usuario: localStorage.getItem('id_usuario'),
+    calle: document.getElementById('calle').value,
+    num_exterior: document.getElementById('num_exterior').value,
+    num_interior: document.getElementById('num_interior').value || null,
+    entre_calle_1: document.getElementById('entre_calle_1').value || null,
+    entre_calle_2: document.getElementById('entre_calle_2').value || null,
+    estado: document.getElementById('estado').value,
+    municipio: document.getElementById('municipio').value,
+    cp: document.getElementById('cp').value
+};
 
     // 3. Enviar los datos al servidor en Azure
     try {
