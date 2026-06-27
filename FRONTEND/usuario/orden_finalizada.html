@@ -127,6 +127,12 @@
         }
     });
 </script>
-
+<script>
+    // Si el usuario intenta volver, esta función lo empuja hacia adelante otra vez
+    history.pushState(null, null, location.href);
+    window.onpopstate = function () {
+        history.go(1);
+    };
+</script>
 </body>
 </html>

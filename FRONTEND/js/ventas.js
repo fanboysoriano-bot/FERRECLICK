@@ -324,20 +324,13 @@ function completarPago() {
 }
 // Esta función se debe llamar cuando el usuario confirma el pago exitoso
 function finalizarCompraDefinitiva() {
-    // 1. Generar un ID de orden único basado en el tiempo actual (evita duplicados)
     const timestamp = new Date().getTime().toString().slice(-6); 
     const numeroOrden = "FC-" + Math.floor(1000 + Math.random() * 9000) + "-" + timestamp;
-    
-    // 2. Obtener el total que calculamos en la pantalla anterior
     const totalFinal = localStorage.getItem('total_final_pagado') || "0";
 
-    // 3. Guardar en el almacenamiento temporal de confirmación
     localStorage.setItem('orden_confirmada', numeroOrden);
     localStorage.setItem('monto_confirmado', totalFinal);
     
-    // 4. (Opcional) Aquí llamarías a la función de enviar a BD que planeamos arriba
-    // procesarPedidoEnBD(); 
-
-    // 5. Redirigir a la pantalla de éxito
-    window.location.href = 'orden_finalizada.html';
+    // CAMBIO AQUÍ: Esto borra la página de pago del historial de navegación
+    window.location.replace('orden_finalizada.html');
 }
