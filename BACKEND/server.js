@@ -138,14 +138,19 @@ app.post('/login', (req, res) => {
 app.post('/guardar-direccion', (req, res) => {
     const { id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono } = req.body;
 
+    // Validación básica: Si falta algún campo obligatorio, no intentes guardar
+    if (!id_usuario || !calle || !estado || !municipio || !cp || !nombre_recibe || !telefono) {
+        return res.status(400).json({ error: 'Faltan campos obligatorios' });
+    }
+
     const sql = `INSERT INTO direcciones_entrega 
                  (id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono) 
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
     db.query(sql, [id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono], (err, result) => {
         if (err) {
-            console.error(err);
-            return res.status(500).json({ error: 'Error en la base de datos' });
+            console.error("ERROR EN BD:", err.message); // Mira esto en el Log Stream de Azure
+            return res.status(500).json({ error: 'Error en la base de datos: ' + err.message });
         }
         res.status(200).json({ mensaje: 'Guardado correctamente' });
     });
