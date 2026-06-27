@@ -50,8 +50,6 @@ function cargarCarrito() {
                 </div>
             `;
         });
-        // Dentro de cargarCarrito() en ventas.js:
-localStorage.setItem('total_productos', sumaTotal);
         if (totalTxt) totalTxt.innerText = `$${sumaTotal.toLocaleString()}`;
     }
     actualizarBotonFinalizar();
@@ -140,57 +138,35 @@ function vaciarCarrito() {
     }
 }
 
-function renderizarResumenCargos() {
-    const contenedorLista = document.querySelector('.card div[style*="font-size: 14px"]');
-    const subtotalTxt = document.querySelector('.row:nth-child(1) span:nth-child(2)');
-    const ivaTxt = document.querySelector('.row:nth-child(2) span:nth-child(2)');
-    const totalTxt = document.querySelector('.row.total span:nth-child(2)');
-    
+// En tu ventas.js, agrega esta función:
+function renderizarResumenFinal() {
+    const contenedor = document.getElementById('lista-productos');
+    const metodo = localStorage.getItem('metodo_envio') || 'domicilio'; // default domicilio
     let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
-    let subtotal = 0;
-    let htmlProductos = '';
+    
+    // 1. Calcular subtotales
+    let subtotal = carrito.reduce((sum, p) => sum + (p.precio * p.cantidad), 0);
+    let iva = subtotal * 0.16;
+    let precioEnvio = (metodo === 'tienda') ? 0 : 150.00;
+    let total = subtotal + iva + precioEnvio;
 
-    carrito.forEach(p => {
-        const lineaPrecio = p.precio * p.cantidad;
-        subtotal += lineaPrecio;
-        htmlProductos += `
-            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                <span>${p.cantidad}x ${p.nombre}</span>
-                <span>$${lineaPrecio.toLocaleString()}</span>
-            </div>`;
-    });
+    // 2. Renderizar lista de productos
+    contenedor.innerHTML = carrito.map(p => `
+        <div style="display: flex; justify-content: space-between;">
+            <span>${p.cantidad}x ${p.nombre}</span>
+            <span>$${(p.precio * p.cantidad).toLocaleString()}</span>
+        </div>
+    `).join('');
 
-    const costoEnvio = 150;
-    const iva = subtotal * 0.16;
-    const totalFinal = subtotal + iva + costoEnvio;
-
-    if (contenedorLista) contenedorLista.innerHTML = htmlProductos;
-    if (subtotalTxt) subtotalTxt.innerText = `$${subtotal.toLocaleString()}`;
-    if (ivaTxt) ivaTxt.innerText = `$${iva.toLocaleString()}`;
-    if (totalTxt) totalTxt.innerText = `$${totalFinal.toLocaleString()}`;
-
-    // --- AQUÍ ELIMINÉ EL ALERT Y LA REDIRECCIÓN ANTIGUA ---
-    // El botón ya se maneja con el ID 'btn-confirmar-pagar' al final del archivo
-}
-
-    const costoEnvio = 150;
-    const iva = subtotal * 0.16;
-    const totalFinal = subtotal + iva + costoEnvio;
-
-    if (contenedorLista) contenedorLista.innerHTML = htmlProductos;
-    if (subtotalTxt) subtotalTxt.innerText = `$${subtotal.toLocaleString()}`;
-    if (ivaTxt) ivaTxt.innerText = `$${iva.toLocaleString()}`;
-    if (totalTxt) totalTxt.innerText = `$${totalFinal.toLocaleString()}`;
-
-    const btnPago = document.querySelector('.btn-primary');
-    if (btnPago) {
-        btnPago.onclick = () => {
-            alert("Procesando pago... ¡Compra exitosa en FerreClick!");
-            localStorage.removeItem('carrito');
-            window.location.href = '../articulos.html';
-        };
+    // 3. Inyectar cálculos en el DOM (Si los elementos existen)
+    if(document.getElementById('calculo-subtotal')) {
+        document.getElementById('calculo-subtotal').innerText = `$${subtotal.toFixed(2)}`;
+        document.getElementById('calculo-iva').innerText = `$${iva.toFixed(2)}`;
+        document.getElementById('costo-envio').innerText = (metodo === 'tienda') ? "¡GRATIS!" : `$${precioEnvio.toFixed(2)}`;
+        document.getElementById('gran-total').innerText = `$${total.toFixed(2)}`;
+        document.getElementById('tabla-calculos').style.display = 'block';
     }
-
+}
 async function cargarDireccionesDesdeBD() {
     const idUsuario = localStorage.getItem('id_usuario') || 0;
     const listaContainer = document.getElementById('lista-direcciones-dinamica');
@@ -306,27 +282,8 @@ async function guardarNuevaDireccion() {
         alert("No se pudo conectar con el servidor. Verifica tu conexión a internet.");
     }
 }
-function renderizarResumenAdministrador() {
-    const contenedorProductos = document.getElementById('lista-productos');
-    const tablaCalculos = document.getElementById('tabla-calculos');
-    let productosSeleccionados = JSON.parse(localStorage.getItem('carrito')) || [];
-    
-    if (productosSeleccionados.length === 0) {
-        contenedorProductos.innerHTML = `<p style="color: #888; font-style: italic; margin: 0;">No hay productos seleccionados en la orden.</p>`;
-        if (tablaCalculos) tablaCalculos.style.display = 'none';
-        return;
-    }
-    
-    contenedorProductos.innerHTML = '';
-    let subtotal = 0;
-    productosSeleccionados.forEach(producto => {
-        const importeProducto = producto.precio * producto.cantidad;
-        subtotal += importeProducto;
-        contenedorProductos.innerHTML += `
-            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                <span>${producto.cantidad}x ${producto.nombre}</span>
-                <span>$${importeProducto.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-            </div>
-        `;
-    });
+
+function refrescarTodoElCarrito() {
+    if (document.getElementById('lista-carrito')) cargarCarrito();
+    if (document.getElementById('contenedor-edicion')) renderizarEdicionCarrito();
 }
