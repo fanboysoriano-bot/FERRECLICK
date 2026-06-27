@@ -99,6 +99,12 @@ body {
     font-weight: bold;
     text-transform: uppercase;
 }
+/* Botón apagado */
+#btn-continuar-pago:disabled {
+    background-color: #cccccc;
+    color: #888888;
+    cursor: not-allowed;
+}
 </style>
 </head>
 <body>
@@ -119,7 +125,7 @@ body {
         <button type="button" onclick="window.location.href='../articulos.html'" class="btn-cancelar">
             Cancelar
         </button>
-       <button id="btn-continuar-pago" class="btn-primary">
+       <button id="btn-continuar-pago" class="btn-primary" onclick="window.location.href='pago_final.html'" disabled>
     CONTINUAR AL PAGO
 </button>
     </div>
@@ -128,9 +134,6 @@ body {
 <script src="../js/ventas.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        // Limpiamos la memoria al cargar la página para obligar a seleccionar una dirección nueva
-        localStorage.removeItem('direccion_seleccionada');
-        
         if (typeof cargarDireccionesDesdeBD === 'function') {
             cargarDireccionesDesdeBD();
         }
