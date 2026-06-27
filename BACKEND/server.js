@@ -136,31 +136,22 @@ app.post('/login', (req, res) => {
 });
 //formulario direcciones
 app.post('/guardar-direccion', (req, res) => {
-    console.log("Datos recibidos:", req.body); // <-- ESTO ES VITAL
-
     const { id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono } = req.body;
 
-    const query = `INSERT INTO direcciones_entrega 
-                   (id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono) 
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+    const sql = `INSERT INTO direcciones_entrega 
+                 (id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono) 
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
-    db.query(query, [id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono], (err, result) => {
+    db.query(sql, [id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp, nombre_recibe, telefono], (err, result) => {
         if (err) {
-            console.error("Error exacto de MySQL:", err); // <-- Veremos el error real aquí
+            console.error(err);
             return res.status(500).json({ error: 'Error en la base de datos' });
         }
-        console.log("Inserción exitosa, ID generado:", result.insertId);
-        res.status(201).json({ mensaje: 'Guardado correctamente' });
+        res.status(200).json({ mensaje: 'Guardado correctamente' });
     });
 });
 //direciones de usuario
-app.get('/direcciones/:id_usuario', (req, res) => {
-    const idUsuario = req.params.id_usuario;
-    db.query('SELECT * FROM direcciones_entrega WHERE id_usuario = ?', [idUsuario], (err, results) => {
-        if (err) return res.status(500).json({ error: 'Error al obtener direcciones' });
-        res.json(results);
-    });
-});
+
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });

@@ -256,18 +256,20 @@ function seleccionarDireccion(elemento) {
 function mostrarFormularioDireccion() { window.location.href = 'nueva_direccion.html'; }
 
 async function guardarNuevaDireccion() {
+    // 1. Obtener ID del usuario desde el almacenamiento local
     const idUsuario = localStorage.getItem('id_usuario');
     
     if (!idUsuario) {
-        alert("Error: Debes iniciar sesión.");
+        alert("Error: Debes iniciar sesión para guardar una dirección.");
         return;
     }
 
+    // 2. Crear el objeto con los datos obtenidos del formulario
     const nuevaDir = {
         id_usuario: idUsuario,
         calle: document.getElementById('calle').value,
-        num_exterior: document.getElementById('num_exterior').value, // Corregido
-        num_interior: document.getElementById('num_interior').value || null, // Corregido
+        num_exterior: document.getElementById('num_exterior').value,
+        num_interior: document.getElementById('num_interior').value || null,
         entre_calle_1: document.getElementById('entre_calle_1').value || null,
         entre_calle_2: document.getElementById('entre_calle_2').value || null,
         estado: document.getElementById('estado').value,
@@ -277,9 +279,9 @@ async function guardarNuevaDireccion() {
         telefono: document.getElementById('telefono').value
     };
 
+    // 3. Enviar los datos al servidor en Azure
     try {
-        // Usamos la constante API_URL
-        const response = await fetch(`${API_URL}/guardar-direccion`, {
+        const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/guardar-direccion', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(nuevaDir)
@@ -289,13 +291,13 @@ async function guardarNuevaDireccion() {
 
         if (response.ok) {
             alert("¡Dirección guardada exitosamente!");
-            window.location.href = 'direccion_entrega.html';
+            window.location.href = 'direccion_entrega.html'; // Redirección tras guardar
         } else {
-            alert("Error al guardar: " + result.error);
+            alert("Error al guardar: " + (result.error || "Intenta de nuevo"));
         }
     } catch (error) {
-        console.error("Error de conexión:", error);
-        alert("No se pudo conectar con el servidor. Verifica tu conexión.");
+        console.error("Error:", error);
+        alert("No se pudo conectar con el servidor.");
     }
 }
 function renderizarResumenAdministrador() {
