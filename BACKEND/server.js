@@ -136,18 +136,19 @@ app.post('/login', (req, res) => {
 });
 //formulario direcciones
 app.post('/guardar-direccion', (req, res) => {
+    // Recibimos el id_usuario enviado desde el frontend (que viene del localStorage)
     const { id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp } = req.body;
 
-const sql = `INSERT INTO direcciones 
-             (id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp) 
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
-    db.query(sql, [id_usuario || 0, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp], (err, result) => {
+    const sql = `INSERT INTO direcciones 
+                 (id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp) 
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+    db.query(sql, [id_usuario, calle, num_exterior, num_interior, entre_calle_1, entre_calle_2, estado, municipio, cp], (err, result) => {
         if (err) {
-            console.error("Error SQL:", err.message);
-            // Esto devolverá el error real a tu consola de Chrome para confirmar
-            return res.status(500).json({ error: err.message });
+            console.error("Error al guardar:", err);
+            return res.status(500).json({ error: 'No se pudo guardar la dirección' });
         }
-        res.status(200).json({ mensaje: 'Guardado correctamente' });
+        res.status(200).json({ mensaje: 'Dirección guardada exitosamente' });
     });
 });
 //direciones de usuario
