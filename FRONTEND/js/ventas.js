@@ -208,6 +208,7 @@ async function cargarDireccionesDesdeBD() {
         console.error("Error al cargar direcciones:", error);
     }
 }
+//seleciunar direccion
 function seleccionarDireccion(elemento) {
     // 1. Quitamos la selección a todas las tarjetas
     document.querySelectorAll('.address-card').forEach(card => {
@@ -228,16 +229,6 @@ function seleccionarDireccion(elemento) {
 
 function mostrarFormularioDireccion() {
     window.location.href = 'nueva_direccion.html';
-}
-
-function seleccionarDireccion(elemento) {
-    document.querySelectorAll('.address-card').forEach(card => {
-        card.classList.remove('active');
-        card.querySelector('.status-check').innerHTML = '<button>Seleccionar</button>';
-    });
-    elemento.classList.add('active');
-    elemento.querySelector('.status-check').innerHTML = '✓ SELECCIONADA';
-    document.getElementById('btn-continuar-pago').style.display = 'block';
 }
 
 function mostrarFormularioDireccion() { window.location.href = 'nueva_direccion.html'; }
