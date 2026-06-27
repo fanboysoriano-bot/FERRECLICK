@@ -208,23 +208,24 @@ async function cargarDireccionesDesdeBD() {
         console.error("Error al cargar direcciones:", error);
     }
 }
+// --- FUNCIÓN UNIFICADA Y CORREGIDA ---
 function seleccionarDireccion(elemento) {
-    // Quitamos la clase 'active' de todas
+    // 1. Quitamos la selección a todas las tarjetas
     document.querySelectorAll('.address-card').forEach(card => {
         card.classList.remove('active');
-        card.querySelector('.status-check').innerText = 'Seleccionar';
+        card.querySelector('.status-check').innerHTML = '<button>Seleccionar</button>';
     });
     
-    // Ponemos 'active' a la seleccionada
+    // 2. Marcamos solo la que el usuario tocó
     elemento.classList.add('active');
-    elemento.querySelector('.status-check').innerText = '✓ SELECCIONADA';
+    elemento.querySelector('.status-check').innerHTML = '<b style="color:#28a745;">✓ SELECCIONADA</b>';
     
-    // Opcional: Guardamos en localStorage cuál es la dirección actual
-    localStorage.setItem('direccion_seleccionada', 'indice_aqui'); 
+    // 3. ESTO ES LA CLAVE: Guardamos en la memoria que ya se eligió una
+    localStorage.setItem('direccion_seleccionada', 'confirmada'); 
 }
 
-function mostrarFormularioDireccion() {
-    window.location.href = 'nueva_direccion.html';
+function mostrarFormularioDireccion() { 
+    window.location.href = 'nueva_direccion.html'; 
 }
 
 function seleccionarDireccion(elemento) {

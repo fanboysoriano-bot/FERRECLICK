@@ -119,7 +119,7 @@ body {
         <button type="button" onclick="window.location.href='../articulos.html'" class="btn-cancelar">
             Cancelar
         </button>
-       <button id="btn-continuar-pago" class="btn-primary" onclick="validarYContinuar()">
+       <button id="btn-continuar-pago" class="btn-primary">
     CONTINUAR AL PAGO
 </button>
     </div>
@@ -128,35 +128,13 @@ body {
 <script src="../js/ventas.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
+        // Limpiamos la memoria al cargar la página para obligar a seleccionar una dirección nueva
+        localStorage.removeItem('direccion_seleccionada');
+        
         if (typeof cargarDireccionesDesdeBD === 'function') {
             cargarDireccionesDesdeBD();
         }
-
-        // Esto asegura que CUALQUIER tarjeta que toques se marque en amarillo, 
-        // sin importar si viene de la base de datos o si la escribiste en el HTML.
-        document.body.addEventListener('click', (e) => {
-            const card = e.target.closest('.address-card');
-            if (card) {
-                // Quitamos el marco amarillo a todas
-                document.querySelectorAll('.address-card').forEach(c => c.classList.remove('active'));
-                // Le ponemos el marco amarillo solo a la que tocaste
-                card.classList.add('active');
-            }
-        });
     });
-
-    // --- FUNCIÓN DE VALIDACIÓN MEJORADA ---
-    function validarYContinuar() {
-        // En lugar de buscar variables ocultas, busca si en la pantalla hay una tarjeta activa
-        const haySeleccion = document.querySelector('.address-card.active');
-        
-        if (!haySeleccion) {
-            alert("Por favor, selecciona una dirección de entrega antes de continuar.");
-        } else {
-            // Si encuentra una tarjeta con marco amarillo, te deja pasar
-            window.location.href = 'pago_final.html';
-        }
-    }
 </script>
 </body>
 </html>
