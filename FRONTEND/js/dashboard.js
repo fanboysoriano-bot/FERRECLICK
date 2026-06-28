@@ -65,19 +65,18 @@ function buscarPorSKU() {
 }
 function buscarProducto() {
     const busqueda = document.getElementById('input-sku').value.toUpperCase();
+    console.log("Buscando:", busqueda); // <-- Esto te dirá si el input funciona
     
-    // Si el buscador está vacío, volvemos a mostrar solo los de stock <= 20
-    if (!busqueda) {
-        filtrarLista(todosLosProductos.filter(p => p.stock <= 20));
-        return;
-    }
-    
-    // Filtramos si el nombre o el SKU contienen lo que el usuario escribió
     const encontrados = todosLosProductos.filter(p => {
+        // Imprimimos el producto para ver qué campos tiene realmente
+        console.log("Producto a comparar:", p); 
+        
         const nombre = p.nombre ? p.nombre.toUpperCase() : "";
         const sku = p.sku ? p.sku.toUpperCase() : "";
+        
         return nombre.includes(busqueda) || sku.includes(busqueda);
     });
     
+    console.log("Resultados encontrados:", encontrados); // <-- Esto te dirá si el filtro está vacío
     filtrarLista(encontrados);
 }

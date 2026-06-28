@@ -206,22 +206,18 @@ app.post('/login-admin', (req, res) => {
     });
 });
 
-app.get('/api/datos-dashboard', (req, res) => {
-    // Ejemplo de consulta para obtener datos del día
-    const query = `
-        SELECT 
-            (SELECT COUNT(*) FROM productos WHERE stock < 5) as stockBajo,
-            (SELECT COUNT(*) FROM ventas WHERE fecha = CURDATE()) as ventasHoy,
-            (SELECT SUM(total) FROM ventas WHERE fecha = CURDATE()) as ingresos
-    `;
+app.get('/api/dashboard-stats', (req, res) => {
+    // 1. SELECT corregido: agregamos 'sku'
+    const query = 'SELECT nombre, stock, sku FROM productos';
     
     db.query(query, (err, results) => {
-        if (err) return res.status(500).json({ error: 'Error' });
-        res.json({
-            stockBajo: results[0].stockBajo,
-            ventasHoy: results[0].ventasHoy,
-            ingresos: results[0].ingresos || 0
-        });
+        if (err) {
+            console.error("Error en BD:", err);
+            return res.status(500).json({ error: 'Error en la base de datos' });
+        }
+        
+        // Enviamos los datos con los nombres correctos
+        res.json({ productos: results });
     });
 });
 app.get('/api/dashboard-stats', (req, res) => {
