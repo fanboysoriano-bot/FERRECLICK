@@ -1,7 +1,7 @@
 // ======================================================
 // 1. GESTIÓN DE MODALES Y NAVEGACIÓN (GLOBALES)
 // ======================================================
-const API_URL = 'https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net';
+const API_URL = 'https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/';
 function abrirModalLogin() {
     const modal = document.getElementById('modalLogin');
     if (modal) modal.style.display = 'flex';
@@ -282,21 +282,3 @@ async function ejecutarLoginAdmin() {
         Swal.fire('Error', 'No se pudo conectar al servidor.', 'error');
     }
 }
-// Lógica para el botón de ver contraseña
-// Aseguramos que el botón de ver funcione
-document.addEventListener('DOMContentLoaded', () => {
-    const btnVer = document.getElementById('btnVerLogAdmin');
-    const inputPass = document.getElementById('logPass');
-
-    if (btnVer && inputPass) {
-        btnVer.addEventListener('click', () => {
-            if (inputPass.type === 'password') {
-                inputPass.type = 'text';
-                btnVer.textContent = 'Ocultar';
-            } else {
-                inputPass.type = 'password';
-                btnVer.textContent = 'Ver';
-            }
-        });
-    }
-});
