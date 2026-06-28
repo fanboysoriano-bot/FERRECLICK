@@ -323,14 +323,67 @@ function completarPago() {
     window.location.href = 'orden_finalizada.html';
 }
 // Esta función se debe llamar cuando el usuario confirma el pago exitoso
-function finalizarCompraDefinitiva() {
-    const timestamp = new Date().getTime().toString().slice(-6); 
-    const numeroOrden = "FC-" + Math.floor(1000 + Math.random() * 9000) + "-" + timestamp;
-    const totalFinal = localStorage.getItem('total_final_pagado') || "0";
+async function finalizarCompraDefinitiva() {
+    const btn = document.querySelector('.btn-finalizar-pago'); // Cambia por tu clase real
+    if (btn) btn.disabled = true; // Evitar doble click
 
-    localStorage.setItem('orden_confirmada', numeroOrden);
-    localStorage.setItem('monto_confirmado', totalFinal);
-    
-    // CAMBIO AQUÍ: Esto borra la página de pago del historial de navegación
-    window.location.replace('orden_finalizada.html');
+    const carrito = JSON.parse(localStorage.getItem('carrito') || "[]");
+    const totalFinal = localStorage.getItem('ultimo_total') || "0";
+    const timestamp = new Date().getTime().toString().slice(-6);
+    const numeroOrden = "FC-" + Math.floor(1000 + Math.random() * 9000) + "-" + timestamp;
+
+    const datosPedido = {
+        id_usuario: localStorage.getItem('id_usuario'),
+        numero_orden: numeroOrden,
+        total: parseFloat(totalFinal.replace(/[^0-9.]/g, '')), // Limpia el signo $
+        productos: carrito
+    };
+
+    try {
+        const response = await fetch(`${API_URL}/api/guardar-pedido`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datosPedido)
+        });
+
+        if (response.ok) {
+            localStorage.setItem('orden_confirmada', numeroOrden);
+            localStorage.setItem('monto_confirmado', totalFinal);
+            
+            // Borramos el carrito solo si el pedido se guardó con éxito
+            localStorage.removeItem('carrito');
+            
+            window.location.replace('orden_finalizada.html');
+        } else {
+            alert("Hubo un error al registrar tu pedido. Intenta nuevamente.");
+            if (btn) btn.disabled = false;
+        }
+    } catch (error) {
+        console.error("Error:", error);
+        alert("Error de conexión al servidor.");
+        if (btn) btn.disabled = false;
+    }
+}
+async function registrarPedidoEnBD() {
+    // 1. Recolectamos toda la info de los lugares donde la guardaste
+    const datosPedido = {
+        id_usuario: localStorage.getItem('id_usuario'),
+        numero_orden: localStorage.getItem('orden_confirmada'),
+        total: parseFloat(localStorage.getItem('monto_confirmado')),
+        productos: JSON.parse(localStorage.getItem('carrito')),
+        direccion: localStorage.getItem('direccion_final_pedido')
+    };
+
+    // 2. Enviamos al servidor
+    const response = await fetch(`${API_URL}/api/guardar-pedido`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datosPedido)
+    });
+
+    if (response.ok) {
+        console.log("Pedido guardado en base de datos correctamente.");
+    } else {
+        console.error("Error al guardar en BD.");
+    }
 }

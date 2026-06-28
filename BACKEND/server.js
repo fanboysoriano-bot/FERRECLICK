@@ -163,10 +163,32 @@ app.get('/obtener-direcciones/:id_usuario', (req, res) => {
         res.json(results);
     });
 });
+// Asegúrate de tener esto en tu server.js
+app.post('/api/guardar-pedido', async (req, res) => {
+    // Recibimos los datos del cliente
+    const { id_usuario, numero_orden, total, productos, direccion } = req.body;
+    
+    // Convertimos los productos a JSON para guardarlos en una sola celda
+    const productosString = JSON.stringify(productos);
+
+    try {
+        // Usamos pool para manejar la conexión de forma eficiente
+        const [result] = await pool.query(
+            'INSERT INTO pedidos (id_usuario, numero_orden, total, productos_json, direccion_entrega, fecha_creacion) VALUES (?, ?, ?, ?, ?, NOW())',
+            [id_usuario, numero_orden, total, productosString, direccion]
+        );
+        
+        res.status(200).json({ success: true, message: 'Pedido registrado con éxito' });
+    } catch (err) {
+        console.error("Error al guardar pedido:", err);
+        res.status(500).json({ error: 'Error interno al guardar en BD' });
+    }
+});
+
+
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });
-
 const port = process.env.PORT || 8080;
 app.listen(port, () => {
     console.log(`Servidor corriendo en puerto ${port}`);
