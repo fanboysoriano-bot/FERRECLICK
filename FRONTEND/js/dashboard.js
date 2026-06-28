@@ -40,10 +40,20 @@ let todosLosProductos = []; // Variable global para guardar la lista completa
 async function cargarDatos() {
     try {
         const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/api/dashboard-stats');
+        
+        // --- AGREGA ESTO PARA DEPURAR ---
+        if (!response.ok) {
+            console.error("Error en servidor:", await response.text());
+            return;
+        }
+        
         const data = await response.json();
-        todosLosProductos = data.productos; // Guardamos todo
-        filtrarLista(todosLosProductos.filter(p => p.stock <= 20)); // Mostramos solo los de stock <= 20 por defecto
-    } catch (error) { console.error("Error:", error); }
+        console.log("Datos recibidos:", data); // <--- DEBE SALIR TU LISTA AQUÍ
+        todosLosProductos = data.productos;
+        // ... resto de tu código
+    } catch (error) { 
+        console.error("Error al conectar:", error); 
+    }
 }
 
 function filtrarLista(lista) {
