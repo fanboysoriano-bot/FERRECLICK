@@ -119,6 +119,31 @@ td { padding: 10px; border-bottom: 1px solid #ddd; text-align: center; }
     background: #444; color: white; border: none; padding: 5px 10px;
     border-radius: 4px; cursor: pointer; font-size: 10px;
 }
+/* Botones del módulo de Inventario */
+.inventario-botones {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 15px 0 20px;
+}
+
+.btn-inventario {
+    width: 100%;
+    padding: 12px;
+    background: #FFC107;
+    color: #232323;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-inventario:hover {
+    background: #e0a800;
+    transform: translateY(-1px);
+}
 
     </style>
 </head>
@@ -180,8 +205,25 @@ td { padding: 10px; border-bottom: 1px solid #ddd; text-align: center; }
     </div>
 </div>
 </div>
-        <div class="window"><h3>Inventario</h3><p id="ingresos-totales">Cargando...</p></div>
+        <div class="window">
+    <h3>Inventario</h3>
+
+    <div class="inventario-botones">
+        <button class="btn-inventario"
+        onclick="window.location.href='inventario.html'">
+    Gestionar Inventario
+</button>
+
+        <button class="btn-inventario"
+                onclick="window.location.href='agregar_producto.html'">
+            Agregar Producto Nuevo
+        </button>
     </div>
+
+    <div id="ingresos-totales">
+        <!-- Aquí después podrás mostrar estadísticas o información del inventario -->
+    </div>
+</div>
 
 <script src="../js/dashboard.js"></script>
 <script src="reportes.js"></script>
