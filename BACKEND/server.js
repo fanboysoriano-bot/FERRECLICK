@@ -185,7 +185,27 @@ app.post('/api/guardar-pedido', async (req, res) => {
     }
 });
 
+app.post('/login-admin', async (req, res) => {
+    const { correo, pass } = req.body;
 
+    try {
+        // Buscamos al admin por correo y contraseña
+        const [rows] = await pool.query(
+            'SELECT rol FROM administradores WHERE correo = ? AND password = ?',
+            [correo, pass]
+        );
+
+        if (rows.length > 0) {
+            // AQUÍ ES DONDE ENVIAS EL ROL AL FRONTEND
+            res.status(200).json({ success: true, rol: rows[0].rol });
+        } else {
+            res.status(401).json({ success: false });
+        }
+    } catch (err) {
+        console.error("Error en DB:", err);
+        res.status(500).json({ error: 'Error interno' });
+    }
+});
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });

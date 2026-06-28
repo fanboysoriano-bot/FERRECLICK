@@ -1,7 +1,7 @@
 // ======================================================
 // 1. GESTIÓN DE MODALES Y NAVEGACIÓN (GLOBALES)
 // ======================================================
-
+const API_URL = 'https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net';
 function abrirModalLogin() {
     const modal = document.getElementById('modalLogin');
     if (modal) modal.style.display = 'flex';
@@ -232,44 +232,48 @@ document.addEventListener("click", (e) => {
     }
 });
 // ======================================================
-// 4. LÓGICA DE REGISTRO ADMINISTRADOR (NUEVA IMPLEMENTACIÓN)
+// 4. LÓFIN ANDMIN
 // ======================================================
-const formRegistroAdmin = document.getElementById("formRegistroAdmin");
-if (formRegistroAdmin) {
-    formRegistroAdmin.addEventListener("submit", async (e) => {
-        e.preventDefault();
+async function ejecutarLoginAdmin() {
+    const correo = document.getElementById('logCorreo').value.trim();
+    const pass = document.getElementById('logPass').value;
 
-        const adminData = {
-            nombre: document.getElementById("regNombre").value.trim(),
-            correo: document.getElementById("regCorreo").value.trim(),
-            puesto: document.getElementById("regRol").value,
-            fisID: document.getElementById("regFisID").value.trim(),
-            pass: document.getElementById("regPass").value
-        };
+    if (!correo || !pass) {
+        Swal.fire('Campos vacíos', 'Por favor, ingresa tu correo y contraseña.', 'warning');
+        return;
+    }
 
-        try {
-            const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/usuario/registro_admin.html', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(adminData)
+    try {
+        const response = await fetch(`${API_URL}/login-admin`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ correo, pass })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+            // Guardamos la info
+            localStorage.setItem("usuarioActivo", correo);
+            localStorage.setItem("tipoSesion", "admin");
+            localStorage.setItem("rol", data.rol);
+            
+            // ALERTA DE PRUEBA: Confirmar que verificó bien
+            Swal.fire({
+                title: '¡Acceso Correcto!',
+                text: `Bienvenido. Tu rol es: ${data.rol}`,
+                icon: 'success',
+                confirmButtonColor: '#f3b333'
+            }).then(() => {
+                // Aquí podrías redirigir más tarde, por ahora se queda aquí
+                console.log("Credenciales verificadas. Rol recibido:", data.rol);
             });
-
-            const result = await response.json();
-
-            if (response.ok) {
-                Swal.fire({
-                    title: '¡Registro Exitoso!',
-                    html: `Administrador registrado.<br>Tu ID de sistema es: <b>${result.sysID}</b>`,
-                    icon: 'success',
-                    confirmButtonColor: '#f3b333'
-                }).then(() => {
-                    window.location.href = "../login_admin.html";
-                });
-            } else {
-                Swal.fire('Error', result.error || 'Credenciales no autorizadas', 'error');
-            }
-        } catch (error) {
-            Swal.fire('Error', 'No se pudo conectar al servidor', 'error');
+            
+        } else {
+            Swal.fire('Acceso Denegado', 'Credenciales incorrectas.', 'error');
         }
-    });
+    } catch (error) {
+        console.error("Error:", error);
+        Swal.fire('Error', 'No se pudo conectar al servidor.', 'error');
+    }
 }
