@@ -81,15 +81,21 @@ td { padding: 10px; border-bottom: 1px solid #ddd; text-align: center; }
 <main>
     <div class="grid-container">
         <div class="window"><h3>1. Notificaciones</h3><p id="notificaciones">Cargando...</p></div>
-        <div class="window">
+       <div class="window">
     <h3>2. Niveles de Stock</h3>
+    <div style="margin-bottom: 10px;">
+        <input type="text" 
+       id="input-sku" 
+       placeholder="Buscar por Nombre o SKU..." 
+       onkeyup="buscarProducto()" 
+       style="width: 90%; padding: 5px;">
+    </div>
     <div class="scroll-table">
         <table>
             <thead>
                 <tr><th>Producto</th><th>Stock</th><th>Estado</th></tr>
             </thead>
-            <tbody id="tabla-stock-body">
-                </tbody>
+            <tbody id="tabla-stock-body"></tbody>
         </table>
     </div>
 </div>

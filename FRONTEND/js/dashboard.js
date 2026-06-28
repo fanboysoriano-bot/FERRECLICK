@@ -35,3 +35,49 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.error("Error al cargar dashboard:", error);
     }
 });
+let todosLosProductos = []; // Variable global para guardar la lista completa
+
+async function cargarDatos() {
+    try {
+        const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/api/dashboard-stats');
+        const data = await response.json();
+        todosLosProductos = data.productos; // Guardamos todo
+        filtrarLista(todosLosProductos.filter(p => p.stock <= 20)); // Mostramos solo los de stock <= 20 por defecto
+    } catch (error) { console.error("Error:", error); }
+}
+
+function filtrarLista(lista) {
+    const tbody = document.getElementById('tabla-stock-body');
+    tbody.innerHTML = lista.map(p => {
+        let clase = p.stock < 5 ? 'critico' : p.stock <= 10 ? 'bajo' : 'mediano';
+        return `<tr><td>${p.nombre}</td><td>${p.stock}</td><td><span class="tag ${clase}">${p.stock < 5 ? 'CRÍTICO' : p.stock <= 10 ? 'BAJO' : 'MEDIANO'}</span></td></tr>`;
+    }).join('');
+}
+
+// Función de Búsqueda por SKU
+function buscarPorSKU() {
+    const sku = document.getElementById('input-sku').value.toUpperCase();
+    if (!sku) return filtrarLista(todosLosProductos.filter(p => p.stock <= 20));
+    
+    // Busca en toda la lista, incluso los de stock > 20
+    const encontrado = todosLosProductos.filter(p => p.sku && p.sku.toUpperCase().includes(sku));
+    filtrarLista(encontrado);
+}
+function buscarProducto() {
+    const busqueda = document.getElementById('input-sku').value.toUpperCase();
+    
+    // Si el buscador está vacío, volvemos a mostrar solo los de stock <= 20
+    if (!busqueda) {
+        filtrarLista(todosLosProductos.filter(p => p.stock <= 20));
+        return;
+    }
+    
+    // Filtramos si el nombre o el SKU contienen lo que el usuario escribió
+    const encontrados = todosLosProductos.filter(p => {
+        const nombre = p.nombre ? p.nombre.toUpperCase() : "";
+        const sku = p.sku ? p.sku.toUpperCase() : "";
+        return nombre.includes(busqueda) || sku.includes(busqueda);
+    });
+    
+    filtrarLista(encontrados);
+}
