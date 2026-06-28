@@ -171,3 +171,26 @@ async function cargarReportes(fechaInicio, fechaFin) {
         </tr>
     `).join('');
 }
+async function cargarMiniReporte() {
+    try {
+        const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/api/reportes-resumen');
+        const data = await response.json(); // Se espera: { ventas: 852430.50, ordenes: 1450, ticket: 1729.50 }
+        
+        document.getElementById('mini-reporte-container').innerHTML = `
+            <div class="stat-card">
+                <span class="stat-value">$${data.ventas.toLocaleString()}</span>
+                <span class="stat-label">Ventas Totales</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">${data.ordenes.toLocaleString()}</span>
+                <span class="stat-label">Órdenes Finalizadas</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">$${data.ticket.toLocaleString()}</span>
+                <span class="stat-label">Ticket Promedio</span>
+            </div>
+        `;
+    } catch (e) {
+        document.getElementById('mini-reporte-container').innerHTML = "Error al cargar datos.";
+    }
+}

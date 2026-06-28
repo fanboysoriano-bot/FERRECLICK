@@ -90,9 +90,12 @@ td { padding: 10px; border-bottom: 1px solid #ddd; text-align: center; }
 /* Clase para el modo pantalla completa */
 .fullscreen {
     position: fixed !important;
-    top: 0; left: 0; width: 100vw; height: 100vh;
-    background: white; z-index: 9999;
-    overflow-y: auto; padding: 40px !important;
+    top: 0; left: 0; 
+    width: 100vw; height: 100vh;
+    background: #f5f6f8; 
+    z-index: 9999;
+    padding: 40px;
+    overflow-y: auto;
 }
 .btn-toggle-view {
     background: #444; color: white; border: none; padding: 5px 10px;
@@ -134,20 +137,21 @@ td { padding: 10px; border-bottom: 1px solid #ddd; text-align: center; }
         </table>
     </div>
 </div>
-        <div class="window">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="window" id="contenedor-reportes-principal">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px;">
         <h3>3. Reportes</h3>
-        <button class="btn-toggle-view" onclick="toggleFullscreen()">Expandir / Contraer</button>
+        <button class="btn-toggle-view" onclick="expandirReporte()">Expandir / Ver Todo</button>
     </div>
     
-    <div id="contenedor-reportes-interno" style="padding: 10px; font-size: 12px;">
-        <p>Seleccione un periodo para generar el reporte.</p>
+    <div id="mini-reporte-container" class="stats-grid">
+        <p>Cargando indicadores...</p>
     </div>
 </div>
         <div class="window"><h3>4. Ingresos</h3><p id="ingresos-totales">Cargando...</p></div>
     </div>
 
     <script src="../js/dashboard.js"></script>
+    <script src="reportes.js"></script> ```
 </main>
 
 </body>
