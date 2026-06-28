@@ -99,26 +99,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         const data = await response.json();
         const productos = data.productos || [];
 
-        // 1. Lógica de la Tabla (Solo <= 20)
+        // 1. Lógica de la Tabla: Mostramos hasta 20 (Incluye medianos)
         const tbody = document.getElementById('tabla-stock-body');
-        const alertas = productos.filter(p => p.stock <= 10);
+        const listaTabla = productos.filter(p => p.stock <= 20);
 
-        tbody.innerHTML = alertas.length > 0 
-            ? alertas.map(p => {
+        tbody.innerHTML = listaTabla.length > 0 
+            ? listaTabla.map(p => {
                 let clase = p.stock <= 5 ? 'critico' : (p.stock <= 10 ? 'bajo' : 'mediano');
                 let texto = p.stock <= 5 ? 'CRÍTICO' : (p.stock <= 10 ? 'BAJO' : 'MEDIANO');
                 return `<tr><td>${p.nombre}</td><td>${p.stock}</td><td><span class="tag ${clase}">${texto}</span></td></tr>`;
               }).join('')
             : '<tr><td colspan="3">Todo bajo control (Stock > 20)</td></tr>';
 
-        // 2. Lógica de Notificaciones (Solo <= 20, se borran solas al subir el stock)
+        // 2. Lógica de Notificaciones: Solo Críticos y Bajos (<= 10)
         const contenedor = document.getElementById('contenedor-notificaciones');
-        contenedor.innerHTML = alertas.length > 0 
-            ? alertas.map(p => {
+        const listaNotificaciones = productos.filter(p => p.stock <= 10);
+
+        contenedor.innerHTML = listaNotificaciones.length > 0 
+            ? listaNotificaciones.map(p => {
                 let clase = p.stock <= 5 ? 'alerta-critico' : 'alerta-mediano';
                 let icono = p.stock <= 5 ? '⚠️' : 'ℹ️';
-                
-                // Generar fecha y hora
                 const ahora = new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
                 
                 return `
