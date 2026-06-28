@@ -93,48 +93,43 @@ function buscarProducto() {
 
 ////////////////////////////////////////////////////
 //NOTIFICACIONES//
-function generarNotificaciones(productos) {
-    const contenedor = document.getElementById('contenedor-notificaciones');
-    
-    // Filtramos solo productos que tienen algún detalle de stock (<= 20)
-    const productosAAtender = productos.filter(p => p.stock <= 20);
-    
-    contenedor.innerHTML = productosAAtender.map(p => {
-        let clase = '', mensaje = '', icono = '';
-        
-        if (p.stock === 0) {
-            clase = 'alerta-agotado';
-            mensaje = `¡Agotado! ${p.nombre} no tiene existencias.`;
-            icono = '🚫';
-        } else if (p.stock < 5) {
-            clase = 'alerta-critico';
-            mensaje = `¡Crítico! ${p.nombre} están por acabarse (${p.stock} restantes).`;
-            icono = '⚠️';
-        } else {
-            clase = 'alerta-mediano';
-            mensaje = `Quedan pocas piezas de ${p.nombre} (${p.stock} restantes).`;
-            icono = 'ℹ️';
-        }
-        
-        return `
-            <div class="notificacion-card ${clase}">
-                <span class="alerta-titulo">${icono} ${mensaje}</span>
-            </div>
-        `;
-    }).join('');
-}
-async function cargarDashboard() {
+document.addEventListener('DOMContentLoaded', async () => {
     try {
         const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/api/dashboard-stats');
         const data = await response.json();
-        
-        // 1. Llenamos el stock (tabla)
-        filtrarLista(data.productos.filter(p => p.stock <= 20));
-        
-        // 2. Llenamos las notificaciones (nuevo)
-        generarNotificaciones(data.productos);
-        
+        const productos = data.productos || [];
+
+        // 1. Lógica de la Tabla (Solo <= 20)
+        const tbody = document.getElementById('tabla-stock-body');
+        const alertas = productos.filter(p => p.stock <= 10);
+
+        tbody.innerHTML = alertas.length > 0 
+            ? alertas.map(p => {
+                let clase = p.stock <= 5 ? 'critico' : (p.stock <= 10 ? 'bajo' : 'mediano');
+                let texto = p.stock <= 5 ? 'CRÍTICO' : (p.stock <= 10 ? 'BAJO' : 'MEDIANO');
+                return `<tr><td>${p.nombre}</td><td>${p.stock}</td><td><span class="tag ${clase}">${texto}</span></td></tr>`;
+              }).join('')
+            : '<tr><td colspan="3">Todo bajo control (Stock > 20)</td></tr>';
+
+        // 2. Lógica de Notificaciones (Solo <= 20, se borran solas al subir el stock)
+        const contenedor = document.getElementById('contenedor-notificaciones');
+        contenedor.innerHTML = alertas.length > 0 
+            ? alertas.map(p => {
+                let clase = p.stock <= 5 ? 'alerta-critico' : 'alerta-mediano';
+                let icono = p.stock <= 5 ? '⚠️' : 'ℹ️';
+                
+                // Generar fecha y hora
+                const ahora = new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+                
+                return `
+                    <div class="notificacion-card ${clase}">
+                        <span class="alerta-titulo">${icono} ${p.nombre}</span>
+                        <small>Stock actual: ${p.stock} | ${ahora}</small>
+                    </div>`;
+              }).join('')
+            : '<p style="padding:10px; color:#666;">No hay notificaciones pendientes.</p>';
+
     } catch (error) {
-        console.error("Error al cargar dashboard:", error);
+        console.error("Error crítico en dashboard:", error);
     }
-}
+});
