@@ -235,11 +235,12 @@ document.addEventListener("click", (e) => {
 // 4. LÓFIN ANDMIN
 // ======================================================
 async function ejecutarLoginAdmin() {
+    console.log("DEBUG: Botón presionado"); // Esto es para confirmar si el botón vive
     const correo = document.getElementById('logCorreo').value.trim();
     const pass = document.getElementById('logPass').value;
 
     if (!correo || !pass) {
-        Swal.fire('Campos vacíos', 'Por favor, ingresa tu correo y contraseña.', 'warning');
+        alert("Campos vacíos");
         return;
     }
 
@@ -275,3 +276,20 @@ async function ejecutarLoginAdmin() {
         Swal.fire('Error', 'No se pudo conectar al servidor.', 'error');
     }
 }
+// Lógica para el botón de ver contraseña
+document.addEventListener('DOMContentLoaded', () => {
+    const btnVer = document.getElementById('btnVerLogAdmin');
+    const inputPass = document.getElementById('logPass');
+
+    if (btnVer && inputPass) {
+        btnVer.addEventListener('click', () => {
+            if (inputPass.type === 'password') {
+                inputPass.type = 'text';
+                btnVer.textContent = 'Ocultar';
+            } else {
+                inputPass.type = 'password';
+                btnVer.textContent = 'Ver';
+            }
+        });
+    }
+});
