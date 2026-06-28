@@ -1,0 +1,103 @@
+[33m30ffd10[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m Actualizacion de pedidos
+[33m3f9757a[m Actualizacion de pedidos
+[33mbd97e85[m Actualizacion de pedidos
+[33m490c7d4[m Actualizacion de pedidos
+[33m81add5e[m Actualizacion de pedidos
+[33m3d09e9f[m Actualizacion de pedidos
+[33mf0f6aa8[m Actualizacion de pedidos
+[33m1a81067[m Implementa guardado de pedidos, ajusta esquema de BD y actualiza servidor a pool de conexiones
+[33m04bfafe[m Implementa guardado de pedidos, ajusta esquema de BD y actualiza servidor a pool de conexiones
+[33mf7acc04[m Implementa lógica de guardado de pedido en BD y vinculación con botón de pago
+[33mf6bca4c[m Implementa lógica de guardado de pedido en BD y vinculación con botón de pago
+[33m9eae72c[m Bloquea botón atrás del navegador tras finalizar compra
+[33m8e856c7[m Bloquea botón atrás del navegador tras finalizar compra
+[33md68c6b9[m Bloquea botón atrás del navegador tras finalizar compra
+[33m095994f[m Bloquea botón atrás del navegador tras finalizar compra
+[33m7b5a11d[m Bloquea botón atrás del navegador tras finalizar compra
+[33m3dd7d9d[m Bloquea botón atrás del navegador tras finalizar compra
+[33m69ada99[m Finaliza lógica de botón deshabilitado y mejora flujo de órdenes dinámicas
+[33m9bfe859[m Mejora UX: botón de pago deshabilitado por defecto hasta seleccionar dirección
+[33m3218f26[m Mejora UX: botón de pago deshabilitado por defecto hasta seleccionar dirección
+[33m3f3781e[m Corrige función duplicada seleccionarDireccion en ventas.js para permitir avanzar al pago
+[33m18f5ba4[m Flujo de ventas completado: ventas.js limpio, validación de dirección y pantalla final unificada
+[33m9e2dc03[m Flujo de ventas completado: ventas.js limpio, validación de dirección y pantalla final unificada
+[33m3028380[m Sincronización final: flujo de validación de pago unificado y persistencia de datos de orden
+[33me37cce4[m Sincronizar número de orden y monto final entre pantalla de pago y orden_finalizada.html
+[33m7e755c0[m Refactorización y limpieza de ventas.js: eliminación de duplicidad y lógica de validación corregida
+[33m46529dc[m Refactorización y limpieza de ventas.js: eliminación de duplicidad y lógica de validación corregida
+[33m3b87460[m Añadir validación de dirección y redirección a pago_final.html
+[33m7e4f4bc[m Añadir validación de dirección y redirección a pago_final.html
+[33m17b131a[m Finalizar implementación de resumen de cargos y añadir redirección al botón de continuar
+[33mf4a5545[m Centralizar lógica de resumen en ventas.js y limpiar duplicidad de funciones
+[33mfd3d5ee[m Corregir persistencia de subtotal en localStorage y sincronizar lógica de resumen de cargos
+[33m1897d64[m Corregir lógica de suma (IVA + envío) en resumen_cargos.html
+[33mcb710b0[m Implementar cálculo dinámico de envío y redirecciones en flujo de entrega
+[33m2649db3[m Redirigir a metodo_entrega.html y aplicar validaciones en carrito y direcciones
+[33madbfdf7[m Permitir numeros en campos de entre-calle y restringir simbolos especiales
+[33m06bfa83[m Añadir validaciones estrictas y restricciones de tipo en formulario de direcciones
+[33m146dbad[m Integrar id_usuario en direcciones y centrar botones de pago
+[33m49cc18c[m Integrar id_usuario en direcciones y centrar botones de pago
+[33m201d43f[m Implementar carga dinamica de direcciones desde base de datos
+[33m484ebdf[m Implementar carga dinamica de direcciones desde base de datos
+[33mb153181[m Implementar carga dinamica de direcciones desde base de datos
+[33m90a2d40[m Implementar carga dinamica de direcciones desde base de datos
+[33mfb80d17[m Implementar carga dinamica de direcciones desde base de datos
+[33mce983a6[m Limpieza total de tabla y eliminación de validación de sesión
+[33m450c72c[m Corregir insercion a tabla direcciones sincronizando campos
+[33mf391c03[m Actualizar a tabla direcciones simple
+[33m0f4747d[m Corregir insercion de direcciones y error 500
+[33mde16e20[m Implementar guardado de nueva direccion
+[33mdcf9e5f[m Actualizacion de login e IDs de usuario
+[33m684ee4c[m Actualizacion de login e IDs de usuario
+[33m7f8f2d9[m Depuración: agregado log para revisar datos de direccion
+[33m60b6129[m Depuración: agregado log para revisar datos de direccion
+[33ma38a4e1[m Actualizacion de lógica de direcciones y conexión con servidor
+[33m065f689[m Corrección de ruta de servidor
+[33mee7d8bc[m Forzar despliegue de nuevo
+[33m81a2c88[m Corrección de inicio
+[33mf06706e[m Integrar nuevos campos de dirección y preparar lógica de guardado
+[33m41cd157[m Actualizacion completa de frontend y backend
+[33m617d09c[m Actualizacion completa de frontend y backend
+[33md985470[m Actualizacion completa de frontend y backend
+[33m18ca93c[m Integrar nuevos campos de dirección y preparar lógica de guardado
+[33me3b6914[m Cambio directo de redirección en HTML y limpieza de JS
+[33me6a31c3[m Corregir redirección del botón de pago y eliminar conflictos de eventos
+[33m1463d9b[m Corregir redirección del botón de pago y eliminar conflictos de eventos
+[33mb2226b7[m Refactorización de ventas.js, eliminación de funciones duplicadas y corrección de redirección de pago
+[33m1e095c0[m Refactorización de ventas.js, eliminación de funciones duplicadas y corrección de redirección de pago
+[33m0a72700[m Refactorización de ventas.js, eliminación de funciones duplicadas y corrección de redirección de pago
+[33mb94de60[m Actualizar interfaz de direcciones y corregir flujo de compra
+[33mbcca5c3[m Actualizar estructura HTML y lógica JS de edición de carrito
+[33m18c9ca7[m Actualizar estructura HTML y lógica JS de edición de carrito
+[33m87931b5[m Refactorización de lógica de renderizado y corrección de persistencia de caché
+[33m15d9f0b[m Refactorización de lógica de renderizado y corrección de persistencia de caché
+[33mab36e31[m Corregir UI al regresar con boton atras mediante evento pageshow
+[33m4092e93[m Corregir UI de carrito vacio y forzar refresco de datos al volver con paginas cache
+[33m2c8c17c[m Ajustar UI de carrito vacio y ocultar boton vaciar cuando no hay productos
+[33mcedf9d8[m Corregir estado de boton: uso de opacity para mantener diseño original
+[33mf7f69ef[m Mover boton fuera de contenedor para evitar cambios de estilo
+[33m01b0a5f[m Corregir renderizado: controlar estado del boton sin alterar diseño
+[33mdce663f[m Actualizar estilos CSS del carrito
+[33m70700ba[m Ajustar lógica de estado del botón: mantener diseño original y controlar disabled
+[33m90469a8[m Controlar visibilidad del boton finalizar mediante ID
+[33m88f8934[m Controlar visibilidad del boton finalizar mediante ID
+[33m7296526[m Actualizar logica de renderizado para control de boton
+[33m3561f75[m Corregir renderizado, botones y actualizar estructura de archivos
+[33m51b195b[m Actualizar estilos CSS del carrito
+[33m2374fa0[m Corregir renderizado de carrito: boton deshabilitado y ruta correcta
+[33m4139ddc[m Renombrar boton y agregar validacion de estado en carrito
+[33m9c70485[m Renombrar boton y agregar validacion de estado en carrito
+[33m6c1344c[m Renombrar boton y agregar validacion de estado en carrito
+[33m9e2f3ee[m Corregir logica de refresco de carrito y estado del boton finalizar
+[33mc4bf2d3[m Corregir renderizado del total y estado del boton finalizar compra
+[33m5a8759c[m Corregir renderizado del total y estado del boton finalizar compra
+[33m2517042[m Corregir renderizado del total y estado del boton finalizar compra
+[33m27d4f3f[m Corregir renderizado del total y estado del boton finalizar compra
+[33m605e285[m Refactorizar detalle producto y logica de carrito
+[33m10fef02[m Refactorizar detalle producto y logica de carrito
+[33mdb7d7ae[m Refactorizar detalle producto y logica de carrito
+[33mafb8129[m Implementar validacion de sesion y carrito
+[33m21e7245[m update login and sessions
+[33m36e34dc[m update login and sessions
+[33m6741d96[m update login and sessions
+[33m84c8624[m Finalizando lógica de login clientes con valida
