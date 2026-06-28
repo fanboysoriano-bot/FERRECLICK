@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Administración - FerreClick</title>
+    <style>
+        :root {
+            --color-negro: #232323;
+            --color-amarillo: #FFC107;
+            --color-blanco: #FFFFFF;
+            --color-fondo: #f4f4f4;
+            --border-color: #ddd;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; display: flex; margin: 0; background: var(--color-fondo); }
+
+        /* Barra Lateral */
+        nav { width: 260px; background: var(--color-negro); color: var(--color-blanco); height: 100vh; padding: 20px; }
+        nav h2 { color: var(--color-amarillo); text-align: center; }
+        nav ul { list-style: none; padding: 0; }
+        nav li { padding: 15px; border-bottom: 1px solid #444; cursor: pointer; }
+        nav li:hover { background: var(--color-amarillo); color: var(--color-negro); }
+
+        /* Área Principal */
+        main { flex: 1; padding: 30px; }
+
+        /* Grid de 4 ventanas */
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .window {
+            background: var(--color-blanco);
+            border: 2px solid var(--color-negro);
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 200px;
+        }
+
+        .window h3 {
+            margin-top: 0;
+            color: var(--color-negro);
+            border-bottom: 2px solid var(--color-amarillo);
+            padding-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h2>FERRECLICK</h2>
+    <ul>
+        <li>Dashboard</li>
+        <li>Inventario</li>
+        <li>Ventas</li>
+        <li>Usuarios</li>
+    </ul>
+</nav>
+
+<main>
+    <div class="grid-container">
+        <div class="window"><h3>1. Notificaciones</h3><p>Contenido aquí...</p></div>
+        <div class="window"><h3>2. Niveles de Stock</h3><p>Contenido aquí...</p></div>
+        <div class="window"><h3>3. Reportes</h3><p>Contenido aquí...</p></div>
+        <div class="window"><h3>4. Ingresos</h3><p>Contenido aquí...</p></div>
+    </div>
+</main>
+
+</body>
+</html>

@@ -205,6 +205,42 @@ app.post('/login-admin', (req, res) => {
         }
     });
 });
+
+app.get('/api/datos-dashboard', (req, res) => {
+    // Ejemplo de consulta para obtener datos del día
+    const query = `
+        SELECT 
+            (SELECT COUNT(*) FROM productos WHERE stock < 5) as stockBajo,
+            (SELECT COUNT(*) FROM ventas WHERE fecha = CURDATE()) as ventasHoy,
+            (SELECT SUM(total) FROM ventas WHERE fecha = CURDATE()) as ingresos
+    `;
+    
+    db.query(query, (err, results) => {
+        if (err) return res.status(500).json({ error: 'Error' });
+        res.json({
+            stockBajo: results[0].stockBajo,
+            ventasHoy: results[0].ventasHoy,
+            ingresos: results[0].ingresos || 0
+        });
+    });
+});
+app.get('/api/dashboard-stats', (req, res) => {
+    // Consulta: Cuenta productos con stock bajo (ej. menos de 5 unidades)
+    const query = `
+        SELECT 
+            (SELECT COUNT(*) FROM productos WHERE stock < 5) as stockBajo,
+            (SELECT SUM(stock) FROM productos) as totalInventario,
+            (SELECT COUNT(*) FROM productos) as totalProductos
+    `;
+    
+    db.query(query, (err, results) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ error: 'Error en BD' });
+        }
+        res.json(results[0]);
+    });
+});
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });

@@ -4,63 +4,48 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de Administración - FerreClick</title>
-    <style>
-        /* Paleta FerreClick */
+        <style>
         :root {
             --color-negro: #232323;
             --color-amarillo: #FFC107;
             --color-blanco: #FFFFFF;
             --color-fondo: #f4f4f4;
+            --border-color: #ddd;
         }
 
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            display: flex; 
-            margin: 0; 
-            background: var(--color-fondo); 
-        }
+        body { font-family: 'Segoe UI', sans-serif; display: flex; margin: 0; background: var(--color-fondo); }
 
         /* Barra Lateral */
-        nav { 
-            width: 260px; 
-            background: var(--color-negro); 
-            color: var(--color-blanco); 
-            height: 100vh; 
-            padding: 20px; 
-        }
-        nav h2 { color: var(--color-amarillo); text-align: center; margin-bottom: 30px; }
+        nav { width: 260px; background: var(--color-negro); color: var(--color-blanco); height: 100vh; padding: 20px; }
+        nav h2 { color: var(--color-amarillo); text-align: center; }
         nav ul { list-style: none; padding: 0; }
-        nav li { 
-            padding: 15px; 
-            border-bottom: 1px solid #444; 
-            cursor: pointer; 
-            transition: 0.3s;
-        }
-        nav li:hover { background: var(--color-amarillo); color: var(--color-negro); font-weight: bold; }
-        
+        nav li { padding: 15px; border-bottom: 1px solid #444; cursor: pointer; }
+        nav li:hover { background: var(--color-amarillo); color: var(--color-negro); }
+
         /* Área Principal */
         main { flex: 1; padding: 30px; }
-        .card { 
-            background: var(--color-blanco); 
-            padding: 25px; 
-            border-radius: 8px; 
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+
+        /* Grid de 4 ventanas */
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
         }
-        h1 { color: var(--color-negro); border-left: 5px solid var(--color-amarillo); padding-left: 15px; }
-        
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th { background-color: var(--color-negro); color: var(--color-blanco); padding: 12px; text-align: left; }
-        td { border-bottom: 1px solid #ddd; padding: 12px; }
-        
-        .btn-accion { 
-            background: var(--color-amarillo); 
-            border: none; 
-            padding: 8px 15px; 
-            cursor: pointer; 
-            border-radius: 4px; 
-            font-weight: bold;
+
+        .window {
+            background: var(--color-blanco);
+            border: 2px solid var(--color-negro);
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 200px;
         }
-        .btn-accion:hover { opacity: 0.9; }
+
+        .window h3 {
+            margin-top: 0;
+            color: var(--color-negro);
+            border-bottom: 2px solid var(--color-amarillo);
+            padding-bottom: 10px;
+        }
     </style>
 </head>
 <body>
@@ -77,33 +62,14 @@
 </nav>
 
 <main>
-    <div class="card">
-        <h1>Gestión de Productos</h1>
-        <button class="btn-accion" style="margin-bottom: 15px;">+ Agregar Nuevo Producto</button>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Producto</th>
-                    <th>Precio</th>
-                    <th>Stock</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>001</td>
-                    <td>Arco de Segueta</td>
-                    <td>$180</td>
-                    <td>20</td>
-                    <td>
-                        <button class="btn-accion">Editar</button>
-                        <button class="btn-accion" style="background:#ff5252; color:white;">Eliminar</button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+    <div class="grid-container">
+        <div class="window"><h3>1. Notificaciones</h3><p id="notificaciones">Cargando...</p></div>
+        <div class="window"><h3>2. Niveles de Stock</h3><p id="stock-critico">Cargando...</p></div>
+        <div class="window"><h3>3. Reportes</h3><p id="resumen-ventas">Cargando...</p></div>
+        <div class="window"><h3>4. Ingresos</h3><p id="ingresos-totales">Cargando...</p></div>
     </div>
+
+    <script src="../js/dashboard.js"></script>
 </main>
 
 </body>
