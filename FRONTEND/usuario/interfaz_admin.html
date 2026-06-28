@@ -76,6 +76,17 @@ td { padding: 10px; border-bottom: 1px solid #ddd; text-align: center; }
 .bajo { background-color: #ffc107; color: #232323; } /* Amarillo */
 .mediano { background-color: #007bff; } /* Azul */
 .alto { background-color: #28a745; } /* Verde */
+.notificacion-card {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 5px;
+    display: flex;
+    flex-direction: column;
+}
+.alerta-titulo { font-weight: bold; font-size: 13px; }
+.alerta-critico { color: #cc0000; }
+.alerta-mediano { color: #b8860b; }
+.alerta-agotado { color: #666; font-style: italic; }
     </style>
 </head>
 <body>
@@ -93,7 +104,11 @@ td { padding: 10px; border-bottom: 1px solid #ddd; text-align: center; }
 
 <main>
     <div class="grid-container">
-        <div class="window"><h3>1. Notificaciones</h3><p id="notificaciones">Cargando...</p></div>
+        <div class="window">
+    <h3>1. Notificaciones</h3>
+    <div id="contenedor-notificaciones" class="scroll-table">
+        </div>
+</div>
       <div class="window">
     <h3>2. Niveles Bajos de  Stock</h3>
     <div class="scroll-table">

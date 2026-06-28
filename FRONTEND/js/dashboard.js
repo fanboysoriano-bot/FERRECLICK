@@ -90,3 +90,51 @@ function buscarProducto() {
     console.log("Resultados encontrados:", encontrados); // <-- Esto te dirá si el filtro está vacío
     filtrarLista(encontrados);
 }
+
+////////////////////////////////////////////////////
+//NOTIFICACIONES//
+function generarNotificaciones(productos) {
+    const contenedor = document.getElementById('contenedor-notificaciones');
+    
+    // Filtramos solo productos que tienen algún detalle de stock (<= 20)
+    const productosAAtender = productos.filter(p => p.stock <= 20);
+    
+    contenedor.innerHTML = productosAAtender.map(p => {
+        let clase = '', mensaje = '', icono = '';
+        
+        if (p.stock === 0) {
+            clase = 'alerta-agotado';
+            mensaje = `¡Agotado! ${p.nombre} no tiene existencias.`;
+            icono = '🚫';
+        } else if (p.stock < 5) {
+            clase = 'alerta-critico';
+            mensaje = `¡Crítico! ${p.nombre} están por acabarse (${p.stock} restantes).`;
+            icono = '⚠️';
+        } else {
+            clase = 'alerta-mediano';
+            mensaje = `Quedan pocas piezas de ${p.nombre} (${p.stock} restantes).`;
+            icono = 'ℹ️';
+        }
+        
+        return `
+            <div class="notificacion-card ${clase}">
+                <span class="alerta-titulo">${icono} ${mensaje}</span>
+            </div>
+        `;
+    }).join('');
+}
+async function cargarDashboard() {
+    try {
+        const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/api/dashboard-stats');
+        const data = await response.json();
+        
+        // 1. Llenamos el stock (tabla)
+        filtrarLista(data.productos.filter(p => p.stock <= 20));
+        
+        // 2. Llenamos las notificaciones (nuevo)
+        generarNotificaciones(data.productos);
+        
+    } catch (error) {
+        console.error("Error al cargar dashboard:", error);
+    }
+}
