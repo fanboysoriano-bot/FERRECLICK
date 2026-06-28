@@ -187,13 +187,11 @@ app.post('/api/guardar-pedido', async (req, res) => {
 
 app.post('/login-admin', async (req, res) => {
     const { correo, pass } = req.body;
-    console.log("Intentando login para:", correo); // Verás esto en los logs de Azure
+    console.log("Intentando login para:", correo);
 
     try {
-        // Probamos si la base de datos responde
-        if (!pool) throw new Error("No hay conexión a la base de datos");
-
-        const [rows] = await pool.query(
+        // CAMBIA 'pool' POR 'db' AQUÍ ABAJO
+        const [rows] = await db.query( 
             'SELECT rol FROM administradores WHERE correo = ? AND password = ?',
             [correo, pass]
         );
@@ -204,7 +202,6 @@ app.post('/login-admin', async (req, res) => {
             res.status(401).json({ success: false, message: "Usuario no encontrado" });
         }
     } catch (err) {
-        // ESTA LÍNEA ES LA CLAVE. Envía el error real al navegador.
         console.error("ERROR DETALLADO:", err);
         res.status(500).json({ error: err.message }); 
     }
