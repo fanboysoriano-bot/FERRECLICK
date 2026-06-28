@@ -259,14 +259,16 @@ async function ejecutarLoginAdmin() {
             localStorage.setItem("tipoSesion", "admin");
             localStorage.setItem("rol", data.rol);
             
-            Swal.fire({
-                title: '¡Acceso Correcto!',
-                text: 'Bienvenido administrador',
-                icon: 'success',
-                confirmButtonColor: '#f3b333'
-            }).then(() => {
-                window.location.href = 'dashboard_admin.html';
-            });
+           Swal.fire({
+    title: '¡Acceso Correcto!',
+    text: 'Bienvenido administrador',
+    icon: 'success',
+    confirmButtonColor: '#f3b333'
+}).then((result) => {
+    if (result.isConfirmed) {
+        window.location.href = 'interfaz_admin.html';
+    }
+});
         } else {
             // Esto captura el error 401 que devuelve tu servidor
             Swal.fire('Acceso Denegado', data.message || 'Credenciales incorrectas.', 'error');
