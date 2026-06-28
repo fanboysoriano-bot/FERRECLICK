@@ -35,22 +35,32 @@ async function cargarMiniReporte() {
     }
 }
 
-async function expandirReporte() {
-    const contenedor = document.getElementById('contenedor-reportes-principal');
+function expandirReporte() {
+    alert("¡El botón funciona!");
+    window.open('reportes.html', '_blank');
+}
+// Ejemplo de cómo llenar tus nuevos campos desde reportes.js
+async function llenarReporte(data) {
+    // Llenar estadísticas superiores
+    document.getElementById('ventasTotales').innerText = `$${data.ventas.toLocaleString()}`;
+    document.getElementById('ordenesFinalizadas').innerText = data.ordenes.toLocaleString();
+    document.getElementById('ticketPromedio').innerText = `$${data.ticket.toLocaleString()}`;
+
+    // Llenar tabla de productos
+    const tbody = document.getElementById('topProductos');
+    tbody.innerHTML = data.productos.map((p, index) => `
+        <tr>
+            <td><div class="rank-box">${index + 1}</div></td>
+            <td>${p.nombre}</td>
+            <td>${p.unidades}</td>
+            <td>
+                ${p.porcentaje}%
+                <div class="progress-mini"><div class="progress-fill" style="width: ${p.porcentaje}%"></div></div>
+            </td>
+        </tr>
+    `).join('');
     
-    // Aplicamos clase CSS para expandir
-    contenedor.classList.add('fullscreen');
-    
-    try {
-        const response = await fetch('reportes.html');
-        const htmlDetallado = await response.text();
-        
-        // Inyectamos el reporte completo
-        contenedor.innerHTML = `
-            <button class="btn-toggle-view" onclick="location.reload()" style="position:fixed; top:20px; right:20px; z-index:10001;">CERRAR REPORTE</button>
-            <div style="padding: 40px;">${htmlDetallado}</div>
-        `;
-    } catch (error) {
-        alert("No se encontró el archivo reportes.html");
-    }
+    // Llenar ingresos
+    document.getElementById('totalIngresos').innerText = `$${data.totalIngreso.toLocaleString()}`;
+    // ... etc para los otros campos
 }
