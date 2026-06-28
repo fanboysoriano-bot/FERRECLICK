@@ -207,7 +207,7 @@ app.post('/login-admin', (req, res) => {
 });
 
 app.get('/api/dashboard-stats', (req, res) => {
-    // 1. SELECT corregido: agregamos 'sku'
+    // Esta es la versión correcta, trae nombre, stock y sku
     const query = 'SELECT nombre, stock, sku FROM productos';
     
     db.query(query, (err, results) => {
@@ -217,12 +217,6 @@ app.get('/api/dashboard-stats', (req, res) => {
         }
         
         // Enviamos los datos con los nombres correctos
-        res.json({ productos: results });
-    });
-});
-app.get('/api/dashboard-stats', (req, res) => {
-    db.query('SELECT nombre, stock FROM productos', (err, results) => {
-        if (err) return res.status(500).send(err);
         res.json({ productos: results });
     });
 });
