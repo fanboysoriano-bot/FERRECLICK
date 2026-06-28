@@ -1,7 +1,7 @@
 // ======================================================
 // 1. GESTIÓN DE MODALES Y NAVEGACIÓN (GLOBALES)
 // ======================================================
-const API_URL = 'https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/';
+const API_URL = 'https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net';
 function abrirModalLogin() {
     const modal = document.getElementById('modalLogin');
     if (modal) modal.style.display = 'flex';
@@ -235,20 +235,16 @@ document.addEventListener("click", (e) => {
 // 4. LÓFIN ANDMIN
 // ======================================================
 async function ejecutarLoginAdmin() {
-    console.log("DEBUG: Botón presionado");
-    
-    // Obtenemos los valores de los inputs
+    console.log("DEBUG: Botón presionado"); // Esto es para confirmar si el botón vive
     const correo = document.getElementById('logCorreo').value.trim();
     const pass = document.getElementById('logPass').value;
 
-    // Validación de campos vacíos
     if (!correo || !pass) {
-        Swal.fire('Campos vacíos', 'Por favor, ingresa tu correo y contraseña.', 'warning');
+        alert("Campos vacíos");
         return;
     }
 
     try {
-        // Ejecutamos la petición al servidor
         const response = await fetch(`${API_URL}/login-admin`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -258,7 +254,7 @@ async function ejecutarLoginAdmin() {
         const data = await response.json();
 
         if (response.ok && data.success) {
-            // Guardamos los datos de sesión
+            // Guardamos los datos
             localStorage.setItem("usuarioActivo", correo);
             localStorage.setItem("tipoSesion", "admin");
             localStorage.setItem("rol", data.rol);
@@ -269,16 +265,32 @@ async function ejecutarLoginAdmin() {
                 icon: 'success',
                 confirmButtonColor: '#f3b333'
             }).then(() => {
-                // Redirección a la nueva interfaz
-                window.location.href = 'interfaz_admin.html';
+                window.location.href = 'dashboard_admin.html';
             });
         } else {
-            // Error de credenciales (status 401 del servidor)
+            // Esto captura el error 401 que devuelve tu servidor
             Swal.fire('Acceso Denegado', data.message || 'Credenciales incorrectas.', 'error');
         }
     } catch (error) {
-        // Error de conexión con el servidor
         console.error("Error de conexión:", error);
         Swal.fire('Error', 'No se pudo conectar al servidor.', 'error');
     }
 }
+// Lógica para el botón de ver contraseña
+// Aseguramos que el botón de ver funcione
+document.addEventListener('DOMContentLoaded', () => {
+    const btnVer = document.getElementById('btnVerLogAdmin');
+    const inputPass = document.getElementById('logPass');
+
+    if (btnVer && inputPass) {
+        btnVer.addEventListener('click', () => {
+            if (inputPass.type === 'password') {
+                inputPass.type = 'text';
+                btnVer.textContent = 'Ocultar';
+            } else {
+                inputPass.type = 'password';
+                btnVer.textContent = 'Ver';
+            }
+        });
+    }
+});
