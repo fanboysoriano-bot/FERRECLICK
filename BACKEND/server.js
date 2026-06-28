@@ -185,26 +185,25 @@ app.post('/api/guardar-pedido', async (req, res) => {
     }
 });
 
-app.post('/login-admin', async (req, res) => {
+app.post('/login-admin', (req, res) => {
     const { correo, pass } = req.body;
     console.log("Intentando login para:", correo);
 
-    try {
-        // CAMBIA 'pool' POR 'db' AQUÍ ABAJO
-        const [rows] = await db.query( 
-            'SELECT rol FROM administradores WHERE correo = ? AND password = ?',
-            [correo, pass]
-        );
+    // Usamos la versión de callback que tu servidor ya soporta
+    const query = 'SELECT rol FROM administradores WHERE correo = ? AND password = ?';
+    
+    db.query(query, [correo, pass], (err, results) => {
+        if (err) {
+            console.error("ERROR EN BD:", err);
+            return res.status(500).json({ error: 'Error interno de base de datos' });
+        }
 
-        if (rows.length > 0) {
-            res.status(200).json({ success: true, rol: rows[0].rol });
+        if (results.length > 0) {
+            res.status(200).json({ success: true, rol: results[0].rol });
         } else {
             res.status(401).json({ success: false, message: "Usuario no encontrado" });
         }
-    } catch (err) {
-        console.error("ERROR DETALLADO:", err);
-        res.status(500).json({ error: err.message }); 
-    }
+    });
 });
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
