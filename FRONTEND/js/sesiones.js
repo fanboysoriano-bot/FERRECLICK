@@ -235,11 +235,15 @@ document.addEventListener("click", (e) => {
 // 4. LÓFIN ANDMIN
 // ======================================================
 async function ejecutarLoginAdmin() {
+    console.log("¡Botón presionado!"); // Esto debe aparecer en la consola del navegador (F12)
+
     const correo = document.getElementById('logCorreo').value.trim();
     const pass = document.getElementById('logPass').value;
 
+    console.log("Datos capturados:", correo, pass); // Verifica que los valores no salgan vacíos
+
     if (!correo || !pass) {
-        Swal.fire('Campos vacíos', 'Por favor, ingresa tu correo y contraseña.', 'warning');
+        alert("Por favor, llena los campos.");
         return;
     }
 
