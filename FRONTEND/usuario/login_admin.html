@@ -156,7 +156,24 @@
         <a href="#" class="help-link">¿Olvidaste tus credenciales?</a>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="../js/sesiones.js"></script>
+ <script>
+        // Lógica local para el botón de ver contraseña
+        document.addEventListener('DOMContentLoaded', () => {
+            const btnVer = document.getElementById('btnVerLogAdmin');
+            const inputPass = document.getElementById('logPass');
+
+            if (btnVer && inputPass) {
+                btnVer.addEventListener('click', () => {
+                    if (inputPass.type === 'password') {
+                        inputPass.type = 'text';
+                        btnVer.textContent = 'Ocultar';
+                    } else {
+                        inputPass.type = 'password';
+                        btnVer.textContent = 'Ver';
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 </html>

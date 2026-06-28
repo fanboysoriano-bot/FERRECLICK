@@ -277,6 +277,7 @@ async function ejecutarLoginAdmin() {
     }
 }
 // Lógica para el botón de ver contraseña
+// Aseguramos que el botón de ver funcione
 document.addEventListener('DOMContentLoaded', () => {
     const btnVer = document.getElementById('btnVerLogAdmin');
     const inputPass = document.getElementById('logPass');
