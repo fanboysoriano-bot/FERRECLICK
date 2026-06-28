@@ -235,15 +235,11 @@ document.addEventListener("click", (e) => {
 // 4. LÓFIN ANDMIN
 // ======================================================
 async function ejecutarLoginAdmin() {
-    console.log("¡Botón presionado!"); // Esto debe aparecer en la consola del navegador (F12)
-
     const correo = document.getElementById('logCorreo').value.trim();
     const pass = document.getElementById('logPass').value;
 
-    console.log("Datos capturados:", correo, pass); // Verifica que los valores no salgan vacíos
-
     if (!correo || !pass) {
-        alert("Por favor, llena los campos.");
+        Swal.fire('Campos vacíos', 'Por favor, ingresa tu correo y contraseña.', 'warning');
         return;
     }
 
@@ -257,27 +253,25 @@ async function ejecutarLoginAdmin() {
         const data = await response.json();
 
         if (response.ok && data.success) {
-            // Guardamos la info
+            // Guardamos los datos
             localStorage.setItem("usuarioActivo", correo);
             localStorage.setItem("tipoSesion", "admin");
             localStorage.setItem("rol", data.rol);
             
-            // ALERTA DE PRUEBA: Confirmar que verificó bien
             Swal.fire({
                 title: '¡Acceso Correcto!',
-                text: `Bienvenido. Tu rol es: ${data.rol}`,
+                text: 'Bienvenido administrador',
                 icon: 'success',
                 confirmButtonColor: '#f3b333'
             }).then(() => {
-                // Aquí podrías redirigir más tarde, por ahora se queda aquí
-                console.log("Credenciales verificadas. Rol recibido:", data.rol);
+                window.location.href = 'dashboard_admin.html';
             });
-            
         } else {
-            Swal.fire('Acceso Denegado', 'Credenciales incorrectas.', 'error');
+            // Esto captura el error 401 que devuelve tu servidor
+            Swal.fire('Acceso Denegado', data.message || 'Credenciales incorrectas.', 'error');
         }
     } catch (error) {
-        console.error("Error:", error);
+        console.error("Error de conexión:", error);
         Swal.fire('Error', 'No se pudo conectar al servidor.', 'error');
     }
 }
