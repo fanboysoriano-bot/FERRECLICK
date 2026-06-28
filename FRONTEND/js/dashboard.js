@@ -111,24 +111,37 @@ document.addEventListener('DOMContentLoaded', async () => {
               }).join('')
             : '<tr><td colspan="3">Todo bajo control (Stock > 20)</td></tr>';
 
-        // 2. Lógica de Notificaciones: Solo Críticos y Bajos (<= 10)
-        const contenedor = document.getElementById('contenedor-notificaciones');
-        const listaNotificaciones = productos.filter(p => p.stock <= 10);
+        // 2. Lógica de Notificaciones (Actualizada con mensajes de impacto)
+const contenedor = document.getElementById('contenedor-notificaciones');
+const listaNotificaciones = productos.filter(p => p.stock <= 10);
 
-        contenedor.innerHTML = listaNotificaciones.length > 0 
-            ? listaNotificaciones.map(p => {
-                let clase = p.stock <= 5 ? 'alerta-critico' : 'alerta-mediano';
-                let icono = p.stock <= 5 ? '⚠️' : 'ℹ️';
-                const ahora = new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
-                
-                return `
-                    <div class="notificacion-card ${clase}">
-                        <span class="alerta-titulo">${icono} ${p.nombre}</span>
-                        <small>Stock actual: ${p.stock} | ${ahora}</small>
-                    </div>`;
-              }).join('')
-            : '<p style="padding:10px; color:#666;">No hay notificaciones pendientes.</p>';
+contenedor.innerHTML = listaNotificaciones.length > 0 
+    ? listaNotificaciones.map(p => {
+        let clase = '', icono = '', mensaje = '';
 
+        if (p.stock === 0) {
+            clase = 'alerta-critico'; // O una clase 'alerta-agotado' si prefieres
+            icono = '🚫';
+            mensaje = `<strong>AGOTADO:</strong> ${p.nombre} no tiene existencias. ¡Resurtir urgente!`;
+        } else if (p.stock <= 5) {
+            clase = 'alerta-critico';
+            icono = '⚠️';
+            mensaje = `<strong>CRÍTICO:</strong> ${p.nombre} está por agotarse.`;
+        } else {
+            clase = 'alerta-mediano'; // Usaremos la clase para el color amarillo/bajo
+            icono = '🔔';
+            mensaje = `<strong>BAJO:</strong> ${p.nombre}, quedan pocas unidades.`;
+        }
+
+        const ahora = new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+        
+        return `
+            <div class="notificacion-card ${clase}">
+                <span class="alerta-titulo">${icono} ${mensaje}</span>
+                <small>Stock actual: ${p.stock} | ${ahora}</small>
+            </div>`;
+    }).join('')
+    : '<p style="padding:10px; color:#666;">No hay notificaciones pendientes.</p>';
     } catch (error) {
         console.error("Error crítico en dashboard:", error);
     }
