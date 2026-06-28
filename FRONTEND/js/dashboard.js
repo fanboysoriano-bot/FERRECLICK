@@ -20,3 +20,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.error("Error al cargar dashboard:", error);
     }
 });
+function obtenerEstado(stock) {
+    if (stock < 5) return { texto: 'CRÍTICO', clase: 'critico' };
+    if (stock <= 10) return { texto: 'BAJO', clase: 'bajo' };
+    if (stock <= 20) return { texto: 'MEDIANO', clase: 'mediano' };
+    return { texto: 'ALTO', clase: 'alto' };
+}
+
+// Dentro de tu fetch en dashboard.js:
+const tbody = document.getElementById('tabla-stock-body');
+tbody.innerHTML = data.productos.map(p => {
+    const estado = obtenerEstado(p.stock);
+    return `
+        <tr>
+            <td>${p.nombre}</td>
+            <td>${p.stock}</td>
+            <td><span class="tag ${estado.clase}">${estado.texto}</span></td>
+        </tr>
+    `;
+}).join('');

@@ -225,20 +225,9 @@ app.get('/api/datos-dashboard', (req, res) => {
     });
 });
 app.get('/api/dashboard-stats', (req, res) => {
-    // Consulta: Cuenta productos con stock bajo (ej. menos de 5 unidades)
-    const query = `
-        SELECT 
-            (SELECT COUNT(*) FROM productos WHERE stock < 5) as stockBajo,
-            (SELECT SUM(stock) FROM productos) as totalInventario,
-            (SELECT COUNT(*) FROM productos) as totalProductos
-    `;
-    
-    db.query(query, (err, results) => {
-        if (err) {
-            console.error(err);
-            return res.status(500).json({ error: 'Error en BD' });
-        }
-        res.json(results[0]);
+    db.query('SELECT nombre, stock FROM productos', (err, results) => {
+        if (err) return res.status(500).send(err);
+        res.json({ productos: results });
     });
 });
 app.use((req, res) => {

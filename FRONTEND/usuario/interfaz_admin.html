@@ -46,6 +46,23 @@
             border-bottom: 2px solid var(--color-amarillo);
             padding-bottom: 10px;
         }
+        /* Contenedor con scroll para la ventana de Stock */
+.scroll-table {
+    max-height: 300px; /* Ajusta según el tamaño de tu ventana */
+    overflow-y: auto;
+    border: 1px solid #ccc;
+}
+
+table { width: 100%; border-collapse: collapse; }
+th { position: sticky; top: 0; background: #232323; color: white; padding: 10px; }
+td { padding: 10px; border-bottom: 1px solid #ddd; text-align: center; }
+
+/* Etiquetas de estado */
+.tag { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+.critico { background: #ffcccc; color: #cc0000; }
+.bajo { background: #fff3cc; color: #b8860b; }
+.mediano { background: #d4edda; color: #155724; }
+.alto { background: #d1ecf1; color: #0c5460; }
     </style>
 </head>
 <body>
@@ -64,7 +81,18 @@
 <main>
     <div class="grid-container">
         <div class="window"><h3>1. Notificaciones</h3><p id="notificaciones">Cargando...</p></div>
-        <div class="window"><h3>2. Niveles de Stock</h3><p id="stock-critico">Cargando...</p></div>
+        <div class="window">
+    <h3>2. Niveles de Stock</h3>
+    <div class="scroll-table">
+        <table>
+            <thead>
+                <tr><th>Producto</th><th>Stock</th><th>Estado</th></tr>
+            </thead>
+            <tbody id="tabla-stock-body">
+                </tbody>
+        </table>
+    </div>
+</div>
         <div class="window"><h3>3. Reportes</h3><p id="resumen-ventas">Cargando...</p></div>
         <div class="window"><h3>4. Ingresos</h3><p id="ingresos-totales">Cargando...</p></div>
     </div>
