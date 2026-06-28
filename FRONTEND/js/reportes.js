@@ -1,52 +1,56 @@
-// Función para alternar vista
-async function toggleFullscreen() {
-    const contenedor = document.getElementById('contenedor-reportes-principal');
-    const esFullscreen = contenedor.classList.toggle('fullscreen');
+// reportes.js
+document.addEventListener('DOMContentLoaded', () => {
+    // Solo cargamos si el contenedor existe
+    if (document.getElementById('mini-reporte-container')) {
+        cargarMiniReporte();
+    }
+});
 
-    if (esFullscreen) {
-        // Al expandir, cargamos el reporte completo (de tu archivo reportes.html)
-        const response = await fetch('reportes.html');
-        const htmlCompleto = await response.text();
-        contenedor.innerHTML = htmlCompleto; // Esto reemplaza todo por el reporte detallado
-    } else {
-        // Al contraer, recargamos la vista resumida
-        location.reload(); // La forma más segura de regresar al estado original del dashboard
+async function cargarMiniReporte() {
+    try {
+        const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/api/reportes-resumen');
+        const data = await response.json();
+        
+        const container = document.getElementById('mini-reporte-container');
+        if (container) {
+            container.innerHTML = `
+                <div class="stat-card">
+                    <span class="stat-value">$${data.ventas.toLocaleString()}</span>
+                    <span class="stat-label">Ventas Totales</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">${data.ordenes.toLocaleString()}</span>
+                    <span class="stat-label">Órdenes Finalizadas</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">$${data.ticket.toLocaleString()}</span>
+                    <span class="stat-label">Ticket Promedio</span>
+                </div>
+            `;
+        }
+    } catch (e) {
+        console.error("Error cargando miniatura:", e);
+        const container = document.getElementById('mini-reporte-container');
+        if(container) container.innerHTML = "<p>Error al cargar datos.</p>";
     }
 }
 
-// Función para cargar los números resumen (estos se ven sin expandir)
-async function cargarResumenReportes() {
-    const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/api/reportes-resumen');
-    const data = await response.json();
-    
-    document.getElementById('stats-mini').innerHTML = `
-        <div class="stat-card">
-            <span class="stat-value">$${data.totalVentas.toLocaleString()}</span>
-            <span class="stat-label">Ventas Totales</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-value">${data.ordenes}</span>
-            <span class="stat-label">Órdenes</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-value">$${data.ticketPromedio.toLocaleString()}</span>
-            <span class="stat-label">Ticket Promedio</span>
-        </div>
-    `;
-}
 async function expandirReporte() {
     const contenedor = document.getElementById('contenedor-reportes-principal');
     
-    // Aplicamos la clase CSS de pantalla completa
+    // Aplicamos clase CSS para expandir
     contenedor.classList.add('fullscreen');
     
-    // Traemos el reporte completo del archivo HTML
-    const response = await fetch('reportes.html');
-    const htmlDetallado = await response.text();
-    
-    // Reemplazamos todo el contenido del recuadro 3 con el reporte completo
-    contenedor.innerHTML = `
-        <button onclick="location.reload()" style="position:fixed; top:10px; right:10px;">Cerrar Reporte</button>
-        ${htmlDetallado}
-    `;
+    try {
+        const response = await fetch('reportes.html');
+        const htmlDetallado = await response.text();
+        
+        // Inyectamos el reporte completo
+        contenedor.innerHTML = `
+            <button class="btn-toggle-view" onclick="location.reload()" style="position:fixed; top:20px; right:20px; z-index:10001;">CERRAR REPORTE</button>
+            <div style="padding: 40px;">${htmlDetallado}</div>
+        `;
+    } catch (error) {
+        alert("No se encontró el archivo reportes.html");
+    }
 }

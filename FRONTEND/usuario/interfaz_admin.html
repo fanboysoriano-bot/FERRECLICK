@@ -88,15 +88,33 @@ td { padding: 10px; border-bottom: 1px solid #ddd; text-align: center; }
 .alerta-mediano { color: #b8860b; }
 .alerta-agotado { color: #666; font-style: italic; }
 /* Clase para el modo pantalla completa */
+/* Asegura que el modo expandido oculte todo lo demás y ocupe el centro */
 .fullscreen {
     position: fixed !important;
     top: 0; left: 0; 
     width: 100vw; height: 100vh;
-    background: #f5f6f8; 
-    z-index: 9999;
-    padding: 40px;
-    overflow-y: auto;
+    background: white !important; 
+    z-index: 9999 !important;
+    padding: 40px !important;
+    overflow-y: auto !important;
+    border: none !important; /* Quitamos bordes al expandir */
 }
+
+/* Define el grid para la miniatura */
+.stats-grid { 
+    display: grid; 
+    grid-template-columns: repeat(3, 1fr); 
+    gap: 10px; 
+}
+.stat-card { 
+    background: #f8f8f8; 
+    padding: 10px; 
+    border-radius: 5px; 
+    text-align: center; 
+    border-bottom: 2px solid #FFC107;
+}
+.stat-value { font-size: 16px; font-weight: bold; display: block; }
+.stat-label { font-size: 10px; color: #666; }
 .btn-toggle-view {
     background: #444; color: white; border: none; padding: 5px 10px;
     border-radius: 4px; cursor: pointer; font-size: 10px;
@@ -150,8 +168,8 @@ td { padding: 10px; border-bottom: 1px solid #ddd; text-align: center; }
         <div class="window"><h3>4. Ingresos</h3><p id="ingresos-totales">Cargando...</p></div>
     </div>
 
-    <script src="../js/dashboard.js"></script>
-    <script src="reportes.js"></script> ```
+<script src="../js/dashboard.js"></script>
+<script src="reportes.js"></script>
 </main>
 
 </body>
