@@ -220,6 +220,32 @@ app.get('/api/dashboard-stats', (req, res) => {
         res.json({ productos: results });
     });
 });
+// Ruta para AGREGAR o ACTUALIZAR productos
+app.post('/api/actualizar-producto', (req, res) => {
+    const { nombre, sku, categoria, precio, stock, descripcion, imagen_url } = req.body;
+
+    // Usamos 'INSERT ... ON DUPLICATE KEY UPDATE' 
+    // Esto significa: Si el SKU ya existe, actualiza los datos. Si no, crea uno nuevo.
+    const sql = `
+        INSERT INTO productos (sku, nombre, categoria, precio, stock, descripcion, imagen_url)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE 
+            nombre = VALUES(nombre),
+            categoria = VALUES(categoria),
+            precio = VALUES(precio),
+            stock = VALUES(stock),
+            descripcion = VALUES(descripcion),
+            imagen_url = VALUES(imagen_url)
+    `;
+
+    db.query(sql, [sku, nombre, categoria, precio, stock, descripcion, imagen_url], (err, result) => {
+        if (err) {
+            console.error("Error al guardar producto:", err);
+            return res.status(500).json({ error: 'Error al guardar en BD' });
+        }
+        res.status(200).json({ mensaje: 'Producto procesado correctamente' });
+    });
+});
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>FerreClick - Almacén RF-27</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f5f6f8;
+    }
+
+    /* 🔝 Barra superior */
+    .header {
+        background-color: #1f1f1f;
+        color: white;
+        padding: 15px 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .logo {
+        font-size: 22px;
+        font-weight: bold;
+        color: #f4b400;
+    }
+
+    /* 📦 Tarjeta Principal */
+    .card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 0 8px rgba(0,0,0,0.08);
+        padding: 30px;
+        margin: 20px auto;
+        max-width: 800px;
+    }
+
+    /* 📝 Formulario */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .full-width {
+        grid-column: span 2;
+    }
+
+    label {
+        font-size: 12px;
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #444;
+    }
+
+    input, select {
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 14px;
+        transition: border 0.3s;
+    }
+
+    input:focus {
+        border-color: #f4b400;
+        outline: none;
+    }
+
+    input.invalid {
+        border-color: #ff4444;
+        background-color: #fff1f1;
+    }
+
+    /* 📊 Sección de Previsualización */
+    .inventory-preview {
+        background: #f9f9f9;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+        border: 1px dashed #bbb;
+    }
+
+    /* 🟡 Botones */
+    .btn-primary {
+        background-color: #f4b400;
+        border: none;
+        padding: 15px 25px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-top: 20px;
+        width: 200px;
+    }
+
+    .btn-primary:hover {
+        background-color: #d39e00;
+    }
+
+    .btn-cancel {
+        background: none;
+        border: none;
+        color: #888;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .full-width { grid-column: span 1; }
+    }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">FERRECLICK - ALMACÉN</div>
+    <div style="font-size: 14px;">Módulo de Inventario v2.0</div>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0; border-left: 5px solid #1f1f1f; padding-left: 15px;">REGISTRO DE PRODUCTO</h2>
+    <p style="color: #666; font-size: 14px;">Complete los campos para agregar o actualizar existencias en la BD.</p>
+<div class="form-group full-width">
+    <label>SELECCIONAR PRODUCTO EXISTENTE</label>
+    <select id="select-productos" onchange="cargarDatosProducto()">
+        <option value="">-- Selecciona un producto de la lista --</option>
+        </select>
+</div>
+    <div class="form-grid">
+        <div class="form-group full-width">
+            <label>NOMBRE DEL PRODUCTO</label>
+            <input type="text" id="nombre" placeholder="Ej. Esmeriladora Angular">
+        </div>
+
+        <div class="form-group">
+            <label>SKU</label>
+            <input type="text" id="sku" placeholder="Ej. FCLICK-XXXX">
+        </div>
+
+        <div class="form-group">
+            <label>CATEGORÍA</label>
+            <input type="text" id="categoria" placeholder="Ej. Herramientas Manuales">
+        </div>
+
+        <div class="form-group">
+            <label>PRECIO</label>
+            <input type="number" id="precio" step="0.01" placeholder="0.00">
+        </div>
+
+        <div class="form-group">
+            <label>CANTIDAD (STOCK INICIAL)</label>
+            <input type="number" id="stock" placeholder="0" oninput="actualizarCalculos(this)">
+        </div>
+
+        <div class="form-group full-width">
+            <label>DESCRIPCIÓN</label>
+            <input type="text" id="descripcion" placeholder="Breve descripción del producto">
+        </div>
+
+        <div class="form-group full-width">
+            <label>URL DE IMAGEN</label>
+            <input type="text" id="imagen_url" placeholder="productos/foto.jpg">
+        </div>
+    </div>
+
+    <div class="inventory-preview">
+        <div style="font-size: 12px; color: #666; font-weight: bold; margin-bottom: 8px;">RESUMEN DEL MOVIMIENTO EN TIEMPO REAL:</div>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="text-align: center; flex: 1;">
+                <div style="font-size: 11px; color: #888;">STOCK ACTUAL</div>
+                <div id="stockActualDisplay" style="font-size: 20px; font-weight: bold; color: #1f1f1f;">0</div>
+            </div>
+            <div style="font-size: 24px; color: #f4b400;">+</div>
+            <div style="text-align: center; flex: 1;">
+                <div style="font-size: 11px; color: #888;">NUEVO INGRESO</div>
+                <div id="previewIngreso" style="font-size: 20px; font-weight: bold; color: #28a745;">0</div>
+            </div>
+            <div style="font-size: 24px; color: #f4b400;">=</div>
+            <div style="text-align: center; flex: 1;">
+                <div style="font-size: 11px; color: #888;">STOCK FINAL</div>
+                <div id="previewTotal" style="font-size: 20px; font-weight: 900; color: #1f1f1f;">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 15px; align-items: center;">
+        <button class="btn-cancel" onclick="reiniciarFormulario()">Limpiar Todo</button>
+        <button class="btn-primary" onclick="confirmarRegistro()">Confirmar Registro</button>
+    </div>
+</div>
+<script src="../js/inventario.js"></script>
+</body>
+</html>
