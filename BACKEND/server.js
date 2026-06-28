@@ -187,23 +187,26 @@ app.post('/api/guardar-pedido', async (req, res) => {
 
 app.post('/login-admin', async (req, res) => {
     const { correo, pass } = req.body;
+    console.log("Intentando login para:", correo); // Verás esto en los logs de Azure
 
     try {
-        // Buscamos al admin por correo y contraseña
+        // Probamos si la base de datos responde
+        if (!pool) throw new Error("No hay conexión a la base de datos");
+
         const [rows] = await pool.query(
             'SELECT rol FROM administradores WHERE correo = ? AND password = ?',
             [correo, pass]
         );
 
         if (rows.length > 0) {
-            // AQUÍ ES DONDE ENVIAS EL ROL AL FRONTEND
             res.status(200).json({ success: true, rol: rows[0].rol });
         } else {
-            res.status(401).json({ success: false });
+            res.status(401).json({ success: false, message: "Usuario no encontrado" });
         }
     } catch (err) {
-        console.error("Error en DB:", err);
-        res.status(500).json({ error: 'Error interno' });
+        // ESTA LÍNEA ES LA CLAVE. Envía el error real al navegador.
+        console.error("ERROR DETALLADO:", err);
+        res.status(500).json({ error: err.message }); 
     }
 });
 app.use((req, res) => {
