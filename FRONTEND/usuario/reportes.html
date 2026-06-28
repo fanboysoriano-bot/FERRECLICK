@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>FerreClick - Dashboard Administrativo</title>
+<style>
+/* --- ESTILOS BASE --- */
+body { margin: 0; font-family: Arial, sans-serif; background-color: #f5f6f8; color: #1f1f1f; }
+
+.header {
+    background-color: #1f1f1f; color: white; padding: 15px 30px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 1000;
+}
+
+.logo { font-size: 22px; font-weight: bold; }
+
+.container { padding: 20px; max-width: 1000px; margin: 0 auto; }
+
+/* --- ESTILOS RF-30 --- */
+.filter-bar {
+    background: white; padding: 20px; border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05); display: flex;
+    gap: 15px; align-items: flex-end; margin-bottom: 25px;
+}
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+label { font-size: 11px; font-weight: bold; color: #666; text-transform: uppercase; }
+select, input { padding: 8px; border: 1px solid #ddd; border-radius: 5px; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px; }
+.stat-card { background: white; padding: 20px; border-radius: 10px; text-align: center; border-bottom: 4px solid #f4b400; }
+.stat-value { font-size: 24px; font-weight: 900; display: block; }
+.stat-label { font-size: 12px; color: #888; margin-top: 5px; }
+
+.btn-primary { background-color: #f4b400; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+.btn-export { background-color: #1f1f1f; color: #f4b400; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+
+/* --- ESTILOS RF-31 --- */
+.report-header { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 25px; }
+.table-stats { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 30px; }
+.table-stats th { text-align: left; background-color: #f4b400; color: #1f1f1f; padding: 15px; font-size: 13px; text-transform: uppercase; }
+.table-stats td { padding: 15px; border-bottom: 1px solid #eee; font-size: 14px; }
+.rank-box { width: 30px; height: 30px; background: #1f1f1f; color: #f4b400; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; }
+.progress-mini { width: 100px; height: 6px; background: #eee; border-radius: 3px; margin-top: 5px; }
+.progress-fill { height: 100%; background: #1f1f1f; border-radius: 3px; }
+
+/* --- ESTILOS RF-32 --- */
+.revenue-card { background: white; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); padding: 30px; margin-bottom: 25px; }
+.revenue-summary { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f4b400; padding-bottom: 20px; margin-bottom: 20px; }
+.revenue-main { font-size: 36px; font-weight: 900; }
+.breakdown-table { width: 100%; border-collapse: collapse; }
+.breakdown-table td { padding: 12px 0; font-size: 15px; color: #444; }
+.amount { text-align: right; font-family: monospace; font-size: 16px; font-weight: bold; }
+.positive { color: #28a745; }
+.negative { color: #d93025; }
+.total-row { border-top: 2px solid #eee; padding-top: 15px; margin-top: 10px; }
+
+/* --- ESTILOS PARA IMPRESIÓN (PDF) --- */
+@media print {
+    .btn-primary, .btn-export, .filter-bar, select, input { display: none !important; }
+    .header { position: relative; background: #000 !important; color: #fff !important; }
+    body { background: white; }
+    .container { max-width: 100%; padding: 0; }
+    .stat-card, .report-header, .table-stats, .revenue-card { box-shadow: none; border: 1px solid #eee; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">FERRECLICK - SISTEMA DE REPORTES</div>
+    <div style="font-size: 14px;">Módulo Administrativo Global</div>
+</div>
+
+<div class="container" id="reportContent">
+    
+    <h2 style="margin-top: 10px;">Generar Reporte de Ventas</h2>
+    <div class="filter-bar">
+        <div class="form-group">
+            <label>Tipo de Reporte</label>
+            <select>
+                <option>Reporte Diario</option>
+                <option selected>Reporte Semanal</option>
+                <option>Reporte Mensual</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Desde</label>
+            <input type="date" value="2026-04-01">
+        </div>
+        <div class="form-group">
+            <label>Hasta</label>
+            <input type="date" value="2026-04-28">
+        </div>
+        <button class="btn-primary" onclick="alert('Actualizando datos...')">GENERAR</button>
+        <button class="btn-export" onclick="exportarReporte()">📥 EXPORTAR PDF</button>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-value">$852,430.50</span>
+            <span class="stat-label">Ventas Totales (Bruto)</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">1,450</span>
+            <span class="stat-label">Órdenes Finalizadas</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">$1,729.50</span>
+            <span class="stat-label">Ticket Promedio</span>
+        </div>
+    </div>
+
+    <div class="report-header">
+        <h2 style="margin:0;">Top Productos Más Vendidos</h2>
+        <p style="color: #666; font-size: 14px; margin: 5px 0;">Análisis basado en la rotación de inventario del periodo actual.</p>
+    </div>
+
+    <table class="table-stats">
+        <thead>
+            <tr>
+                <th>Ranking</th>
+                <th>Producto / SKU</th>
+                <th>Unidades Vendidas</th>
+                <th>% Participación</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><div class="rank-box">01</div></td>
+                <td><b>Calentador Solar 150L</b><br><small>CS-150-ECO</small></td>
+                <td style="font-weight:bold;">312 unidades</td>
+                <td><span>32%</span><div class="progress-mini"><div class="progress-fill" style="width: 32%;"></div></div></td>
+            </tr>
+            <tr>
+                <td><div class="rank-box">02</div></td>
+                <td><b>Escalera de Tijera 4 Peldaños</b><br><small>ST-AL-04</small></td>
+                <td style="font-weight:bold;">245 unidades</td>
+                <td><span>21%</span><div class="progress-mini"><div class="progress-fill" style="width: 21%;"></div></div></td>
+            </tr>
+            <tr>
+                <td><div class="rank-box">03</div></td>
+                <td><b>Caja de Herramientas Metálica</b><br><small>BX-HERR-L</small></td>
+                <td style="font-weight:bold;">198 unidades</td>
+                <td><span>18%</span><div class="progress-mini"><div class="progress-fill" style="width: 18%;"></div></div></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="revenue-card">
+        <div class="revenue-summary">
+            <div>
+                <h2 style="margin:0;">Total de Ingresos</h2>
+                <p style="color: #666; font-size: 14px; margin: 5px 0;">Cifras Auditadas - Abril 2026</p>
+            </div>
+            <div class="revenue-main">$852,430.50</div>
+        </div>
+        <table class="breakdown-table">
+            <tr>
+                <td class="label">Ingresos por Ventas Directas</td>
+                <td class="amount positive">+$790,150.00</td>
+            </tr>
+            <tr>
+                <td class="label">Ingresos por Servicios / Envíos</td>
+                <td class="amount positive">+$75,280.50</td>
+            </tr>
+            <tr class="total-row">
+                <td class="label" style="font-size: 18px; font-weight:bold;">INGRESO NETO TOTAL</td>
+                <td class="amount" style="font-size: 22px; font-weight: 900;">$852,430.50</td>
+            </tr>
+        </table>
+    </div>
+</div>
+<script src="dashboard.js"></script>
+<script src="reportes.js"></script> ```
+<script>
+function exportarReporte() {
+    // Cambiamos el título temporalmente para que el nombre del archivo sugerido sea profesional
+    const originalTitle = document.title;
+    document.title = "Reporte_FerreClick_Abril_2026";
+    
+    // Disparamos el comando de impresión del sistema
+    // El usuario podrá elegir "Guardar como PDF" en el destino
+    window.print();
+    
+    // Restauramos el título
+    document.title = originalTitle;
+}
+</script>
+
+</body>
+</html>

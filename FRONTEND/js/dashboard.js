@@ -146,3 +146,28 @@ contenedor.innerHTML = listaNotificaciones.length > 0
         console.error("Error crítico en dashboard:", error);
     }
 });
+
+// REPORTES //
+function toggleFullscreen() {
+    const contenedor = document.getElementById('reportContent'); // El div principal de tus reportes
+    contenedor.classList.toggle('fullscreen');
+}
+async function cargarReportes(fechaInicio, fechaFin) {
+    // 1. Llamada al servidor (crearemos esta ruta en server.js después)
+    const response = await fetch(`/api/reportes?inicio=${fechaInicio}&fin=${fechaFin}`);
+    const data = await response.json();
+    
+    // 2. Llenar estadísticas (ejemplo)
+    document.querySelector('.stat-value').innerText = `$${data.totalVentas.toLocaleString()}`;
+    
+    // 3. Llenar tabla de top productos (ejemplo)
+    const tbody = document.querySelector('.table-stats tbody');
+    tbody.innerHTML = data.topProductos.map((p, index) => `
+        <tr>
+            <td><div class="rank-box">0${index + 1}</div></td>
+            <td><b>${p.nombre}</b><br><small>${p.sku}</small></td>
+            <td style="font-weight:bold;">${p.vendidos} unidades</td>
+            <td><span>${p.porcentaje}%</span><div class="progress-mini"><div class="progress-fill" style="width: ${p.porcentaje}%;"></div></div></td>
+        </tr>
+    `).join('');
+}

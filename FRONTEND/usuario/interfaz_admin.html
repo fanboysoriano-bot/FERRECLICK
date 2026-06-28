@@ -87,6 +87,17 @@ td { padding: 10px; border-bottom: 1px solid #ddd; text-align: center; }
 .alerta-critico { color: #cc0000; }
 .alerta-mediano { color: #b8860b; }
 .alerta-agotado { color: #666; font-style: italic; }
+/* Clase para el modo pantalla completa */
+.fullscreen {
+    position: fixed !important;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: white; z-index: 9999;
+    overflow-y: auto; padding: 40px !important;
+}
+.btn-toggle-view {
+    background: #444; color: white; border: none; padding: 5px 10px;
+    border-radius: 4px; cursor: pointer; font-size: 10px;
+}
 
     </style>
 </head>
@@ -123,7 +134,16 @@ td { padding: 10px; border-bottom: 1px solid #ddd; text-align: center; }
         </table>
     </div>
 </div>
-        <div class="window"><h3>3. Reportes</h3><p id="resumen-ventas">Cargando...</p></div>
+        <div class="window">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>3. Reportes</h3>
+        <button class="btn-toggle-view" onclick="toggleFullscreen()">Expandir / Contraer</button>
+    </div>
+    
+    <div id="contenedor-reportes-interno" style="padding: 10px; font-size: 12px;">
+        <p>Seleccione un periodo para generar el reporte.</p>
+    </div>
+</div>
         <div class="window"><h3>4. Ingresos</h3><p id="ingresos-totales">Cargando...</p></div>
     </div>
 
