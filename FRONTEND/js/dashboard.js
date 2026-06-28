@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', async () => {
+dodocument.addEventListener('DOMContentLoaded', async () => {
     try {
         const response = await fetch('https://ferreclick-sistema-bmfecadpgkexhjes.eastus-01.azurewebsites.net/api/dashboard-stats');
         const data = await response.json();
@@ -7,29 +7,36 @@ document.addEventListener('DOMContentLoaded', async () => {
         
         if (data.productos && data.productos.length > 0) {
             tbody.innerHTML = data.productos.map(p => {
-                // ... dentro de tu .map() en dashboard.js
-let clase = '', texto = '';
+                let clase = '', texto = '';
 
-if (p.stock < 5) { 
-    clase = 'critico'; texto = 'CRÍTICO'; 
-} else if (p.stock >= 6 && p.stock <= 10) { 
-    clase = 'bajo'; texto = 'BAJO'; 
-} else if (p.stock > 10 && p.stock <= 20) { 
-    clase = 'mediano'; texto = 'MEDIANO'; 
-} else { 
-    clase = 'alto'; texto = 'ALTO'; 
-}
+                // Lógica corregida:
+                // Si stock es 5 o menos, es CRÍTICO
+                if (p.stock <= 5) { 
+                    clase = 'critico'; texto = 'CRÍTICO'; 
+                } 
+                // Si es entre 6 y 10, es BAJO
+                else if (p.stock <= 10) { 
+                    clase = 'bajo'; texto = 'BAJO'; 
+                } 
+                // Si es entre 11 y 20, es MEDIANO
+                else if (p.stock <= 20) { 
+                    clase = 'mediano'; texto = 'MEDIANO'; 
+                } 
+                // Si es mayor a 20, es ALTO
+                else { 
+                    clase = 'alto'; texto = 'ALTO'; 
+                }
 
-return `
-    <tr>
-        <td>${p.nombre}</td>
-        <td>${p.stock}</td>
-        <td><span class="tag ${clase}">${texto}</span></td>
-    </tr>
-`;
+                return `
+                    <tr>
+                        <td>${p.nombre}</td>
+                        <td>${p.stock}</td>
+                        <td><span class="tag ${clase}">${texto}</span></td>
+                    </tr>
+                `;
             }).join('');
         } else {
-            tbody.innerHTML = '<tr><td colspan="3">Todo el inventario está en niveles óptimos (>20).</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="3">No hay productos registrados.</td></tr>';
         }
     } catch (error) {
         console.error("Error al cargar:", error);
