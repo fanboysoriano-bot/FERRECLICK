@@ -136,6 +136,7 @@ async function confirmarRegistro() {
 // 5. Reset
 function reiniciarFormulario() {
     // ... tu código de limpiar ...
+    //NUEVO
     document.getElementById('sku').disabled = false; // Siempre habilitar al limpiar
     document.getElementById('sku').value = "";
 }
