@@ -165,8 +165,10 @@
         }
 
         const dbProductos = await respuesta.json();
-        console.log("Productos recibidos:", dbProductos);
-        renderizarProductosDirecto(dbProductos);
+console.log("Productos recibidos:", dbProductos);
+
+listaProductos = dbProductos;   // <-- Guardamos todos los productos
+renderizarProductosDirecto(listaProductos);
 
     } catch (error) {
         console.error("Fallo crítico en el fetch:", error);
@@ -181,7 +183,7 @@
     contenedor.innerHTML = "";
 
     if (lista.length === 0) {
-        contenedor.innerHTML = `<div class="empty-msg"><p>❌ No hay productos.</p></div>`;
+        contenedor.innerHTML = `<div class="empty-msg"><p>🔍 No se encontraron productos.</p></div>`;
         return;
     }
    
@@ -207,8 +209,46 @@
     </div> `;
 });
 }
+function buscarAhora() {
 
-    document.addEventListener("DOMContentLoaded", obtenerProductosDeLaBD);
+    const texto = document.getElementById("mainSearch")
+                    .value
+                    .trim()
+                    .toLowerCase();
+
+    if(texto === ""){
+        renderizarProductosDirecto(listaProductos);
+        return;
+    }
+
+    const resultados = listaProductos.filter(p => {
+
+        const nombre = (p.nombre || "").toLowerCase();
+        const sku = (p.sku || "").toLowerCase();
+
+        return nombre.includes(texto) || sku.includes(texto);
+
+    });
+
+    renderizarProductosDirecto(resultados);
+
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    obtenerProductosDeLaBD();
+
+    document.getElementById("mainSearch")
+        .addEventListener("input", buscarAhora);
+
+});
+document.getElementById("mainSearch").addEventListener("keypress", function(e){
+
+    if(e.key === "Enter"){
+        buscarAhora();
+    }
+
+});
 
     function verDetalleProducto(idRecibido) {
     console.log("ID capturado en el botón:", idRecibido); // <--- MIRA ESTO EN LA CONSOLA F12
