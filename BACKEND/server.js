@@ -250,17 +250,15 @@ app.post('/api/actualizar-producto', (req, res) => {
 app.post('/api/registro-admin', (req, res) => {
     const { nombre, correo, rol, id_fisico, password } = req.body;
 
-    // Consulta SQL para insertar el nuevo admin
-    // NOTA: Asegúrate de que las columnas coincidan exactamente con tu tabla
-    const sql = `INSERT INTO administradores (nombre_completo, correo, password, rol, id_fisico) 
-                 VALUES (?, ?, ?, ?, ?)`;
+    const sql = `INSERT INTO administradores (nombre_completo, correo, password, rol, id_fisico) VALUES (?, ?, ?, ?, ?)`;
 
     db.query(sql, [nombre, correo, password, rol, id_fisico], (err, result) => {
         if (err) {
-            console.error("Error al registrar admin:", err);
-            return res.status(500).json({ error: 'Error al registrar en la base de datos' });
+            console.error("Error SQL:", err);
+            return res.status(500).json({ error: 'Error al registrar' });
         }
-        res.status(200).json({ mensaje: 'Administrador registrado exitosamente' });
+        // IMPORTANTE: Esto es lo que le avisa al navegador que todo salió bien
+        res.status(200).json({ mensaje: 'Registro exitoso' });
     });
 });
 app.use((req, res) => {

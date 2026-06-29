@@ -4,29 +4,21 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        // Obtenemos los elementos
-        const elNombre = document.getElementById('regNombre');
-        const elCorreo = document.getElementById('regCorreo');
-        const elRol = document.getElementById('regRol');
-        const elFisID = document.getElementById('regFisID');
-        const elPass = document.getElementById('regPass');
-        const elPassConfirm = document.getElementById('regPassConfirm');
+        // Obtener valores
+        const nombre = document.getElementById('regNombre').value;
+        const correo = document.getElementById('regCorreo').value;
+        const rol = document.getElementById('regRol').value;
+        const id_fisico = document.getElementById('regFisID').value;
+        const pass = document.getElementById('regPass').value;
+        const confirmPass = document.getElementById('regPassConfirm').value;
 
-        // Validación de existencia (para evitar el error "null")
-        if (!elNombre || !elCorreo || !elRol || !elFisID || !elPass || !elPassConfirm) {
-            console.error("Falta un campo en el HTML");
-            return;
-        }
-
-        const nombre = elNombre.value;
-        const correo = elCorreo.value;
-        const rol = elRol.value;
-        const id_fisico = elFisID.value;
-        const pass = elPass.value;
-        const passConfirm = elPassConfirm.value;
-
-        if (pass !== passConfirm) {
-            Swal.fire('Error', 'Las contraseñas no coinciden', 'error');
+        // Validar contraseñas
+        if (pass !== confirmPass) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Las contraseñas no coinciden'
+            });
             return;
         }
 
@@ -38,13 +30,19 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             if (response.ok) {
-                Swal.fire('Éxito', 'Administrador registrado correctamente', 'success');
-                form.reset();
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Éxito!',
+                    text: 'Administrador registrado correctamente'
+                }).then(() => {
+                    form.reset(); // Limpia el formulario
+                });
             } else {
-                Swal.fire('Error', 'No se pudo completar el registro', 'error');
+                Swal.fire('Error', 'No se pudo guardar el registro', 'error');
             }
         } catch (error) {
             console.error("Error:", error);
+            Swal.fire('Error', 'Fallo en la conexión', 'error');
         }
     });
 });
