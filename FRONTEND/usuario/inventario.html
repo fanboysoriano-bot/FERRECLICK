@@ -123,14 +123,36 @@
 
 <div class="header">
     <div class="logo">FERRECLICK - ALMACÉN</div>
+    
     <div style="font-size: 14px;">Módulo de Inventario v2.0</div>
 </div>
-
+<div class="instrucciones-card" style="
+    background: #ffffff;
+    border-left: 5px solid #ffc107;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    margin: 20px 0;
+    font-family: sans-serif;
+    color: #333;">
+    
+    <h3 style="margin-top: 0; color: #333; display: flex; align-items: center;">
+        <span style="margin-right: 10px;">📋</span> Instrucciones de uso
+    </h3>
+    
+    <p style="font-size: 14px; margin-bottom: 15px;">Gestiona tu catálogo de forma segura siguiendo estos pasos:</p>
+    
+    <ul style="list-style: none; padding: 0; font-size: 14px;">
+        <li style="margin-bottom: 10px;">✅ <strong>Editar:</strong> Selecciona un producto. El <em>SKU</em> se bloqueará automáticamente para proteger el registro.</li>
+        <li style="margin-bottom: 10px;">✨ <strong>Nuevo:</strong> Llene los campos manualmente. Si selecciona un producto el <em>SKU SE BLOQUEARÁ</em> y NO PODRA crear un ARTICULO NUEVO.</li>
+        <li style="margin-bottom: 10px;">💾 <strong>Guardar:</strong> Presiona "CONFIRMAR REGISTRO" para actualizar la base de datos al instante.</li>
+    </ul>
+</div>
 <div class="card">
     <h2 style="margin-top:0; border-left: 5px solid #1f1f1f; padding-left: 15px;">REGISTRO DE PRODUCTO</h2>
     <p style="color: #666; font-size: 14px;">Complete los campos para agregar o actualizar existencias en la BD.</p>
 <div class="form-group full-width">
-    <label>SELECCIONAR PRODUCTO EXISTENTE(NO SELECCIONE PRODUCTO EXIXTENTE SI DESEA AGREGAR UNO NUEVO)</label>
+    <label>SELECCIONAR PRODUCTO EXISTENTE (NO SELECCIONE PRODUCTO EXISTENTE SI DESEA AGREGAR UNO NUEVO)</label>
     <select id="select-productos" onchange="cargarDatosProducto()">
         <option value="">-- Selecciona un producto de la lista --</option>
         </select>
