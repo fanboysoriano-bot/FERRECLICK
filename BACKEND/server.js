@@ -246,6 +246,23 @@ app.post('/api/actualizar-producto', (req, res) => {
         res.status(200).json({ mensaje: 'Producto procesado correctamente' });
     });
 });
+// Ruta para registrar un nuevo Administrador
+app.post('/api/registro-admin', (req, res) => {
+    const { nombre, correo, rol, id_fisico, password } = req.body;
+
+    // Consulta SQL para insertar el nuevo admin
+    // NOTA: Asegúrate de que las columnas coincidan exactamente con tu tabla
+    const sql = `INSERT INTO administradores (nombre_completo, correo, password, rol, id_fisico) 
+                 VALUES (?, ?, ?, ?, ?)`;
+
+    db.query(sql, [nombre, correo, password, rol, id_fisico], (err, result) => {
+        if (err) {
+            console.error("Error al registrar admin:", err);
+            return res.status(500).json({ error: 'Error al registrar en la base de datos' });
+        }
+        res.status(200).json({ mensaje: 'Administrador registrado exitosamente' });
+    });
+});
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../FRONTEND/index.html'));
 });
