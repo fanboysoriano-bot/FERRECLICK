@@ -31,6 +31,9 @@ async function cargarDetalleProducto() {
         document.getElementById('detDesc').innerText = prod.descripcion || "Sin descripción.";
         document.getElementById('detImg').src = '/' + (prod.imagen_url || prod.img);
         document.getElementById('detSku').innerText = `SKU: ${prod.sku || 'N/A'}`;
+        // Cargar las miniaturas del producto
+cargarImagenesProducto(id);
+//
     } catch (error) {
         console.error("Error al cargar:", error);
     }
@@ -78,24 +81,19 @@ function manejarAnadirCarrito() {
     }
 }
 function cargarImagenesProducto(idProducto) {
-    console.log("--- INICIANDO CARGA ---");
-    console.log("ID recibido:", idProducto);
 
-    // 1. Imagen Principal
-    const mainImg = document.getElementById('detImg');
-    const pathMain = `productos/${idProducto}/foto1.jpg`;
-    mainImg.src = pathMain;
-    console.log("Ruta principal establecida a:", pathMain);
-
-    // 2. Miniaturas
     for (let i = 2; i <= 4; i++) {
+
         const thumb = document.getElementById(`thumb${i}`);
-        if(thumb) {
-            const pathThumb = `productos/${idProducto}/foto${i}.jpg`;
-            thumb.src = pathThumb;
-            console.log(`Ruta thumb${i} establecida a:`, pathThumb);
-        } else {
-            console.warn(`No se encontró el elemento con ID: thumb${i}`);
+
+        if (thumb) {
+
+            thumb.src = `../productos/${idProducto}/foto${i}.jpg`;
+
+            // Si la imagen no existe, oculta el cuadro
+            thumb.onerror = function () {
+                this.style.display = "none";
+            };
         }
     }
 }

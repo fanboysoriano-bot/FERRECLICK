@@ -70,5 +70,16 @@
 </span>
 
 <script src="../js/detalles_producto.js"></script>
+<script>
+function changeImage(imagen) {
+    document.getElementById("detImg").src = imagen.src;
+
+    document.querySelectorAll(".thumb").forEach(t => {
+        t.classList.remove("active");
+    });
+
+    imagen.classList.add("active");
+}
+</script>
 </body>
 </html>
