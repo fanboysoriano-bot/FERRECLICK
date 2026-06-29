@@ -103,13 +103,32 @@ function actualizarCalculos() {
 
 // 4. Confirmar registro (Actualización a BD)
 async function confirmarRegistro() {
-    // Recogemos los valores de los inputs
+    // 1. Obtener los valores primero para validarlos
+    const nombreInput = document.getElementById('nombre').value;
+    const skuInput = document.getElementById('sku').value;
+    const categoriaInput = document.getElementById('categoria').value;
+    const precioInput = parseFloat(document.getElementById('precio').value);
+
+    // 2. Validación de Nombre (Solo letras, números y espacios)
+    const regexNombre = /^[a-zA-Z0-9 ]+$/;
+    if (!regexNombre.test(nombreInput)) {
+        alert("❌ El nombre solo puede contener letras, números y espacios.");
+        return; 
+    }
+
+    // 3. Validación de Categoría (Que no esté vacía)
+    if (!categoriaInput) {
+        alert("❌ Por favor, selecciona una categoría válida.");
+        return;
+    }
+
+    // 4. Recogemos los valores en el objeto
     const datos = {
-        nombre: document.getElementById('nombre').value,
-        sku: document.getElementById('sku').value,
-        categoria: document.getElementById('categoria').value,
-        precio: parseFloat(document.getElementById('precio').value),
-        stock: parseInt(document.getElementById('previewTotal').innerText), // Usamos el stock calculado
+        nombre: nombreInput,
+        sku: skuInput,
+        categoria: categoriaInput,
+        precio: precioInput,
+        stock: parseInt(document.getElementById('previewTotal').innerText),
         descripcion: document.getElementById('descripcion').value,
         imagen_url: document.getElementById('imagen_url').value
     };
@@ -123,13 +142,16 @@ async function confirmarRegistro() {
 
         if (response.ok) {
             alert("✅ ¡Cambios guardados con éxito!");
-            // Refrescamos el menú para ver los cambios
+            
+            // Refrescamos el menú y limpiamos el formulario
             await obtenerProductosDeBD();
+            reiniciarFormulario(); 
         } else {
             alert("❌ Error al guardar en la base de datos");
         }
     } catch (error) {
         console.error("Error:", error);
+        alert("❌ Ocurrió un error inesperado al conectar con el servidor.");
     }
 }
 
