@@ -103,34 +103,36 @@ function actualizarCalculos() {
 
 // 4. Confirmar registro (Actualización a BD)
 async function confirmarRegistro() {
-    // 1. Obtener los valores primero para validarlos
-    const nombreInput = document.getElementById('nombre').value;
-    const skuInput = document.getElementById('sku').value;
-    const categoriaInput = document.getElementById('categoria').value;
-    const precioInput = parseFloat(document.getElementById('precio').value);
+    // 1. Obtenemos los valores
+    const nombre = document.getElementById('nombre').value.trim();
+    const sku = document.getElementById('sku').value.trim();
+    const categoria = document.getElementById('categoria').value;
+    const precio = document.getElementById('precio').value;
+    const stock = document.getElementById('previewTotal').innerText;
+    const descripcion = document.getElementById('descripcion').value.trim();
+    const imagen_url = document.getElementById('imagen_url').value.trim();
 
-    // 2. Validación de Nombre (Solo letras, números y espacios)
-    const regexNombre = /^[a-zA-Z0-9 ]+$/;
-    if (!regexNombre.test(nombreInput)) {
-        alert("❌ El nombre solo puede contener letras, números y espacios.");
+    // 2. Validación estricta: Todos obligatorios EXCEPTO imagen_url
+    if (!nombre || !sku || !categoria || !precio || stock === "") {
+        alert("⚠️ ¡Faltan campos obligatorios! Por favor, llena todos los campos excepto la URL de imagen.");
         return; 
     }
 
-    // 3. Validación de Categoría (Que no esté vacía)
-    if (!categoriaInput) {
-        alert("❌ Por favor, selecciona una categoría válida.");
+    // 3. Validación de precio negativo
+    if (parseFloat(precio) < 0) {
+        alert("❌ El precio no puede ser negativo.");
         return;
     }
 
-    // 4. Recogemos los valores en el objeto
+    // 4. Construimos el objeto (si imagen_url está vacío, guardamos null o cadena vacía)
     const datos = {
-        nombre: nombreInput,
-        sku: skuInput,
-        categoria: categoriaInput,
-        precio: precioInput,
-        stock: parseInt(document.getElementById('previewTotal').innerText),
-        descripcion: document.getElementById('descripcion').value,
-        imagen_url: document.getElementById('imagen_url').value
+        nombre: nombre,
+        sku: sku,
+        categoria: categoria,
+        precio: parseFloat(precio),
+        stock: parseInt(stock),
+        descripcion: descripcion,
+        imagen_url: imagen_url || "Sin imagen" // Valor por defecto si lo dejas vacío
     };
 
     try {
@@ -141,17 +143,14 @@ async function confirmarRegistro() {
         });
 
         if (response.ok) {
-            alert("✅ ¡Cambios guardados con éxito!");
-            
-            // Refrescamos el menú y limpiamos el formulario
+            alert("✅ ¡Producto registrado exitosamente!");
             await obtenerProductosDeBD();
-            reiniciarFormulario(); 
+            reiniciarFormulario();
         } else {
-            alert("❌ Error al guardar en la base de datos");
+            alert("❌ Error al guardar en la base de datos.");
         }
     } catch (error) {
         console.error("Error:", error);
-        alert("❌ Ocurrió un error inesperado al conectar con el servidor.");
     }
 }
 
