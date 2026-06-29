@@ -102,6 +102,17 @@ function actualizarCalculos() {
 }
 
 // 4. Confirmar registro (Actualización a BD)
+// NUEVA FUNCIÓN PARA PODER REUTILIZARLA
+async function obtenerProductosDeBD() {
+    try {
+        const response = await fetch('/productos'); 
+        if (!response.ok) throw new Error("Error al obtener productos");
+        inventarioTotal = await response.json();
+        llenarMenu(); // Actualiza el select
+    } catch (error) {
+        console.error("Error al actualizar productos:", error);
+    }
+}
 async function confirmarRegistro() {
     // 1. Obtenemos los valores
     const nombre = document.getElementById('nombre').value.trim();
