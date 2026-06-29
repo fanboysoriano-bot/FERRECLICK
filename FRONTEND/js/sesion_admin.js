@@ -1,7 +1,6 @@
 document.getElementById('formRegistroAdmin').addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    // Definimos la variable 'datos' AQUÍ, dentro de la función
     const datos = {
         nombre: document.getElementById('regNombre').value,
         correo: document.getElementById('regCorreo').value,
@@ -11,6 +10,15 @@ document.getElementById('formRegistroAdmin').addEventListener('submit', async (e
         confirm: document.getElementById('regPassConfirm').value
     };
 
+    // Validación de campos con la función externa
+    if (!validarCaracteres(datos.nombre, 'nombre')) {
+        Swal.fire("Error", "El nombre contiene caracteres no permitidos.", "warning");
+        return;
+    }
+    if (!validarCaracteres(datos.id_fisico, 'id')) {
+        Swal.fire("Error", "El ID Físico solo acepta letras y números.", "warning");
+        return;
+    }
     if (datos.password !== datos.confirm) {
         Swal.fire("Error", "Las contraseñas no coinciden", "error");
         return;
@@ -30,10 +38,16 @@ document.getElementById('formRegistroAdmin').addEventListener('submit', async (e
                 document.getElementById('formRegistroAdmin').reset();
             });
         } else {
-            // Aquí capturamos el error 400 que enviamos desde el servidor
             Swal.fire("Error", resultado.error || "No se pudo registrar", "error");
         }
     } catch (err) {
         Swal.fire("Error", "Fallo en la conexión", "error");
     }
 });
+
+// Tu nueva función validadora independiente
+function validarCaracteres(texto, tipo) {
+    const regexNombre = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s]+$/;
+    const regexID = /^[a-zA-Z0-9]+$/;
+    return tipo === 'nombre' ? regexNombre.test(texto) : regexID.test(texto);
+}
