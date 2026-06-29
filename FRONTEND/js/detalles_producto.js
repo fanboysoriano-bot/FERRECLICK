@@ -78,20 +78,24 @@ function manejarAnadirCarrito() {
     }
 }
 function cargarImagenesProducto(idProducto) {
-    console.log("Cargando imágenes para ID:", idProducto);
-    
-    // Imagen Principal
-    const mainImg = document.getElementById('detImg');
-    // Asegúrate de que esta ruta sea correcta desde la raíz de tu proyecto
-    mainImg.src = `productos/${idProducto}/foto1.jpg`; 
-    console.log("Ruta principal:", mainImg.src);
+    console.log("--- INICIANDO CARGA ---");
+    console.log("ID recibido:", idProducto);
 
-    // Miniaturas
+    // 1. Imagen Principal
+    const mainImg = document.getElementById('detImg');
+    const pathMain = `productos/${idProducto}/foto1.jpg`;
+    mainImg.src = pathMain;
+    console.log("Ruta principal establecida a:", pathMain);
+
+    // 2. Miniaturas
     for (let i = 2; i <= 4; i++) {
         const thumb = document.getElementById(`thumb${i}`);
         if(thumb) {
-            thumb.src = `productos/${idProducto}/foto${i}.jpg`;
-            console.log(`Ruta thumb${i}:`, thumb.src);
+            const pathThumb = `productos/${idProducto}/foto${i}.jpg`;
+            thumb.src = pathThumb;
+            console.log(`Ruta thumb${i} establecida a:`, pathThumb);
+        } else {
+            console.warn(`No se encontró el elemento con ID: thumb${i}`);
         }
     }
 }
