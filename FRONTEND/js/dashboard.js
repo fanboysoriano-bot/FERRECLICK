@@ -157,7 +157,3 @@ function cerrarSesion() {
     // 3. Redirigimos al index principal
     window.location.href = 'index.html';
 }
-// Si el usuario no tiene token, lo echamos al login
-if (!localStorage.getItem('token')) {
-    window.location.href = 'index.html';
-}
