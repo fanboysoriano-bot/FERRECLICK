@@ -23,23 +23,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const response = await fetch('/api/registro-admin', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ nombre, correo, rol, id_fisico, password: pass })
-            });
+            // ... dentro de tu fetch
+const response = await fetch('/api/registro-admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(datos)
+});
 
-            if (response.ok) {
-                Swal.fire({
-                    icon: 'success',
-                    title: '¡Éxito!',
-                    text: 'Administrador registrado correctamente'
-                }).then(() => {
-                    form.reset(); // Limpia el formulario
-                });
-            } else {
-                Swal.fire('Error', 'No se pudo guardar el registro', 'error');
-            }
+const resultado = await response.json();
+
+if (response.ok) {
+    Swal.fire("¡Éxito!", "Administrador registrado.", "success").then(() => form.reset());
+} else {
+    // Aquí mostramos el mensaje de error que viene del servidor ("Este correo ya está registrado")
+    Swal.fire("Error", resultado.error || "No se pudo registrar", "error");
+}
         } catch (error) {
             console.error("Error:", error);
             Swal.fire('Error', 'Fallo en la conexión', 'error');
