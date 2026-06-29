@@ -147,4 +147,17 @@ contenedor.innerHTML = listaNotificaciones.length > 0
     }
 });
 
-// REPORTES //
+//CERRAR SESION 
+function cerrarSesion() {
+    // 1. Limpiamos cualquier dato de sesión
+    localStorage.clear(); // O sessionStorage.clear() si así lo manejas
+    
+    // 2. Opcional: Si usas una cookie, podrías necesitar borrarla también
+    
+    // 3. Redirigimos al index principal
+    window.location.href = 'index.html';
+}
+// Si el usuario no tiene token, lo echamos al login
+if (!localStorage.getItem('token')) {
+    window.location.href = 'index.html';
+}
