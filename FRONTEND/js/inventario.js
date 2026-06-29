@@ -1,16 +1,20 @@
 // Variable global para almacenar el inventario completo desde la BD
 let inventarioTotal = [];
 
-// 1. Al cargar la página, cargamos los datos (Simulación de Fetch)
-document.addEventListener('DOMContentLoaded', () => {
-    // Aquí iría tu fetch real a tu API: fetch('URL_API')
-    // Por ahora, simulamos que recibes esto de tu base de datos:
-    inventarioTotal = [
-        { sku: 'FCLICK-0186', nombre: 'Arco de Segueta', stock: 20, precio: 180.00, categoria: 'Herramientas Manuales', descripcion: '...', imagen_url: '...' },
-        { sku: 'FCLICK-0786', nombre: 'Esmeriladora', stock: 8, precio: 950.00, categoria: 'Máquinas y Accesorios', descripcion: '...', imagen_url: '...' }
-    ];
-    
-    llenarMenu();
+// 1. Cargar productos desde la base de datos al iniciar
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        // Hacemos el fetch a la ruta que ya tienes en tu server.js
+        const response = await fetch('/productos'); 
+        if (!response.ok) throw new Error("Error al obtener productos");
+        
+        inventarioTotal = await response.json();
+        
+        // Una vez cargados, llenamos el menú
+        llenarMenu();
+    } catch (error) {
+        console.error("Error al conectar con la BD:", error);
+    }
 });
 async function confirmarRegistro() {
     const datosProducto = {
@@ -38,10 +42,14 @@ async function confirmarRegistro() {
 // Llenar el select con los productos
 function llenarMenu() {
     const select = document.getElementById('select-productos');
+    
+    // Limpiamos solo para asegurar que no haya duplicados si se recarga
+    select.innerHTML = '<option value="">-- Selecciona un producto de la lista --</option>';
+    
     inventarioTotal.forEach(p => {
         const option = document.createElement('option');
-        option.value = p.sku;
-        option.textContent = p.nombre;
+        option.value = p.sku; // Usamos el SKU como identificador
+        option.textContent = p.nombre; // El nombre es lo que el usuario ve
         select.appendChild(option);
     });
 }
