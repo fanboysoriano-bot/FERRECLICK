@@ -78,16 +78,20 @@ function manejarAnadirCarrito() {
     }
 }
 function cargarImagenesProducto(idProducto) {
-    // 1. Asignar la imagen principal (foto1)
+    console.log("Cargando imágenes para ID:", idProducto);
+    
+    // Imagen Principal
     const mainImg = document.getElementById('detImg');
-    mainImg.src = `productos/${idProducto}/foto1.jpg`;
+    // Asegúrate de que esta ruta sea correcta desde la raíz de tu proyecto
+    mainImg.src = `productos/${idProducto}/foto1.jpg`; 
+    console.log("Ruta principal:", mainImg.src);
 
-    // 2. Asignar las 3 miniaturas (foto2, foto3, foto4)
+    // Miniaturas
     for (let i = 2; i <= 4; i++) {
         const thumb = document.getElementById(`thumb${i}`);
-        thumb.src = `productos/${idProducto}/foto${i}.jpg`;
+        if(thumb) {
+            thumb.src = `productos/${idProducto}/foto${i}.jpg`;
+            console.log(`Ruta thumb${i}:`, thumb.src);
+        }
     }
 }
-
-// Llamas a esta función en cuanto sepas qué ID de producto estás viendo
-// Ejemplo: cargarImagenesProducto(15);
