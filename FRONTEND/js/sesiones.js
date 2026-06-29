@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <button onclick="window.location.href='usuario/carrito.html'" 
                         style="background:#f3b333; border:none; padding:10px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:5px; font-weight:bold;">
                     <span style="font-size:18px;">🛒</span>
-                    <span id="cartCount" style="background:black; color:white; padding:2px 6px; border-radius:50%; font-size:12px;">0</span>
+                    <span id="cartCount" style="background:black; color:white; padding:2px 6px; border-radius:50%; font-size:12px;"></span>
                 </button>`;
 
             const botonPedidos = (tipoSesion === 'cliente') ? `
