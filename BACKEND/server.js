@@ -250,20 +250,29 @@ app.post('/api/actualizar-producto', (req, res) => {
 app.post('/api/registro-admin', (req, res) => {
     const { nombre, correo, rol, id_fisico, password } = req.body;
 
-    // Primero verificamos si el correo ya existe
-    const checkQuery = 'SELECT correo FROM administradores WHERE correo = ?';
+    // Buscamos si existe ya sea el correo o el ID físico
+    const checkQuery = 'SELECT correo, id_fisico FROM administradores WHERE correo = ? OR id_fisico = ?';
     
-    db.query(checkQuery, [correo], (err, results) => {
+    db.query(checkQuery, [correo, id_fisico], (err, results) => {
         if (err) return res.status(500).json({ error: "Error de servidor" });
 
         if (results.length > 0) {
-            return res.status(400).json({ error: "Este correo ya está registrado." });
+            // Evaluamos cuál de los dos está duplicado
+            const existeCorreo = results.some(u => u.correo === correo);
+            const existeID = results.some(u => u.id_fisico === id_fisico);
+
+            let mensaje = "Error: ";
+            if (existeCorreo && existeID) mensaje += "El correo y el ID físico ya están registrados.";
+            else if (existeCorreo) mensaje += "Este correo ya está en uso.";
+            else mensaje += "Este ID físico ya está asignado a otro administrador.";
+
+            return res.status(400).json({ error: mensaje });
         }
 
-        // Si no existe, insertamos
+        // Si no existen, insertamos
         const sql = `INSERT INTO administradores (nombre_completo, correo, password, rol, id_fisico) VALUES (?, ?, ?, ?, ?)`;
         db.query(sql, [nombre, correo, password, rol, id_fisico], (err, result) => {
-            if (err) return res.status(500).json({ error: 'Error al guardar' });
+            if (err) return res.status(500).json({ error: 'Error al registrar' });
             res.status(200).json({ mensaje: 'Registro exitoso' });
         });
     });
