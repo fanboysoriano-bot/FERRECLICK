@@ -77,3 +77,17 @@ function manejarAnadirCarrito() {
         }).then((res) => { if (res.isConfirmed) window.location.href = "../login.html"; });
     }
 }
+function cargarImagenesProducto(idProducto) {
+    // 1. Asignar la imagen principal (foto1)
+    const mainImg = document.getElementById('detImg');
+    mainImg.src = `productos/${idProducto}/foto1.jpg`;
+
+    // 2. Asignar las 3 miniaturas (foto2, foto3, foto4)
+    for (let i = 2; i <= 4; i++) {
+        const thumb = document.getElementById(`thumb${i}`);
+        thumb.src = `productos/${idProducto}/foto${i}.jpg`;
+    }
+}
+
+// Llamas a esta función en cuanto sepas qué ID de producto estás viendo
+// Ejemplo: cargarImagenesProducto(15);
