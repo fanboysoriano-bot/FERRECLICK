@@ -1,7 +1,7 @@
 // Función validadora mejorada
 function validarEntrada(texto, tipo) {
     const regexNombre = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s]+$/;
-    const regexID = /^[a-zA-Z0-9]+$/;
+    const regexID = /^[a-zA-Z0-9]{1,5}$/;
     // 8+ caracteres, 1 may, 1 min, 1 num, 1 especial
     const regexPass = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
 
