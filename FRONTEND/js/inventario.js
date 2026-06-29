@@ -56,23 +56,35 @@ function llenarMenu() {
 
 // 2. Llenar campos automáticamente al seleccionar
 function cargarDatosProducto() {
-    const skuSeleccionado = document.getElementById('select-productos').value;
-    const p = inventarioTotal.find(prod => prod.sku === skuSeleccionado);
+    const select = document.getElementById('select-productos');
+    const skuSeleccionado = select.value;
+    const inputSku = document.getElementById('sku'); // Asegúrate de que este ID exista en tu HTML
 
-    if (p) {
-        document.getElementById('nombre').value = p.nombre;
-        document.getElementById('sku').value = p.sku;
-        document.getElementById('categoria').value = p.categoria;
-        document.getElementById('precio').value = p.precio;
-        document.getElementById('stock').value = ""; // Limpiamos ingreso para que el usuario escriba
-        document.getElementById('descripcion').value = p.descripcion;
-        document.getElementById('imagen_url').value = p.imagen_url;
-        
-        // Actualizamos el stock base para el cálculo en tiempo real
-        document.getElementById('stockActualDisplay').innerText = p.stock;
-        actualizarCalculos(); 
+    if (skuSeleccionado === "nuevo") {
+        // --- MODO CREACIÓN ---
+        reiniciarFormulario(); 
+        inputSku.disabled = false; // ¡Desbloqueado para escribir!
+        inputSku.focus();
     } else {
-        reiniciarFormulario();
+        // --- MODO EDICIÓN ---
+        const p = inventarioTotal.find(prod => prod.sku === skuSeleccionado);
+        if (p) {
+            document.getElementById('nombre').value = p.nombre;
+            document.getElementById('categoria').value = p.categoria;
+            document.getElementById('precio').value = p.precio;
+            document.getElementById('stock').value = ""; // Limpiamos ingreso para edición
+            document.getElementById('descripcion').value = p.descripcion;
+            document.getElementById('imagen_url').value = p.imagen_url;
+            
+            // Actualizamos la base lógica
+            document.getElementById('stockActualDisplay').innerText = p.stock;
+            
+            // ¡EL CANDADO!
+            inputSku.value = p.sku;
+            inputSku.disabled = true; // Bloqueado para proteger el ID
+            
+            actualizarCalculos();
+        }
     }
 }
 
@@ -123,9 +135,7 @@ async function confirmarRegistro() {
 
 // 5. Reset
 function reiniciarFormulario() {
-    document.getElementById('select-productos').value = "";
-    document.querySelectorAll('input').forEach(i => i.value = "");
-    document.getElementById('stockActualDisplay').innerText = "0";
-    document.getElementById('previewIngreso').innerText = "0";
-    document.getElementById('previewTotal').innerText = "0";
+    // ... tu código de limpiar ...
+    document.getElementById('sku').disabled = false; // Siempre habilitar al limpiar
+    document.getElementById('sku').value = "";
 }
