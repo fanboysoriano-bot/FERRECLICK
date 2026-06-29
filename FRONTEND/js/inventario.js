@@ -114,17 +114,25 @@ async function confirmarRegistro() {
 
     // 2. Validación estricta: Todos obligatorios EXCEPTO imagen_url
     if (!nombre || !sku || !categoria || !precio || stock === "") {
-        alert("⚠️ ¡Faltan campos obligatorios! Por favor, llena todos los campos excepto la URL de imagen.");
+        Swal.fire({
+            icon: 'warning',
+            title: 'Campos incompletos',
+            text: 'Por favor, llena todos los campos obligatorios antes de continuar.'
+        });
         return; 
     }
 
     // 3. Validación de precio negativo
     if (parseFloat(precio) < 0) {
-        alert("❌ El precio no puede ser negativo.");
+        Swal.fire({
+            icon: 'error',
+            title: 'Error en precio',
+            text: 'El precio no puede ser negativo.'
+        });
         return;
     }
 
-    // 4. Construimos el objeto (si imagen_url está vacío, guardamos null o cadena vacía)
+    // 4. Construimos el objeto
     const datos = {
         nombre: nombre,
         sku: sku,
@@ -132,7 +140,7 @@ async function confirmarRegistro() {
         precio: parseFloat(precio),
         stock: parseInt(stock),
         descripcion: descripcion,
-        imagen_url: imagen_url || "Sin imagen" // Valor por defecto si lo dejas vacío
+        imagen_url: imagen_url || "Sin imagen"
     };
 
     try {
@@ -143,14 +151,29 @@ async function confirmarRegistro() {
         });
 
         if (response.ok) {
-            alert("✅ ¡Producto registrado exitosamente!");
+            Swal.fire({
+                icon: 'success',
+                title: '¡Éxito!',
+                text: 'Producto registrado exitosamente!',
+                timer: 2000,
+                showConfirmButton: false
+            });
             await obtenerProductosDeBD();
             reiniciarFormulario();
         } else {
-            alert("❌ Error al guardar en la base de datos.");
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Error al guardar en la base de datos.'
+            });
         }
     } catch (error) {
         console.error("Error:", error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Error crítico',
+            text: 'No se pudo conectar con el servidor.'
+        });
     }
 }
 
